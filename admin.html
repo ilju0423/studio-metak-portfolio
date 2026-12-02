@@ -136,10 +136,8 @@ a{color:var(--blue)}
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
   </div>
   <div class="panel">
-    <h2>하트 공유 서버</h2>
-    <p class="d">구글 시트 Apps Script 웹 앱 주소입니다. 비워 두면 하트가 각 기기에만 저장됩니다.</p>
-    <div class="f"><label class="w">웹 앱 URL<input id="heartApi" placeholder="https://script.google.com/macros/s/…/exec"></label></div>
-    <div class="adds"><button class="btn pri" id="saveApi" type="button">저장</button><span class="err" id="apiErr"></span></div>
+    <h2>하트 공유 코드</h2>
+    <p class="d">하트 기록은 비공개 저장소 <a href="https://github.com/ilju0423/metak-hearts" target="_blank" rel="noopener">ilju0423/metak-hearts</a>의 hearts.json에 쌓입니다. 공유 코드는 그 저장소에만 쓸 수 있는 GitHub 토큰이며, 하트를 같이 볼 사람에게 직접 전달하면 각 기기에서 한 번만 넣으면 됩니다. 코드를 바꾸면 모든 기기에서 새 코드를 다시 넣어야 합니다.</p>
   </div>
   <div class="panel">
     <h2>이 기기 연결</h2>
@@ -217,7 +215,6 @@ const init=async()=>{
  try{
   const d=await getFile('data.js');dataSha=d.sha;P=JSON.parse(d.text.replace(/^\s*window\.PROJECTS\s*=\s*/,'').replace(/;\s*$/,''));orig=JSON.stringify(P);
   const c=await getFile('config.js');cfg=c.text;cfgSha=c.sha;
-  const m=cfg.match(/HEART_API\s*=\s*'([^']*)'/);$('heartApi').value=m?m[1]:'';
   draw();
  }catch(e){console.error(e);$('ghPanel').hidden=false;$('ghErr').textContent='불러오기 실패: 토큰을 확인해 주세요 ('+e.message.slice(0,60)+')'}
 };
@@ -329,11 +326,6 @@ $('savePins').onclick=async()=>{
   await saveConfig(t=>{if(vh)t=t.replace(/PIN_HASH\s*=\s*'[^']*'/,`PIN_HASH='${vh}'`);if(ah)t=t.replace(/ADMIN_HASH\s*=\s*'[^']*'/,`ADMIN_HASH='${ah}'`);return t},'Change portfolio PIN');
   busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 1~2분 뒤부터 새 암호가 적용됩니다';
  }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message.slice(0,80)}
-};
-$('saveApi').onclick=async()=>{const u=$('heartApi').value.trim();$('apiErr').className='err';
- if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){$('apiErr').textContent='https://script.google.com/macros/s/…/exec 형식의 주소를 넣어 주세요';return}
- try{busy(true,'저장 중…');await saveConfig(t=>t.replace(/HEART_API\s*=\s*'[^']*'/,`HEART_API='${u}'`),'Set heart server URL');busy(false);$('apiErr').className='err ok';$('apiErr').textContent='저장했습니다. 1~2분 뒤부터 하트가 모든 사람에게 공유됩니다'}
- catch(e){busy(false);$('apiErr').textContent='저장 실패: '+e.message.slice(0,80)}
 };
 
 /* ---------- tabs ---------- */

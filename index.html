@@ -174,26 +174,28 @@ button{font:inherit;cursor:pointer}
 .own button{height:46px;padding:0 16px;border-radius:10px;border:0;background:#0057ff;color:#fff;font-weight:700}
 @media(max-width:860px){.side{margin-top:-28px}.av{width:60px;height:60px}.side h1{font-size:18px;margin-bottom:4px}}
 @media(max-width:600px){.hb{top:6px;right:6px;height:26px;padding:0 8px;font-size:12px}.who{font-size:12px}}
-/* cinema poster cards */
-.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px}
-.pc{position:relative;display:block;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#111;color:#fff;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+/* cinema cards, landscape */
+.hb.some{color:#ff8fa3}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:20px}
+.pc{position:relative;display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#111;color:#fff;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.16)}
 .pc>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
 .pc:hover>img,.pc:focus-visible>img{transform:scale(1.06)}
 .pc .cap{position:absolute;inset:auto 0 0 0;padding:64px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
 .pc .k{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#0057ff;margin-bottom:6px}
-.pc h3{margin:0;font-size:16px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc h3{margin:0;font-size:17px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .g{font-size:12px;opacity:.75;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .y{position:absolute;top:11px;left:12px;font-weight:800;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-.more .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.more .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .more .pc{box-shadow:none}
 @media(max-width:600px){
  .grid,.more .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .pc{border-radius:8px}
- .pc .cap{padding:44px 10px 10px}
- .pc h3{font-size:13px}
- .pc .k{font-size:10px;padding:1px 6px;margin-bottom:4px}
- .pc .g{font-size:11px}
- .pc .y{top:8px;left:9px;font-size:12px}
+ .pc .cap{padding:30px 8px 7px}
+ .pc h3{font-size:12px;line-height:1.3}
+ .pc .k,.pc .g{display:none}
+ .pc .y{top:6px;left:8px;font-size:11px}
+ .hb{top:4px;right:4px;height:24px;padding:0 7px}
+ .hb svg{width:13px;height:13px}
 }
 </style>
 </head>
@@ -215,6 +217,14 @@ button{font:inherit;cursor:pointer}
     <p>하트를 누르면 이 이름으로 함께 표시됩니다</p>
     <div class="names" id="names"><button type="button">대표님</button><button type="button">부대표님</button><button type="button">팀장</button></div>
     <form class="own" id="ownForm"><input id="ownName" maxlength="20" placeholder="직접 입력 (예: 홍길동)" aria-label="이름 직접 입력"><button type="submit">확인</button></form>
+  </div>
+  <div class="gbox" id="gStep3" hidden>
+    <img src="avatar.png" alt="">
+    <h2>하트 공유 코드</h2>
+    <p>코드를 넣으면 대표님·부대표님·팀장님이 누른 하트를 서로 볼 수 있습니다. 이 기기에서 한 번만 넣으면 됩니다.</p>
+    <form class="own" id="codeForm" autocomplete="off"><input id="codeIn" type="password" placeholder="공유 코드 붙여넣기" aria-label="하트 공유 코드"><button type="submit">연결</button></form>
+    <div class="err" id="codeErr"></div>
+    <button type="button" id="codeSkip" style="background:none;border:0;color:#aaa;margin-top:4px;cursor:pointer">나중에 할게요</button>
   </div>
 </div>
 
@@ -255,7 +265,7 @@ button{font:inherit;cursor:pointer}
 <script>
 {
 const P=window.PROJECTS||[];
-const API=(window.HEART_API||'').trim();
+
 const PIN_HASH=window.PIN_HASH||'';const ADMIN_HASH=window.ADMIN_HASH||PIN_HASH;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -270,7 +280,7 @@ let me=ls.get('mk_name')||'', pin=ls.get('mk_pin')||'', mode='view';
 const sha=async s=>window.mkSha256(s);
 const boxes=[1,2,3,4].map(i=>$('p'+i));
 const gate=$('gate');
-const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.overflow='hidden';$('gStep1').hidden=step!==1;$('gStep2').hidden=step!==2;$('gClose').hidden=m!=='admin';
+const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.overflow='hidden';$('gStep1').hidden=step!==1;$('gStep2').hidden=step!==2;$('gStep3').hidden=step!==3;if(step===3){$('codeErr').textContent='';setTimeout(()=>$('codeIn').focus(),50)}$('gClose').hidden=m!=='admin';
  $('gTitle').textContent=m==='admin'?'관리자 모드':'Studio Meta-K Portfolio';$('gSub').textContent=m==='admin'?'관리자 암호를 입력하세요':'암호 4자리를 입력하세요';
  if(step===1){$('pinErr').textContent='';boxes.forEach(b=>b.value='');setTimeout(()=>boxes[0].focus(),50)}};
 const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';drawWho();loadHearts()};
@@ -287,36 +297,59 @@ boxes.forEach((b,i)=>{
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();tryPin()});
 $('gClose').onclick=()=>hideGate();
 $('secret').onclick=()=>showGate(1,'admin');
-const setName=n=>{n=String(n||'').trim().slice(0,20);if(!n)return;me=n;ls.set('mk_name',n);hideGate()};
+const setName=n=>{n=String(n||'').trim().slice(0,20);if(!n)return;me=n;ls.set('mk_name',n);if(!code&&!ls.get('mk_code_skip'))showGate(3);else hideGate()};
 $('names').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setName(b.textContent)});
 $('ownForm').addEventListener('submit',e=>{e.preventDefault();setName($('ownName').value)});
 const drawWho=()=>{$("who").innerHTML=me?`${esc(me)}${/님$/.test(me)?"":"님"} · <button type="button" id="chName">이름 변경</button>`:'';const c=$('chName');if(c)c.onclick=()=>showGate(2)};
 
-/* ---------- hearts (shared through a Google Sheets web app) ---------- */
-let H={};
+/* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
+let H={}, code=ls.get('mk_heart_code')||'';
+const HREPO=window.HEART_REPO||'ilju0423/metak-hearts';
+const HURL=`https://api.github.com/repos/${HREPO}/contents/hearts.json`;
 const localKey='mk_hearts_local';
 const hearts=id=>H[id]||[];
 const mine=id=>!!me&&hearts(id).includes(me);
-const api=async q=>{const u=API+(API.includes('?')?'&':'?')+new URLSearchParams({...q,key:window.HEART_KEY||''}).toString();const r=await fetch(u,{redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j.hearts||{}};
+const hdr=c=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+(c||code),'X-GitHub-Api-Version':'2022-11-28'});
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const enc=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(bin)};
+const ghGet=async c=>{const r=await fetch(HURL+'?ref=main&t='+Date.now(),{cache:'no-store',headers:hdr(c)});if(!r.ok)throw new Error('get '+r.status);const j=await r.json();let h={};try{h=JSON.parse(dec(j.content)||'{}')}catch(e){}return {h,sha:j.sha}};
+const ghSet=async(id,on)=>{for(let t=0;t<4;t++){const {h,sha}=await ghGet();let a=(h[id]||[]).filter(n=>n!==me);if(on)a.push(me);if(a.length)h[id]=a;else delete h[id];
+ const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:`${on?'♥':'♡'} ${me} ${id}`,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
+ if(r.ok)return h;if(r.status!==409&&r.status!==422)throw new Error('put '+r.status)}throw new Error('conflict')};
+const localH=()=>{try{return JSON.parse(ls.get(localKey)||'{}')}catch(e){return {}}};
+const drawNotice=()=>{$('notice').innerHTML=code?'':'<div class="notice">하트 공유 코드를 넣지 않아 하트가 이 기기에만 저장됩니다. <button type="button" id="codeBtn" style="background:none;border:0;padding:0;color:#0057ff;font-weight:700;cursor:pointer">공유 코드 넣기</button></div>';const b=$('codeBtn');if(b)b.onclick=()=>showGate(3)};
 const loadHearts=async()=>{
  if(!pin||!me)return;
- if(!API){try{H=JSON.parse(ls.get(localKey)||'{}')}catch(e){H={}}$('notice').innerHTML='<div class="notice">하트 공유 서버가 아직 연결되지 않아, 지금은 하트가 이 기기에만 저장됩니다.</div>';paintHearts();return}
- try{H=await api({action:'list'});paintHearts()}catch(e){console.warn('hearts',e)}
+ drawNotice();
+ if(!code){H=localH();paintHearts();return}
+ try{H=(await ghGet()).h;paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';ls.del('mk_heart_code');drawNotice();toast('하트 공유 코드가 더 이상 맞지 않습니다. 새 코드를 넣어 주세요')}}
 };
 const toggleHeart=async id=>{
  if(!me){showGate(2);return}
  const on=!mine(id);
  H[id]=on?[...hearts(id),me]:hearts(id).filter(n=>n!==me);
  paintHearts();
- if(!API){ls.set(localKey,JSON.stringify(H));return}
- try{H=await api({action:'set',id,name:me,on:on?1:0});paintHearts()}catch(e){toast('하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요');loadHearts()}
+ if(!code){ls.set(localKey,JSON.stringify(H));return}
+ try{H=await ghSet(id,on);paintHearts()}catch(e){toast('하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요');loadHearts()}
 };
-const hb=p=>{const n=hearts(p.id).length;return `<button type="button" class="hb${mine(p.id)?' on':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트" title="${esc(hearts(p.id).join(', '))}">${HEART}<span>${n||''}</span></button>`};
+const connectCode=async c=>{
+ $('codeErr').textContent='확인 중…';
+ try{await ghGet(c)}catch(e){$('codeErr').textContent='코드가 맞지 않습니다. 다시 확인해 주세요';return}
+ code=c;ls.set('mk_heart_code',c);$('codeErr').textContent='';
+ const loc=localH(), mineLocal=Object.keys(loc).filter(id=>(loc[id]||[]).includes(me));
+ hideGate();
+ for(const id of mineLocal){try{H=await ghSet(id,true)}catch(e){}}
+ if(mineLocal.length){ls.del(localKey);paintHearts()}
+ toast('하트 공유를 연결했습니다');
+};
+$('codeForm').addEventListener('submit',e=>{e.preventDefault();const c=$('codeIn').value.trim();if(c)connectCode(c)});
+$('codeSkip').onclick=()=>{ls.set('mk_code_skip','1');hideGate()};
+const hb=p=>`<button type="button" class="hb${mine(p.id)?' on':hearts(p.id).length?' some':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트" title="${esc(hearts(p.id).join(', '))}">${HEART}</button>`;
 const paintHearts=()=>{
- document.querySelectorAll('[data-h]').forEach(b=>{const id=b.dataset.h,n=hearts(id).length;b.classList.toggle('on',mine(id));b.setAttribute('aria-pressed',mine(id));b.title=hearts(id).join(', ');b.querySelector('span').textContent=n||''});
+ document.querySelectorAll('[data-h]').forEach(b=>{const id=b.dataset.h;b.classList.toggle('on',mine(id));b.classList.toggle('some',!mine(id)&&hearts(id).length>0);b.setAttribute('aria-pressed',mine(id));b.title=hearts(id).join(', ')});
  drawTabs();
  if(cur==='♥')drawGrid();
- if(open){const n=hearts(open.id).length;$('pvHeart').classList.toggle('on',mine(open.id));$('pvHeartN').textContent=n?'하트 '+n:'하트';drawMeta(open)}
+ if(open){$('pvHeart').classList.toggle('on',mine(open.id));drawMeta(open)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.preventDefault();e.stopPropagation();toggleHeart(b.dataset.h)},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHearts()});
@@ -354,7 +387,7 @@ const show=id=>{
  drawMeta(p);
  $('cnv').innerHTML=p.m.map((m,k)=>mod(m,p,k)).join('');
  $('more').innerHTML=[...P.slice(i+1),...P.slice(0,i)].slice(0,8).map(card).join('');
- const n=hearts(p.id).length;$('pvHeart').classList.toggle('on',mine(p.id));$('pvHeartN').textContent=n?'하트 '+n:'하트';
+ $('pvHeart').classList.toggle('on',mine(p.id));
  $('pv').hidden=false;document.body.style.overflow='hidden';$('pv').scrollTop=0;
  document.title=p.t+' · Studio Meta-K';
 };
