@@ -35,60 +35,56 @@ a{color:var(--blue)}
 .bar input[type=search]{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;width:260px;background:#fff}
 .bar .sp{flex:1}
 .pend{font-size:13px;color:#b45309;font-weight:700}
+.status{font-size:13px;color:var(--mute)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{display:grid;grid-template-columns:28px 96px minmax(0,1fr) 130px 150px auto;gap:14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px 112px minmax(0,1fr) 150px auto;gap:14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
-.row img{width:96px;height:60px;object-fit:cover;border-radius:6px;background:#eee}
+.row img{width:112px;height:70px;object-fit:cover;border-radius:6px;background:#eee}
 .row .t{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .s{color:var(--mute);font-size:12px}
-.row .n{color:var(--mute);font-size:12px;text-align:right}
 .row .acts{display:flex;gap:6px}
 .row.chg{background:#fffbeb}
 .row .mv{display:grid;gap:2px}
 .row .mv button{border:0;background:none;color:var(--mute);padding:0;height:16px;line-height:1}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px;max-width:640px}
 .panel h2{margin:0 0 4px;font-size:18px}
 .panel p.d{margin:0 0 16px;color:var(--mute)}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .f label{display:grid;gap:6px;font-weight:700;font-size:13px}
 .f .w{grid-column:1/-1}
 .f input,.f select,.f textarea{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;font-weight:400;font-size:14px}
-.f textarea{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
+.f textarea{height:auto;min-height:70px;padding:10px 12px;resize:vertical}
 .hint{font-weight:400;color:var(--mute);font-size:12px}
-.thumb{display:flex;gap:14px;align-items:center}
-.thumb img{width:200px;aspect-ratio:808/632;object-fit:cover;border-radius:8px;background:#eee;border:1px solid var(--line)}
+.thumb{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.thumb img{width:220px;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#eee;border:1px solid var(--line)}
 .mods{display:grid;gap:8px;margin-top:8px}
-.mod{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafafa}
+.mod{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafafa}
 .mod .ty{font-size:12px;font-weight:700;color:var(--mute)}
 .mod img{height:54px;border-radius:4px;max-width:100%;object-fit:cover}
-.mod .imgs{display:flex;gap:4px;overflow:hidden}
+.mod .imgs{display:flex;gap:4px;overflow:hidden;align-items:center}
 .mod textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .mod .ops{display:flex;gap:4px}
 .mod .ops button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:#fff}
-.adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:grid;place-items:start center;overflow:auto;padding:32px 16px}
-.modal[hidden]{display:none}
 .sheet{width:min(860px,100%);background:#fff;border-radius:14px;padding:24px}
 .sheet h2{margin:0 0 16px;font-size:20px}
 .sheet .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17171a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:90}
 .lock{position:fixed;inset:0;z-index:80;background:#111;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
-.lock[hidden]{display:none}
 .lock input{height:52px;width:200px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:#fff;text-align:center;font-size:24px;letter-spacing:.4em}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
 .ok{color:var(--green)}
-.status{font-size:13px;color:var(--mute)}
 .prog{position:fixed;inset:0;z-index:95;background:rgba(255,255,255,.85);display:grid;place-items:center;font-weight:700;font-size:16px}
-.prog[hidden]{display:none}
-@media(max-width:860px){.row{grid-template-columns:24px 72px minmax(0,1fr) auto}.row .c3,.row .c4{display:none}.row img{width:72px;height:46px}.f{grid-template-columns:minmax(0,1fr)}.top nav{margin-left:0}.top{padding:0 12px;gap:10px}.top b{display:none}}
+@media(max-width:760px){.row{grid-template-columns:24px 80px minmax(0,1fr)}.row .c3{display:none}.row .acts{grid-column:2/-1}.row img{width:80px;height:50px}.f{grid-template-columns:minmax(0,1fr)}.top{padding:0 12px;gap:10px}.top b{display:none}.top nav{margin-left:0}}
 </style>
 </head>
 <body>
 <div class="lock" id="lock" hidden>
   <form id="lockForm" autocomplete="off">
     <h2>관리자 모드</h2>
-    <p style="color:#aaa">관리자 암호 4자리를 입력하세요</p>
-    <input id="lockPin" inputmode="numeric" maxlength="4" type="password" aria-label="관리자 암호">
+    <p style="color:#aaa">관리 암호 4자리를 입력하세요</p>
+    <input id="lockPin" inputmode="numeric" maxlength="4" type="password" aria-label="관리 암호">
     <div class="err" id="lockErr"></div>
     <p><a href="./" style="color:#8fb4ff">포트폴리오로 돌아가기</a></p>
   </form>
@@ -97,24 +93,16 @@ a{color:var(--blue)}
 
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
-  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">작업 관리</button><button type="button" data-v="settings" aria-selected="false">암호 · 설정</button></nav>
+  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
   <a href="./">포트폴리오 보기 ↗</a>
 </header>
 
 <div class="wrap" id="vWorks">
-  <div class="panel" id="ghPanel" hidden>
-    <h2>GitHub 연결</h2>
-    <p class="d">저장하면 GitHub 저장소(ilju0423/studio-metak-portfolio)에 바로 반영됩니다. 이 기기에서 한 번만 토큰을 넣으면 됩니다.</p>
-    <div class="f">
-      <label class="w">GitHub 토큰 <span class="hint">Fine-grained token · 저장소 studio-metak-portfolio · Contents: Read and write</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    </div>
-    <div class="adds"><button class="btn pri" id="ghSave" type="button">연결</button><span class="err" id="ghErr"></span></div>
-  </div>
   <div class="bar">
-    <button class="btn pri" id="addNew" type="button">+ 새 작업 추가</button>
+    <button class="btn pri" id="addNew" type="button">+ 새 게시글</button>
     <input type="search" id="q" placeholder="제목 · 클라이언트 검색" aria-label="검색">
-    <span class="status" id="count"></span>
+    <span class="status" id="count">불러오는 중…</span>
     <span class="sp"></span>
     <span class="pend" id="pend"></span>
     <button class="btn" id="revert" type="button" hidden>변경 취소</button>
@@ -123,38 +111,23 @@ a{color:var(--blue)}
   <div class="list" id="list"></div>
 </div>
 
-<div class="wrap" id="vSettings" hidden>
+<div class="wrap" id="vPins" hidden>
   <div class="panel">
-    <h2>암호 관리</h2>
-    <p class="d">바꾸면 이미 들어와 있던 모든 기기에서 새 암호를 한 번 다시 입력해야 합니다. 4자리 숫자만 쓸 수 있습니다.</p>
+    <h2>암호 변경</h2>
+    <p class="d">숫자 4자리. 바꾸면 이미 들어와 있던 기기에서도 새 암호를 한 번 다시 입력해야 합니다. 바꾸지 않을 칸은 비워 두세요.</p>
     <div class="f">
-      <label>보기 암호 (포트폴리오 입장)<input id="pinView" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호 4자리"></label>
+      <label>보기 암호 (포트폴리오 입장)<input id="pinView" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
-      <label class="w">현재 보기 암호 <span class="hint">보기 암호를 바꿀 때만 입력 (하트 공유 설정을 새 암호로 다시 잠급니다)</span><input id="pinOld" inputmode="numeric" maxlength="4" type="password" placeholder="지금 쓰는 4자리" style="max-width:220px"></label>
-      <label>관리 암호 (이 관리 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호 4자리"></label>
+      <label>관리 암호 (이 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>관리 암호 확인<input id="pinAdmin2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
     </div>
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
-  </div>
-  <div class="panel">
-    <h2>하트 공유 연결</h2>
-    <p class="d">하트 기록은 비공개 저장소 <a href="https://github.com/ilju0423/metak-hearts" target="_blank" rel="noopener">ilju0423/metak-hearts</a>에 저장됩니다. 그 저장소 전용 GitHub 토큰을 한 번 넣어 두면, 보기 암호로 잠가서 사이트 설정에 저장합니다. 이후 사람들은 암호만 넣으면 하트가 자동으로 함께 보입니다.</p>
-    <div class="f">
-      <label>하트 저장소 토큰 <span class="hint">metak-hearts만 선택 · Contents: Read and write</span><input id="hTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-      <label>현재 보기 암호<input id="hPin" inputmode="numeric" maxlength="4" type="password" placeholder="4자리"></label>
-    </div>
-    <div class="adds"><button class="btn pri" id="hSave" type="button">하트 공유 연결</button><span class="status" id="hState"></span><span class="err" id="hErr"></span></div>
-  </div>
-  <div class="panel">
-    <h2>이 기기 연결</h2>
-    <p class="d">GitHub 토큰은 이 기기 브라우저에만 저장됩니다.</p>
-    <div class="adds"><button class="btn dan" id="ghLogout" type="button">이 기기에서 GitHub 연결 해제</button></div>
   </div>
 </div>
 
 <div class="modal" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
   <form class="sheet" id="edForm">
-    <h2 id="edTitle">작업 수정</h2>
+    <h2 id="edTitle">게시글 수정</h2>
     <div class="f">
       <label class="w">제목<input id="fT" required maxlength="120"></label>
       <label>분야<select id="fK"></select></label>
@@ -165,16 +138,16 @@ a{color:var(--blue)}
       <label>수상<input id="fAw" maxlength="80"></label>
       <label class="w">관련 링크 <span class="hint">한 줄에 하나씩 "이름 | 주소" (예: 관련 기사 | https://…)</span><textarea id="fLinks" rows="2"></textarea></label>
       <div class="w"><b style="font-size:13px">썸네일</b>
-        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 업로드<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><span class="hint">가로형 이미지 권장 (자동으로 줄여서 올립니다)</span></div></div>
+        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><span class="hint">가로형 이미지 권장 · 자동으로 줄여서 올립니다</span></div></div>
       </div>
-      <div class="w"><b style="font-size:13px">상세 페이지 구성</b> <span class="hint">위에서부터 순서대로 보입니다</span>
+      <div class="w"><b style="font-size:13px">상세 페이지 내용</b> <span class="hint">위에서부터 순서대로 보입니다</span>
         <div class="mods" id="mods"></div>
         <div class="adds">
           <input id="ytUrl" placeholder="유튜브 주소 붙여넣기" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;width:280px">
           <button class="btn sm" type="button" id="addYt">+ 유튜브</button>
-          <button class="btn sm" type="button" id="addTxt">+ 텍스트</button>
+          <button class="btn sm" type="button" id="addTxt">+ 글</button>
           <label class="btn sm" style="cursor:pointer">+ 이미지<input type="file" id="addImg" accept="image/*" multiple hidden></label>
-          <label class="btn sm" style="cursor:pointer">+ 이미지 묶음(그리드)<input type="file" id="addGrid" accept="image/*" multiple hidden></label>
+          <label class="btn sm" style="cursor:pointer">+ 이미지 여러 장(격자)<input type="file" id="addGrid" accept="image/*" multiple hidden></label>
         </div>
       </div>
     </div>
@@ -183,100 +156,82 @@ a{color:var(--blue)}
   </form>
 </div>
 
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script><script src="store.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
-const OWNER='ilju0423', REPO='studio-metak-portfolio', BRANCH='main';
 const CATS=['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
-const sha=async s=>window.mkSha256(s);
-const b64=str=>{const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin)};
-const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const sha=s=>window.mkSha256(s);
 const yid=s=>(String(s).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+const busy=(on,msg)=>{$('prog').hidden=!on;if(msg)$('prog').textContent=msg};
 
-let token=ls.get('mk_gh_token')||'';
-let P=[], orig='', cfg='', cfgSha='', dataSha='';
-const uploads=new Map(); // repo path -> {b64, url(objectURL)}
-const preview=p=>uploads.get(p)?.url||p;
-
-/* ---------- GitHub API ---------- */
-const gh=async(path,opt={})=>{const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${path}`,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,160))}return r.status===204?null:r.json()};
-const getFile=async p=>{const j=await gh(`contents/${p}?ref=${BRANCH}&t=${Date.now()}`);return {text:unb64(j.content),sha:j.sha}};
-const putFile=async(p,content64,msg,sha)=>gh(`contents/${p}`,{method:'PUT',body:JSON.stringify({message:msg,content:content64,branch:BRANCH,...(sha?{sha}:{})})});
+let P=[], orig='[]', settings=null;
+const staged=new Map(); // repo path -> {b64,url}
+const imgSrc=p=>staged.has(p)?`src="${staged.get(p).url}"`:MK.src(p);
 
 /* ---------- lock ---------- */
-const unlock=()=>{$('lock').hidden=true;init()};
-(async()=>{let ok=false;try{ok=sessionStorage.getItem('mk_admin')==='1'}catch(e){}if(ok)setTimeout(unlock);else{$('lock').hidden=false;$('lockPin').focus()}})();
-$('lockForm').addEventListener('submit',e=>e.preventDefault());
-$('lockPin').addEventListener('input',async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length<4)return;
- const ah=window.ADMIN_HASH||window.PIN_HASH;
- if(await sha('mk-portfolio:'+v)===ah){try{sessionStorage.setItem('mk_admin','1')}catch(e){}unlock()}else{$('lockErr').textContent='암호가 맞지 않습니다';e.target.value=''}});
-
-/* ---------- load ---------- */
-const init=async()=>{
- if(!token){$('ghPanel').hidden=false;$('list').innerHTML='<div style="padding:24px;color:var(--mute)">GitHub를 연결하면 작업 목록을 불러옵니다.</div>';return}
- $('ghPanel').hidden=true;
- try{
-  const d=await getFile('data.js');dataSha=d.sha;P=JSON.parse(d.text.replace(/^\s*window\.PROJECTS\s*=\s*/,'').replace(/;\s*$/,''));orig=JSON.stringify(P);
-  const c=await getFile('config.js');cfg=c.text;cfgSha=c.sha;drawHState();
-  draw();
- }catch(e){console.error(e);$('ghPanel').hidden=false;$('ghErr').textContent='불러오기 실패: 토큰을 확인해 주세요 ('+e.message.slice(0,60)+')'}
+const start=async()=>{
+ if(!MK.ready){$('count').textContent='저장소 연결 정보를 찾을 수 없습니다';return}
+ try{settings=await MK.getJSON('settings.json',{})}catch(e){settings={}}
+ let ok=false;try{ok=sessionStorage.getItem('mk_admin')==='1'}catch(e){}
+ if(ok)load();else{$('lock').hidden=false;$('lockPin').focus()}
 };
-$('ghSave').onclick=async()=>{const t=$('ghToken').value.trim();if(!t)return;token=t;$('ghErr').textContent='확인 중…';try{await gh('');ls.set('mk_gh_token',t);$('ghErr').textContent='';$('ghToken').value='';init()}catch(e){token='';$('ghErr').textContent='연결 실패: 토큰 권한(Contents 읽기/쓰기)과 저장소 선택을 확인하세요'}};
-$('ghLogout').onclick=()=>{ls.del('mk_gh_token');token='';toast('이 기기에서 연결을 해제했습니다');init()};
+$('lockForm').addEventListener('submit',e=>e.preventDefault());
+$('lockPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length<4)return;
+ const ah=settings.adminHash||settings.pinHash||window.ADMIN_HASH;
+ if(sha('mk-portfolio:'+v)===ah){try{sessionStorage.setItem('mk_admin','1')}catch(e){}$('lock').hidden=true;load()}else{$('lockErr').textContent='암호가 맞지 않습니다';e.target.value=''}});
 
 /* ---------- list ---------- */
-const dirty=()=>JSON.stringify(P)!==orig||uploads.size>0;
-const origMap=()=>Object.fromEntries(JSON.parse(orig||'[]').map(p=>[p.id,JSON.stringify(p)]));
+const load=async()=>{try{P=await MK.getJSON('projects.json',[]);orig=JSON.stringify(P);draw()}catch(e){$('count').textContent='불러오기 실패: '+e.message}};
+const dirty=()=>JSON.stringify(P)!==orig;
 const draw=()=>{
- const q=$('q').value.trim().toLowerCase(), om=origMap();
+ const q=$('q').value.trim().toLowerCase(), om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
  const rows=P.map((p,i)=>({p,i})).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}" data-i="${i}">
   <div class="mv"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div>
-  <img src="${esc(preview(p.c))}" alt="" loading="lazy">
+  <img ${imgSrc(p.c)} alt="" loading="lazy">
   <div><div class="t">${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
-  <div class="n c4">${p.m.filter(m=>m[0]==='y').length}개 영상 · ${p.m.filter(m=>m[0]!=='t').length}개 미디어</div>
-  <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">검색 결과가 없습니다.</div>';
+  <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
  $('count').textContent=`총 ${P.length}개`;
  const d=dirty();$('publish').disabled=!d;$('revert').hidden=!d;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':'';
 };
 $('q').oninput=draw;
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i;const a=b.dataset.a;
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,a=b.dataset.a;
  if(a==='up'&&i>0){[P[i-1],P[i]]=[P[i],P[i-1]];draw()}
  if(a==='down'&&i<P.length-1){[P[i+1],P[i]]=[P[i],P[i+1]];draw()}
  if(a==='edit')openEd(i);
- if(a==='del'){if(confirm(`"${P[i].t}" 작업을 삭제할까요?\n게시 전까지는 '변경 취소'로 되돌릴 수 있습니다.`)){P.splice(i,1);draw()}}
+ if(a==='del'&&confirm(`"${P[i].t}" 게시글을 삭제할까요?\n'저장하고 게시'를 누르기 전에는 '변경 취소'로 되돌릴 수 있습니다.`)){P.splice(i,1);draw()}
 });
-$('revert').onclick=()=>{if(!confirm('게시하지 않은 변경을 모두 취소할까요?'))return;P=JSON.parse(orig);uploads.forEach(u=>URL.revokeObjectURL(u.url));uploads.clear();draw()};
+$('revert').onclick=()=>{if(!confirm('게시하지 않은 변경을 모두 취소할까요?'))return;P=JSON.parse(orig);staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
-/* ---------- image handling ---------- */
-const shrink=(file,max=1600)=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('변환 실패')),'image/webp',.86)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없습니다'))};img.src=u});
+/* ---------- images ---------- */
+const shrink=(file,max)=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('이미지 변환 실패')),'image/webp',.86)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없습니다'))};img.src=u});
 const blob64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(b)});
-const stage=async(file,max)=>{const {blob,w,h}=await shrink(file,max);const path=`up/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}.webp`;uploads.set(path,{b64:await blob64(blob),url:URL.createObjectURL(blob)});return {path,w,h}};
+const stage=async(file,max=1600)=>{const {blob,w,h}=await shrink(file,max);const path=`priv/up/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}.webp`;staged.set(path,{b64:await blob64(blob),url:URL.createObjectURL(blob)});return {path,w,h}};
 
 /* ---------- editor ---------- */
 let E=null, EI=-1;
 $('fK').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 const openEd=i=>{
  EI=i;E=i<0?{id:'n'+Date.now().toString(36),t:'',k:CATS[0],g:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
- $('edTitle').textContent=i<0?'새 작업 추가':'작업 수정';
+ $('edTitle').textContent=i<0?'새 게시글':'게시글 수정';
  $('fT').value=E.t;$('fK').value=E.k;$('fG').value=E.g||'';$('fCl').value=E.cl||'';$('fPer').value=E.per||'';$('fAir').value=E.air||'';$('fAw').value=E.award||'';
  $('fLinks').value=(E.links||[]).map(l=>l[0]+' | '+l[1]).join('\n');
  $('edErr').textContent='';drawThumb();drawMods();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();
 };
 const closeEd=()=>{$('ed').hidden=true;document.body.style.overflow='';E=null};
-const drawThumb=()=>{$('fThumb').src=E.c?preview(E.c):''};
+const drawThumb=()=>{const im=$('fThumb');if(!E.c){im.removeAttribute('src');return}if(staged.has(E.c))im.src=staged.get(E.c).url;else if(MK.isPrivate(E.c))MK.imageURL(E.c).then(u=>im.src=u);else im.src=E.c};
 const drawMods=()=>{$('mods').innerHTML=E.m.map((m,i)=>{
  let body='';
  if(m[0]==='y')body=`<a href="https://youtu.be/${esc(m[1])}" target="_blank" rel="noopener">youtu.be/${esc(m[1])}</a>`;
- if(m[0]==='i')body=`<img src="${esc(preview(m[1]))}" alt="">`;
- if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>`<img src="${esc(preview(c[0]))}" alt="">`).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
+ if(m[0]==='i')body=`<img ${imgSrc(m[1])} alt="">`;
+ if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>`<img ${imgSrc(c[0])} alt="">`).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
  if(m[0]==='t'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<textarea data-t="${i}">${esc(d.textContent.replace(/​/g,''))}</textarea>`}
- return `<div class="mod" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 묶음',t:'텍스트'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 구성 요소가 없습니다. 아래 버튼으로 유튜브·텍스트·이미지를 추가하세요.</div>'};
+ return `<div class="mod" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>'};
 const txtHtml=s=>s.split('\n').map(l=>'<div>'+esc(l)+'</div>').join('');
 $('mods').addEventListener('input',e=>{const t=e.target.closest('[data-t]');if(t)E.m[+t.dataset.t][1]=txtHtml(t.value)});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.mod').dataset.i,o=b.dataset.o;
@@ -296,7 +251,7 @@ $('edForm').addEventListener('submit',e=>{e.preventDefault();
  E.t=$('fT').value.trim();E.k=$('fK').value;E.g=$('fG').value.trim();E.cl=$('fCl').value.trim();E.per=$('fPer').value.trim();E.air=$('fAir').value.trim();E.award=$('fAw').value.trim();
  E.links=$('fLinks').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(l=>l[0]&&/^https?:\/\//.test(l[1]||'')).map(l=>[l[0],l[1]]);
  if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return}
- if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (업로드하거나 유튜브 썸네일 사용)';return}
+ if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return}
  E.m=E.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim());
  if(EI<0)P.unshift(E);else P[EI]=E;
  closeEd();draw();toast('적용했습니다. "저장하고 게시"를 눌러야 사이트에 반영됩니다');
@@ -304,62 +259,34 @@ $('edForm').addEventListener('submit',e=>{e.preventDefault();
 $('addNew').onclick=()=>openEd(-1);
 
 /* ---------- publish ---------- */
-const busy=(on,msg)=>{$('prog').hidden=!on;if(msg)$('prog').textContent=msg};
 $('publish').onclick=async()=>{
- if(!token){toast('먼저 GitHub를 연결해 주세요');return}
  const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>{if(m[0]==='i')used.add(m[1]);if(m[0]==='g')m[1].forEach(c=>used.add(c[0]))})});
- const todo=[...uploads.keys()].filter(k=>used.has(k));
+ const todo=[...staged.keys()].filter(k=>used.has(k));
  try{
-  let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await putFile(p,uploads.get(p).b64,'Upload image '+p);}
-  busy(true,'작업 목록 저장 중…');
-  const cur=await getFile('data.js');
-  await putFile('data.js',b64('window.PROJECTS='+JSON.stringify(P)+';\n'),'Update portfolio from admin',cur.sha);
-  uploads.forEach(u=>URL.revokeObjectURL(u.url));uploads.clear();orig=JSON.stringify(P);draw();
-  busy(false);toast('게시했습니다. 사이트에는 1~2분 뒤 반영됩니다');
- }catch(e){busy(false);console.error(e);alert('저장에 실패했습니다.\n'+e.message)}
+  let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await MK.putBase64(p,staged.get(p).b64,'Upload image');}
+  busy(true,'게시글 저장 중…');
+  await MK.updateJSON('projects.json',()=>P,'Update portfolio');
+  staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();orig=JSON.stringify(P);draw();
+  busy(false);toast('게시했습니다. 포트폴리오를 새로 열면 바로 보입니다');
+ }catch(e){busy(false);alert('저장에 실패했습니다.\n'+e.message)}
 };
 
-/* ---------- settings ---------- */
-const ksBytes=(pin,salt,n)=>{let k=[];for(let i=0;k.length<n;i++)k=k.concat(window.mkSha256('mkheart:'+pin+':'+salt+':'+i).match(/../g).map(x=>parseInt(x,16)));return k};
-const lockTok=(tok,pin)=>{const salt=Math.random().toString(36).slice(2,10);const b=new TextEncoder().encode(tok);const k=ksBytes(pin,salt,b.length);return salt+':'+Array.from(b,(x,i)=>(x^k[i]).toString(16).padStart(2,'0')).join('')};
-const unlockTok=(enc,pin)=>{try{const [salt,hex]=enc.split(':');const b=hex.match(/../g).map(x=>parseInt(x,16));const k=ksBytes(pin,salt,b.length);const t=new TextDecoder().decode(Uint8Array.from(b,(x,i)=>x^k[i]));return /^(github_pat_|ghp_)\w+$/.test(t)?t:''}catch(e){return ''}};
-const cfgEnc=()=>(cfg.match(/HEART_ENC\s*=\s*'([^']*)'/)||[])[1]||'';
-const setEnc=(t,enc)=>/HEART_ENC\s*=/.test(t)?t.replace(/HEART_ENC\s*=\s*'[^']*'/,`HEART_ENC='${enc}'`):t.trimEnd()+`
-window.HEART_ENC='${enc}';
-`;
-const drawHState=()=>{$('hState').textContent=cfgEnc()?'● 연결됨':'○ 아직 연결 안 됨'};
-$('hSave').onclick=async()=>{
- const tok=$('hTok').value.trim(),p=$('hPin').value;$('hErr').className='err';
- if(!/^(github_pat_|ghp_)\w+$/.test(tok)){$('hErr').textContent='github_pat_로 시작하는 토큰을 넣어 주세요';return}
- if(await sha('mk-portfolio:'+p)!==window.PIN_HASH){$('hErr').textContent='현재 보기 암호가 맞지 않습니다';return}
- if(!token){$('hErr').textContent='먼저 GitHub를 연결해 주세요';return}
- try{busy(true,'하트 저장소 확인 중…');
-  const r=await fetch('https://api.github.com/repos/'+(window.HEART_REPO||'ilju0423/metak-hearts')+'/contents/hearts.json',{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
-  if(!r.ok)throw new Error('토큰으로 하트 저장소를 열 수 없습니다 ('+r.status+')');
-  busy(true,'저장 중…');await saveConfig(t=>setEnc(t,lockTok(tok,p)),'Connect shared hearts');
-  busy(false);$('hTok').value='';$('hPin').value='';drawHState();$('hErr').className='err ok';$('hErr').textContent='연결했습니다. 1~2분 뒤부터 하트가 모두에게 함께 보입니다';
- }catch(e){busy(false);$('hErr').textContent=e.message.slice(0,100)}
-};
-const saveConfig=async(fn,msg)=>{const c=await getFile('config.js');const next=fn(c.text);await putFile('config.js',b64(next),msg,c.sha);cfg=next};
+/* ---------- PIN change ---------- */
 $('savePins').onclick=async()=>{
  const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
  if(!v&&!a){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
  if(v&&!/^\d{4}$/.test(v)||a&&!/^\d{4}$/.test(a)){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
  if(v!==v2||a!==a2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
- if(!token){$('pinErr').textContent='먼저 GitHub를 연결해 주세요';return}
  try{busy(true,'암호 저장 중…');
-  const vh=v?await sha('mk-portfolio:'+v):null, ah=a?await sha('mk-portfolio:'+a):null;
-  let reEnc='';
-  if(v&&cfgEnc()){const tok=unlockTok(cfgEnc(),$('pinOld').value);if(!tok){busy(false);$('pinErr').textContent='하트 공유를 새 암호로 옮기려면 "현재 보기 암호"를 정확히 넣어 주세요';return}reEnc=lockTok(tok,v)}
-  await saveConfig(t=>{if(reEnc)t=setEnc(t,reEnc);if(vh)t=t.replace(/PIN_HASH\s*=\s*'[^']*'/,`PIN_HASH='${vh}'`);if(ah)t=t.replace(/ADMIN_HASH\s*=\s*'[^']*'/,`ADMIN_HASH='${ah}'`);return t},'Change portfolio PIN');
-  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2','pinOld'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 1~2분 뒤부터 새 암호가 적용됩니다';
- }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message.slice(0,80)}
+  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN');
+  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
+ }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message}
 };
 
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vSettings').hidden=b.dataset.v!=='settings'});
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins'});
+start();
 }
 </script>
-<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script>')</script>
 </body>
 </html>
