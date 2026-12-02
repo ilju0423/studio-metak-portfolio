@@ -298,7 +298,7 @@ const ghSet=async(id,on)=>{for(let t=0;t<4;t++){const {h,sha}=await ghGet();if(o
  const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:`${on?'♥':'♡'} ${id}`,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
  if(r.ok)return h;if(r.status!==409&&r.status!==422)throw new Error('put '+r.status)}throw new Error('conflict')};
 const localH=()=>{try{return JSON.parse(ls.get(localKey)||'{}')}catch(e){return {}}};
-const drawNotice=()=>{$('notice').innerHTML=code?'':'<div class="notice">하트 공유가 아직 설정되지 않아, 지금은 하트가 이 기기에만 저장됩니다.</div>'};
+const drawNotice=()=>{$('notice').innerHTML=''};
 const loadHearts=async()=>{
  if(!pin)return;
  drawNotice();
