@@ -320,8 +320,8 @@ const paintHearts=()=>{
  if(open){$('pvHeart').classList.toggle('on',mine(open.id));drawMeta(open)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.preventDefault();e.stopPropagation();toggleHeart(b.dataset.h)},true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHearts()});
-setInterval(()=>{if(!document.hidden)loadHearts()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHearts()});window.addEventListener('focus',()=>loadHearts());
+setInterval(()=>{if(!document.hidden)loadHearts()},15000);
 
 /* ---------- list ---------- */
 const CATS=['전체','♥',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>p.k===c))];
