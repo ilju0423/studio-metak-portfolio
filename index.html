@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio Meta-K Portfolio</title>
+</head><body style="margin:0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a studio's own site, confident and cinematic
+   IDEA a cinema marquee + film strip: the studio's real stills run past like reels
+   PICTURE three rows of actual project stills sliding at different speeds under the name
+   COLOUR near-black screen, projector white ink, one vermilion signal colour
+   TYPE Sofia Sans Condensed 800 for Latin display, Noto Sans KR for Korean and text
+   LAYOUT laptop: name across the top, film strip full-bleed below, then filterable work grid; phone: name, strip, tabs, single-column grid */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0b0b0c);--ink:light-dark(#111,#f3f1ec);--mute:light-dark(#5b5853,#9c9890);--line:light-dark(#d9d5ce,#26252a);--card:light-dark(#fff,#151518);--acc:#ff4a1c;--acc-ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:inherit}
+.in{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.lat{font-family:"Sofia Sans Condensed","Noto Sans KR",sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.logo{font:800 24px/1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;background:var(--acc);border-radius:50%;display:inline-block}
+.nav nav{display:flex;gap:clamp(12px,2.4vw,32px);font-size:15px;font-weight:500}
+.nav nav a{text-decoration:none;opacity:.8}.nav nav a:hover{opacity:1;color:var(--acc)}
+.hero{padding-block:clamp(36px,6vw,80px) clamp(24px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font:800 clamp(64px,11vw,168px)/.88 "Sofia Sans Condensed",sans-serif;letter-spacing:-.03em;margin:0}
+h1 span{color:var(--acc)}
+.hero p{margin:0 0 8px;font-size:17px;color:var(--mute);max-width:34em}
+.hero p b{color:var(--ink);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tags span{border:1px solid var(--ink);border-radius:99px;padding:4px 14px;font:500 15px/1.4 "Sofia Sans Condensed",sans-serif;letter-spacing:.02em}
+.strip{display:grid;gap:10px;padding-block:10px;background:#000;overflow:hidden}
+.row{display:flex;gap:10px;width:max-content;animation:run var(--d,80s) linear infinite}
+.row.r{animation-direction:reverse}
+.row img{height:clamp(110px,15vw,200px);aspect-ratio:808/632;object-fit:cover;border-radius:4px;display:block}
+@keyframes run{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.row{animation:none}}
+section{padding-block:clamp(48px,7vw,104px)}
+h2{font:800 clamp(40px,6vw,72px)/1 "Sofia Sans Condensed","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.head p{margin:0;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:500 15px/1 "Noto Sans KR",sans-serif;padding:12px 18px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.filters button small{opacity:.7;margin-left:4px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+.w{text-decoration:none;display:block;cursor:pointer}
+.w .pic{overflow:hidden;border-radius:6px;aspect-ratio:808/632;background:var(--card)}
+.w img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.w:hover img{transform:scale(1.04)}
+.w h3{margin:12px 0 2px;font-size:17px;line-height:1.4;font-weight:700}
+.w .c{font-size:14px;color:var(--mute)}
+.w:hover h3{color:var(--acc)}
+.studio{background:var(--acc);color:#fff}
+.studio .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:start}
+.studio h2{font-size:clamp(44px,6.5vw,88px)}
+.studio p{font-size:18px;margin:0 0 16px;max-width:36em}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.5);margin-top:8px}
+.svc div{padding:18px 16px 18px 0;border-bottom:1px solid rgba(255,255,255,.5)}
+.svc b{display:block;font:800 26px/1.1 "Sofia Sans Condensed","Noto Sans KR",sans-serif}
+.svc span{font-size:15px;opacity:.9}
+.clients{display:flex;flex-wrap:wrap;gap:12px 40px;font:800 clamp(28px,4vw,48px)/1.1 "Sofia Sans Condensed","Noto Sans KR",sans-serif;letter-spacing:-.01em}
+.clients span{color:var(--mute)}.clients span:hover{color:var(--ink)}
+.cta{border-top:1px solid var(--line)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.cta h2{font-size:clamp(48px,8vw,120px);line-height:.92}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:16px 26px;border-radius:99px;font-size:17px}
+.btn:hover{filter:brightness(1.08)}
+.info{display:grid;gap:6px;font-size:16px;margin-bottom:20px}
+.info a{text-decoration:none;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-block:24px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+dialog{border:0;padding:0;background:transparent;max-width:min(960px,92vw);color:#fff}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog img{width:100%;border-radius:6px;display:block}
+dialog .cap{display:flex;justify-content:space-between;gap:16px;align-items:start;padding-top:14px}
+dialog h3{margin:0;font-size:20px}
+dialog .c{color:#bbb;font-size:15px}
+dialog button{background:#fff;color:#000;border:0;border-radius:99px;min-height:44px;padding:0 18px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;white-space:nowrap}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.studio .wrap,.cta .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.nav nav a.x{display:none}.svc{grid-template-columns:minmax(0,1fr)}.filters button{padding:10px 14px;font-size:14px}}
+</style>
+
+<header class="in"><div class="wrap nav">
+  <a class="logo" href="#top"><i></i>Studio Meta-K</a>
+  <nav><a href="#work">Work</a><a href="#studio">Studio</a><a class="x" href="#clients">Clients</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<div id="top" class="in"><div class="wrap hero">
+  <h1>Stories,<br>made <span>meta.</span></h1>
+  <div>
+    <p><b>스튜디오 메타케이는 IP 콘텐츠 스튜디오입니다.</b> 생성형 AI로 드라마와 영화를 만들고, 방송·전시·광고 영상을 제작하며, 버추얼 아티스트를 키웁니다.</p>
+    <div class="tags"><span>GEN AI</span><span>VIRTUAL ARTIST</span><span>DRAMA</span></div>
+  </div>
+</div></div>
+
+<div class="strip" aria-label="작업 스틸 컷"><div class="row" id="r1" style="--d:90s"></div><div class="row r" id="r2" style="--d:110s"></div><div class="row" id="r3" style="--d:100s"></div></div>
+
+<section id="work" class="in"><div class="wrap">
+  <div class="head"><h2 class="lat">Selected Work</h2><div class="filters" id="f" role="group" aria-label="분야 필터"></div></div>
+  <div class="grid" id="g"></div>
+</div></section>
+
+<section id="studio" class="studio in"><div class="wrap">
+  <div>
+    <h2>IP Contents<br>Studio</h2>
+  </div>
+  <div>
+    <p>기획부터 후반 작업까지 한 팀 안에서 끝냅니다. AI 트레일러와 숏폼 드라마로 IP를 빠르게 시각화하고, 방송 그래픽과 대형 전시·행사 영상으로 현장에 옮깁니다.</p>
+    <div class="svc">
+      <div><b>AI Film &amp; Drama</b><span>AI 트레일러, 숏폼 드라마, 영화</span></div>
+      <div><b>Broadcast</b><span>예능·드라마 타이틀과 그래픽</span></div>
+      <div><b>Exhibition &amp; Event</b><span>미디어월, 3면 전시, 홀로그램, 무대 영상</span></div>
+      <div><b>Commercial</b><span>CF, 기관·브랜드 홍보 영상</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="clients" class="in"><div class="wrap">
+  <div class="head"><h2 class="lat">Worked with</h2><p>Behance에 공개된 프로젝트 기준</p></div>
+  <div class="clients"><span>JTBC</span><span>KBS</span><span>MBC</span><span>MBN</span><span>tvN</span><span>CNA</span><span>CGV 4DX</span><span>Samsung</span><span>INSPIRE</span><span>중소벤처기업부</span><span>LH</span><span>경상북도</span></div>
+</div></section>
+
+<section id="contact" class="cta in"><div class="wrap">
+  <h2 class="lat">Let's make<br>the next IP.</h2>
+  <div>
+    <div class="info">
+      <a href="https://www.studiometak.com">www.studiometak.com</a>
+      <a href="https://www.behance.net/e1c82786">behance.net/e1c82786</a>
+      <span>Korea, Republic of</span>
+    </div>
+    <a class="btn" href="https://www.studiometak.com">프로젝트 문의하기 →</a>
+  </div>
+</div></section>
+
+<footer class="in"><div class="wrap"><span>© Studio Meta-K</span><span>IP CONTENTS STUDIO · GEN AI / VIRTUAL ARTIST / DRAMA</span></div></footer>
+
+<dialog id="dl"><img id="dli" alt=""><div class="cap"><div><h3 id="dlt"></h3><div class="c" id="dlc"></div></div><button id="dlx">닫기</button></div></dialog>
+
+<script>
+{
+const C={ai:'AI Film & Drama',tv:'Broadcast',ex:'Exhibition & Event',ad:'Commercial'};
+const W=[
+['73bfba250184973',"영화 '비보'",'ai'],
+['9d0999250184791',"영화 '이름에게'",'ai'],
+['04c10c249263449',"드라마 '마라(MARA)' AI Trailer",'ai'],
+['cc00f5249130543',"드라마 '사또 박하늬' AI Trailer",'ai'],
+['777604247903621',"드라마 '왕비어천가' AI Trailer",'ai'],
+['958a14241323225','2018, 리마인드 평창 AI 영상','ai'],
+['434a10249329111','인천 수도국산달동네박물관 3면 전시 영상','ex'],
+['9b9e58249267099','2025 홀로그램 엑스포 HOLO WAVE','ex'],
+['d4923d249265247',"인스파이어 CUBE '일월오봉도와 해태의 만남'",'ex'],
+['270861249265535','인스파이어 2026 카운트다운 행사','ex'],
+['92bcfb249269403','2025 초격차 글로벌 테크 컨퍼런스','ex'],
+['71c6ae249263825','경북 미래비전 2045 선포식','ex'],
+['d5e086249133157',"CGV 4DX 'RIDING'",'ex'],
+['9ca5ce241322117',"연극 '홍대라이프' 무대 배경",'ex'],
+['d73ae0241322571','Urban DOOH 사이니지 영상','ex'],
+['fbaa91249269811',"JTBC4 '한입 베트남'",'tv'],
+['faff73249266059','KBS 연예대상 2025','tv'],
+['c130cd240994779',"MBC '잘 빠지는 연애'",'tv'],
+['760051240993819',"MBN '돌싱글즈7'",'tv'],
+['892f3e240953245',"MBC '신인감독 김연경'",'tv'],
+['d07198240952861',"tvN '신사장 프로젝트'",'tv'],
+['4af83b240951425',"JTBC '집 나가면 개호강'",'tv'],
+['7b784b249131401',"CNA Documentary 'Through Time'",'tv'],
+['34ea75249266629','삼성 CF 또 하나의 가족 2025 ver.','ad'],
+['fd6105249268719','그림책정원 1937 홍보 영상','ad'],
+['80e452249268181','모두의 창업 프로젝트 국가 창업시대','ad'],
+['766db1249137215','중소벤처기업부 K-스타트업 센터 홍보영상','ad'],
+['cfde33249136283','양배추 키우키 AI 백서 (다국어)','ad'],
+['5da926249133775',"뮤터(MUTER) 광고",'ad'],
+['8ed3d1241323307','LHQ+ 홈픽스 소개 영상','ad'],
+['465622241321531','스토익(STOIC) 플루언트 홍보영상','ad']
+];
+const src=id=>'img/'+id+'.webp';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=(list)=>{const h=list.map(w=>`<img src="${src(w[0])}" alt="" loading="lazy">`).join('');return h+h};
+const third=Math.ceil(W.length/3);
+const mix=[...W].sort((a,b)=>a[0].localeCompare(b[0]));
+['r1','r2','r3'].forEach((r,i)=>document.getElementById(r).innerHTML=strip(mix.slice(i*third,(i+1)*third)));
+const f=document.getElementById('f'),g=document.getElementById('g');
+let cur='all';
+const keys=['all',...Object.keys(C)];
+const drawF=()=>{f.innerHTML=keys.map(k=>{const n=k==='all'?W.length:W.filter(w=>w[2]===k).length;return `<button data-k="${k}" aria-pressed="${k===cur}">${k==='all'?'All':C[k]}<small>${n}</small></button>`}).join('')};
+const drawG=()=>{g.innerHTML=W.filter(w=>cur==='all'||w[2]===cur).map(w=>`<a class="w" data-id="${w[0]}" href="#work"><div class="pic"><img src="${src(w[0])}" alt="${esc(w[1])}" loading="lazy"></div><h3>${esc(w[1])}</h3><div class="c">${C[w[2]]}</div></a>`).join('')};
+f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;drawF();drawG()});
+const dl=document.getElementById('dl');
+g.addEventListener('click',e=>{const a=e.target.closest('.w');if(!a)return;e.preventDefault();const w=W.find(x=>x[0]===a.dataset.id);document.getElementById('dli').src=src(w[0]);document.getElementById('dli').alt=w[1];document.getElementById('dlt').textContent=w[1];document.getElementById('dlc').textContent=C[w[2]];if(dl.showModal)dl.showModal()});
+document.getElementById('dlx').onclick=()=>dl.close();
+dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
+drawF();drawG();
+}
+</script>
+
+</html>
