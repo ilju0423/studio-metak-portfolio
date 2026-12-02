@@ -250,7 +250,7 @@ button{font:inherit;cursor:pointer}
   </div>
 </div>
 
-<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script>')</script>
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
@@ -267,7 +267,7 @@ const base=()=>location.href.split('#')[0];
 
 /* ---------- login gate ---------- */
 let me=ls.get('mk_name')||'', pin=ls.get('mk_pin')||'', mode='view';
-const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const sha=async s=>window.mkSha256(s);
 const boxes=[1,2,3,4].map(i=>$('p'+i));
 const gate=$('gate');
 const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.overflow='hidden';$('gStep1').hidden=step!==1;$('gStep2').hidden=step!==2;$('gClose').hidden=m!=='admin';
