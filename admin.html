@@ -130,14 +130,20 @@ a{color:var(--blue)}
     <div class="f">
       <label>보기 암호 (포트폴리오 입장)<input id="pinView" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호 4자리"></label>
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
+      <label class="w">현재 보기 암호 <span class="hint">보기 암호를 바꿀 때만 입력 (하트 공유 설정을 새 암호로 다시 잠급니다)</span><input id="pinOld" inputmode="numeric" maxlength="4" type="password" placeholder="지금 쓰는 4자리" style="max-width:220px"></label>
       <label>관리 암호 (이 관리 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호 4자리"></label>
       <label>관리 암호 확인<input id="pinAdmin2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
     </div>
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
   </div>
   <div class="panel">
-    <h2>하트 공유 코드</h2>
-    <p class="d">하트 기록은 비공개 저장소 <a href="https://github.com/ilju0423/metak-hearts" target="_blank" rel="noopener">ilju0423/metak-hearts</a>의 hearts.json에 쌓입니다. 공유 코드는 그 저장소에만 쓸 수 있는 GitHub 토큰이며, 하트를 같이 볼 사람에게 직접 전달하면 각 기기에서 한 번만 넣으면 됩니다. 코드를 바꾸면 모든 기기에서 새 코드를 다시 넣어야 합니다.</p>
+    <h2>하트 공유 연결</h2>
+    <p class="d">하트 기록은 비공개 저장소 <a href="https://github.com/ilju0423/metak-hearts" target="_blank" rel="noopener">ilju0423/metak-hearts</a>에 저장됩니다. 그 저장소 전용 GitHub 토큰을 한 번 넣어 두면, 보기 암호로 잠가서 사이트 설정에 저장합니다. 이후 사람들은 암호만 넣으면 하트가 자동으로 함께 보입니다.</p>
+    <div class="f">
+      <label>하트 저장소 토큰 <span class="hint">metak-hearts만 선택 · Contents: Read and write</span><input id="hTok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label>현재 보기 암호<input id="hPin" inputmode="numeric" maxlength="4" type="password" placeholder="4자리"></label>
+    </div>
+    <div class="adds"><button class="btn pri" id="hSave" type="button">하트 공유 연결</button><span class="status" id="hState"></span><span class="err" id="hErr"></span></div>
   </div>
   <div class="panel">
     <h2>이 기기 연결</h2>
@@ -214,7 +220,7 @@ const init=async()=>{
  $('ghPanel').hidden=true;
  try{
   const d=await getFile('data.js');dataSha=d.sha;P=JSON.parse(d.text.replace(/^\s*window\.PROJECTS\s*=\s*/,'').replace(/;\s*$/,''));orig=JSON.stringify(P);
-  const c=await getFile('config.js');cfg=c.text;cfgSha=c.sha;
+  const c=await getFile('config.js');cfg=c.text;cfgSha=c.sha;drawHState();
   draw();
  }catch(e){console.error(e);$('ghPanel').hidden=false;$('ghErr').textContent='불러오기 실패: 토큰을 확인해 주세요 ('+e.message.slice(0,60)+')'}
 };
@@ -314,6 +320,26 @@ $('publish').onclick=async()=>{
 };
 
 /* ---------- settings ---------- */
+const ksBytes=(pin,salt,n)=>{let k=[];for(let i=0;k.length<n;i++)k=k.concat(window.mkSha256('mkheart:'+pin+':'+salt+':'+i).match(/../g).map(x=>parseInt(x,16)));return k};
+const lockTok=(tok,pin)=>{const salt=Math.random().toString(36).slice(2,10);const b=new TextEncoder().encode(tok);const k=ksBytes(pin,salt,b.length);return salt+':'+Array.from(b,(x,i)=>(x^k[i]).toString(16).padStart(2,'0')).join('')};
+const unlockTok=(enc,pin)=>{try{const [salt,hex]=enc.split(':');const b=hex.match(/../g).map(x=>parseInt(x,16));const k=ksBytes(pin,salt,b.length);const t=new TextDecoder().decode(Uint8Array.from(b,(x,i)=>x^k[i]));return /^(github_pat_|ghp_)\w+$/.test(t)?t:''}catch(e){return ''}};
+const cfgEnc=()=>(cfg.match(/HEART_ENC\s*=\s*'([^']*)'/)||[])[1]||'';
+const setEnc=(t,enc)=>/HEART_ENC\s*=/.test(t)?t.replace(/HEART_ENC\s*=\s*'[^']*'/,`HEART_ENC='${enc}'`):t.trimEnd()+`
+window.HEART_ENC='${enc}';
+`;
+const drawHState=()=>{$('hState').textContent=cfgEnc()?'● 연결됨':'○ 아직 연결 안 됨'};
+$('hSave').onclick=async()=>{
+ const tok=$('hTok').value.trim(),p=$('hPin').value;$('hErr').className='err';
+ if(!/^(github_pat_|ghp_)\w+$/.test(tok)){$('hErr').textContent='github_pat_로 시작하는 토큰을 넣어 주세요';return}
+ if(await sha('mk-portfolio:'+p)!==window.PIN_HASH){$('hErr').textContent='현재 보기 암호가 맞지 않습니다';return}
+ if(!token){$('hErr').textContent='먼저 GitHub를 연결해 주세요';return}
+ try{busy(true,'하트 저장소 확인 중…');
+  const r=await fetch('https://api.github.com/repos/'+(window.HEART_REPO||'ilju0423/metak-hearts')+'/contents/hearts.json',{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error('토큰으로 하트 저장소를 열 수 없습니다 ('+r.status+')');
+  busy(true,'저장 중…');await saveConfig(t=>setEnc(t,lockTok(tok,p)),'Connect shared hearts');
+  busy(false);$('hTok').value='';$('hPin').value='';drawHState();$('hErr').className='err ok';$('hErr').textContent='연결했습니다. 1~2분 뒤부터 하트가 모두에게 함께 보입니다';
+ }catch(e){busy(false);$('hErr').textContent=e.message.slice(0,100)}
+};
 const saveConfig=async(fn,msg)=>{const c=await getFile('config.js');const next=fn(c.text);await putFile('config.js',b64(next),msg,c.sha);cfg=next};
 $('savePins').onclick=async()=>{
  const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
@@ -323,8 +349,10 @@ $('savePins').onclick=async()=>{
  if(!token){$('pinErr').textContent='먼저 GitHub를 연결해 주세요';return}
  try{busy(true,'암호 저장 중…');
   const vh=v?await sha('mk-portfolio:'+v):null, ah=a?await sha('mk-portfolio:'+a):null;
-  await saveConfig(t=>{if(vh)t=t.replace(/PIN_HASH\s*=\s*'[^']*'/,`PIN_HASH='${vh}'`);if(ah)t=t.replace(/ADMIN_HASH\s*=\s*'[^']*'/,`ADMIN_HASH='${ah}'`);return t},'Change portfolio PIN');
-  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 1~2분 뒤부터 새 암호가 적용됩니다';
+  let reEnc='';
+  if(v&&cfgEnc()){const tok=unlockTok(cfgEnc(),$('pinOld').value);if(!tok){busy(false);$('pinErr').textContent='하트 공유를 새 암호로 옮기려면 "현재 보기 암호"를 정확히 넣어 주세요';return}reEnc=lockTok(tok,v)}
+  await saveConfig(t=>{if(reEnc)t=setEnc(t,reEnc);if(vh)t=t.replace(/PIN_HASH\s*=\s*'[^']*'/,`PIN_HASH='${vh}'`);if(ah)t=t.replace(/ADMIN_HASH\s*=\s*'[^']*'/,`ADMIN_HASH='${ah}'`);return t},'Change portfolio PIN');
+  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2','pinOld'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 1~2분 뒤부터 새 암호가 적용됩니다';
  }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message.slice(0,80)}
 };
 

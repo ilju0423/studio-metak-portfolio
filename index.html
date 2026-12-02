@@ -211,21 +211,6 @@ button{font:inherit;cursor:pointer}
     </div></form>
     <div class="err" id="pinErr"></div>
   </div>
-  <div class="gbox" id="gStep2" hidden>
-    <img src="avatar.png" alt="">
-    <h2>누구신가요?</h2>
-    <p>하트를 누르면 이 이름으로 함께 표시됩니다</p>
-    <div class="names" id="names"><button type="button">대표님</button><button type="button">부대표님</button><button type="button">팀장</button></div>
-    <form class="own" id="ownForm"><input id="ownName" maxlength="20" placeholder="직접 입력 (예: 홍길동)" aria-label="이름 직접 입력"><button type="submit">확인</button></form>
-  </div>
-  <div class="gbox" id="gStep3" hidden>
-    <img src="avatar.png" alt="">
-    <h2>하트 공유 코드</h2>
-    <p>코드를 넣으면 대표님·부대표님·팀장님이 누른 하트를 서로 볼 수 있습니다. 이 기기에서 한 번만 넣으면 됩니다.</p>
-    <form class="own" id="codeForm" autocomplete="off"><input id="codeIn" type="password" placeholder="공유 코드 붙여넣기" aria-label="하트 공유 코드"><button type="submit">연결</button></form>
-    <div class="err" id="codeErr"></div>
-    <button type="button" id="codeSkip" style="background:none;border:0;color:#aaa;margin-top:4px;cursor:pointer">나중에 할게요</button>
-  </div>
 </div>
 
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
@@ -235,7 +220,6 @@ button{font:inherit;cursor:pointer}
   <div class="side">
     <img class="av" src="avatar.png" alt="Studio Meta-K 로고">
     <h1>Studio Meta-K</h1>
-    <div class="who" id="who"></div>
   </div>
   <main class="main">
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -276,18 +260,18 @@ const toast=msg=>{const t=document.createElement('div');t.className='toast';t.te
 const base=()=>location.href.split('#')[0];
 
 /* ---------- login gate ---------- */
-let me=ls.get('mk_name')||'', pin=ls.get('mk_pin')||'', mode='view';
+let pin=ls.get('mk_pin')||'', mode='view';
 const sha=async s=>window.mkSha256(s);
 const boxes=[1,2,3,4].map(i=>$('p'+i));
 const gate=$('gate');
-const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.overflow='hidden';$('gStep1').hidden=step!==1;$('gStep2').hidden=step!==2;$('gStep3').hidden=step!==3;if(step===3){$('codeErr').textContent='';setTimeout(()=>$('codeIn').focus(),50)}$('gClose').hidden=m!=='admin';
+const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.overflow='hidden';$('gStep1').hidden=step!==1;$('gClose').hidden=m!=='admin';
  $('gTitle').textContent=m==='admin'?'관리자 모드':'Studio Meta-K Portfolio';$('gSub').textContent=m==='admin'?'관리자 암호를 입력하세요':'암호 4자리를 입력하세요';
  if(step===1){$('pinErr').textContent='';boxes.forEach(b=>b.value='');setTimeout(()=>boxes[0].focus(),50)}};
-const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';drawWho();loadHearts()};
+const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';loadHearts()};
 const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4)return;
  const h=await sha('mk-portfolio:'+v);if(mode==='admin'?h===ADMIN_HASH:h===PIN_HASH){
   if(mode==='admin'){ss.set('mk_admin','1');location.href='admin.html';return}
-  pin=v;ls.set('mk_pin',v);$('pinErr').textContent='';me?hideGate():showGate(2)}
+  pin=v;ls.set('mk_pin',v);$('pinErr').textContent='';unlockCode();hideGate()}
  else{$('pinErr').textContent='암호가 맞지 않습니다';const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
 boxes.forEach((b,i)=>{
  b.addEventListener('input',()=>{const d=b.value.replace(/\D/g,'');if(d.length>1){d.slice(0,4-i).split('').forEach((c,k)=>boxes[i+k].value=c);boxes[Math.min(3,i+d.length)].focus()}else{b.value=d;if(d&&i<3)boxes[i+1].focus()}tryPin()});
@@ -297,56 +281,40 @@ boxes.forEach((b,i)=>{
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();tryPin()});
 $('gClose').onclick=()=>hideGate();
 $('secret').onclick=()=>showGate(1,'admin');
-const setName=n=>{n=String(n||'').trim().slice(0,20);if(!n)return;me=n;ls.set('mk_name',n);if(!code&&!ls.get('mk_code_skip'))showGate(3);else hideGate()};
-$('names').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setName(b.textContent)});
-$('ownForm').addEventListener('submit',e=>{e.preventDefault();setName($('ownName').value)});
-const drawWho=()=>{$("who").innerHTML=me?`${esc(me)}${/님$/.test(me)?"":"님"} · <button type="button" id="chName">이름 변경</button>`:'';const c=$('chName');if(c)c.onclick=()=>showGate(2)};
 
 /* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
-let H={}, code=ls.get('mk_heart_code')||'';
+let H={}, code='';
+const unlockCode=()=>{const e=window.HEART_ENC;if(!e||!pin){code='';return}try{const [salt,hex]=e.split(':');const b=hex.match(/../g).map(x=>parseInt(x,16));let ks=[];for(let i=0;ks.length<b.length;i++)ks=ks.concat(window.mkSha256('mkheart:'+pin+':'+salt+':'+i).match(/../g).map(x=>parseInt(x,16)));const t=new TextDecoder().decode(Uint8Array.from(b,(x,i)=>x^ks[i]));code=/^(github_pat_|ghp_)\w+$/.test(t)?t:''}catch(err){code=''}};
 const HREPO=window.HEART_REPO||'ilju0423/metak-hearts';
 const HURL=`https://api.github.com/repos/${HREPO}/contents/hearts.json`;
 const localKey='mk_hearts_local';
 const hearts=id=>H[id]||[];
-const mine=id=>!!me&&hearts(id).includes(me);
+const mine=id=>!!H[id];
 const hdr=c=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+(c||code),'X-GitHub-Api-Version':'2022-11-28'});
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const enc=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(bin)};
 const ghGet=async c=>{const r=await fetch(HURL+'?ref=main&t='+Date.now(),{cache:'no-store',headers:hdr(c)});if(!r.ok)throw new Error('get '+r.status);const j=await r.json();let h={};try{h=JSON.parse(dec(j.content)||'{}')}catch(e){}return {h,sha:j.sha}};
-const ghSet=async(id,on)=>{for(let t=0;t<4;t++){const {h,sha}=await ghGet();let a=(h[id]||[]).filter(n=>n!==me);if(on)a.push(me);if(a.length)h[id]=a;else delete h[id];
- const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:`${on?'♥':'♡'} ${me} ${id}`,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
+const ghSet=async(id,on)=>{for(let t=0;t<4;t++){const {h,sha}=await ghGet();if(on)h[id]=1;else delete h[id];
+ const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:`${on?'♥':'♡'} ${id}`,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
  if(r.ok)return h;if(r.status!==409&&r.status!==422)throw new Error('put '+r.status)}throw new Error('conflict')};
 const localH=()=>{try{return JSON.parse(ls.get(localKey)||'{}')}catch(e){return {}}};
-const drawNotice=()=>{$('notice').innerHTML=code?'':'<div class="notice">하트 공유 코드를 넣지 않아 하트가 이 기기에만 저장됩니다. <button type="button" id="codeBtn" style="background:none;border:0;padding:0;color:#0057ff;font-weight:700;cursor:pointer">공유 코드 넣기</button></div>';const b=$('codeBtn');if(b)b.onclick=()=>showGate(3)};
+const drawNotice=()=>{$('notice').innerHTML=code?'':'<div class="notice">하트 공유가 아직 설정되지 않아, 지금은 하트가 이 기기에만 저장됩니다.</div>'};
 const loadHearts=async()=>{
- if(!pin||!me)return;
+ if(!pin)return;
  drawNotice();
  if(!code){H=localH();paintHearts();return}
- try{H=(await ghGet()).h;paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';ls.del('mk_heart_code');drawNotice();toast('하트 공유 코드가 더 이상 맞지 않습니다. 새 코드를 넣어 주세요')}}
+ try{H=(await ghGet()).h;const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc){if(!H[id])try{H=await ghSet(id,true)}catch(e){}}}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
 };
 const toggleHeart=async id=>{
- if(!me){showGate(2);return}
  const on=!mine(id);
- H[id]=on?[...hearts(id),me]:hearts(id).filter(n=>n!==me);
+ if(on)H[id]=1;else delete H[id];
  paintHearts();
  if(!code){ls.set(localKey,JSON.stringify(H));return}
  try{H=await ghSet(id,on);paintHearts()}catch(e){toast('하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요');loadHearts()}
 };
-const connectCode=async c=>{
- $('codeErr').textContent='확인 중…';
- try{await ghGet(c)}catch(e){$('codeErr').textContent='코드가 맞지 않습니다. 다시 확인해 주세요';return}
- code=c;ls.set('mk_heart_code',c);$('codeErr').textContent='';
- const loc=localH(), mineLocal=Object.keys(loc).filter(id=>(loc[id]||[]).includes(me));
- hideGate();
- for(const id of mineLocal){try{H=await ghSet(id,true)}catch(e){}}
- if(mineLocal.length){ls.del(localKey);paintHearts()}
- toast('하트 공유를 연결했습니다');
-};
-$('codeForm').addEventListener('submit',e=>{e.preventDefault();const c=$('codeIn').value.trim();if(c)connectCode(c)});
-$('codeSkip').onclick=()=>{ls.set('mk_code_skip','1');hideGate()};
-const hb=p=>`<button type="button" class="hb${mine(p.id)?' on':hearts(p.id).length?' some':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트" title="${esc(hearts(p.id).join(', '))}">${HEART}</button>`;
+const hb=p=>`<button type="button" class="hb${mine(p.id)?' on':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트">${HEART}</button>`;
 const paintHearts=()=>{
- document.querySelectorAll('[data-h]').forEach(b=>{const id=b.dataset.h;b.classList.toggle('on',mine(id));b.classList.toggle('some',!mine(id)&&hearts(id).length>0);b.setAttribute('aria-pressed',mine(id));b.title=hearts(id).join(', ')});
+ document.querySelectorAll('[data-h]').forEach(b=>{const id=b.dataset.h;b.classList.toggle('on',mine(id));b.setAttribute('aria-pressed',mine(id))});
  drawTabs();
  if(cur==='♥')drawGrid();
  if(open){$('pvHeart').classList.toggle('on',mine(open.id));drawMeta(open)}
@@ -360,7 +328,7 @@ const CATS=['전체','♥',...['IP · 드라마 · 영화','방송 · OTT','전�
 let cur='전체';
 const yr=p=>((p.per||'').match(/\d{4}/g)||[new Date((p.d||0)*1000).getFullYear()]).pop();
 const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img src="${esc(p.c)}" alt="" loading="lazy"><span class="y">${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
-const liked=()=>P.filter(p=>hearts(p.id).length).sort((a,b)=>hearts(b.id).length-hearts(a.id).length);
+const liked=()=>P.filter(p=>mine(p.id));
 const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
 const drawGrid=()=>{const list=cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;drawTabs();drawGrid()});
@@ -377,7 +345,7 @@ const mod=(m,p,i)=>{
 let open=null;
 const drawMeta=p=>{
  const hs=hearts(p.id);
- const rows=[['하트',hs.length?`<span class="hearts-who">♥ ${esc(hs.join(', '))}</span>`:''],['분야',esc(p.k)],['장르',esc(p.g)],['클라이언트',esc(p.cl)],['제작 기간',esc(p.per)],['공개 · 방영',esc(p.air)],['수상',esc(p.award||'')],['영상',p.m.filter(m=>m[0]==='y').length?p.m.filter(m=>m[0]==='y').length+'편':''],...(p.links||[]).map(l=>[esc(l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">바로가기 ↗</a>`])].filter(r=>r[1]);
+ const rows=[['분야',esc(p.k)],['장르',esc(p.g)],['클라이언트',esc(p.cl)],['제작 기간',esc(p.per)],['공개 · 방영',esc(p.air)],['수상',esc(p.award||'')],['영상',p.m.filter(m=>m[0]==='y').length?p.m.filter(m=>m[0]==='y').length+'편':''],...(p.links||[]).map(l=>[esc(l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">바로가기 ↗</a>`])].filter(r=>r[1]);
  $('pvMeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 };
 const show=id=>{
@@ -404,7 +372,7 @@ document.addEventListener('keydown',e=>{if(!open||!gate.hidden)return;if(e.key==
 route();
 
 /* start: ask for the PIN once per device */
-(async()=>{if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH&&me){drawWho();loadHearts()}else if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){showGate(2)}else{ls.del('mk_pin');pin='';showGate(1)}})();
+(async()=>{if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){unlockCode();loadHearts()}else{ls.del('mk_pin');pin='';showGate(1)}})();
 }
 </script>
 </body>
