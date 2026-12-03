@@ -77,6 +77,11 @@ a{color:var(--blue)}
 .ok{color:var(--green)}
 .prog{position:fixed;inset:0;z-index:95;background:rgba(255,255,255,.85);display:grid;place-items:center;font-weight:700;font-size:16px}
 @media(max-width:760px){.row{grid-template-columns:24px 80px minmax(0,1fr)}.row .c3{display:none}.row .acts{grid-column:2/-1}.row img{width:80px;height:50px}.f{grid-template-columns:minmax(0,1fr)}.top{padding:0 12px;gap:10px}.top b{display:none}.top nav{margin-left:0}}
+.secb{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:4px;background:#e5383b;color:#fff;margin-right:6px;vertical-align:1px}
+.row.sec img{outline:2px solid #e5383b;outline-offset:-2px}
+.bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
+.f .chk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff5f5;border:1px solid #fbd0d0;border-radius:8px;padding:10px 12px}
+.f .chk input{width:18px;height:18px;padding:0;accent-color:#e5383b}
 </style>
 </head>
 <body>
@@ -102,6 +107,7 @@ a{color:var(--blue)}
   <div class="bar">
     <button class="btn pri" id="addNew" type="button">+ 새 게시글</button>
     <input type="search" id="q" placeholder="제목 · 클라이언트 검색" aria-label="검색">
+    <select id="qf" aria-label="보기"><option value="">전체 게시글</option><option value="sec">🔒 대외비만</option><option value="pub">일반만</option></select>
     <span class="status" id="count">불러오는 중…</span>
     <span class="sp"></span>
     <span class="pend" id="pend"></span>
@@ -120,6 +126,9 @@ a{color:var(--blue)}
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
       <label>관리 암호 (이 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>관리 암호 확인<input id="pinAdmin2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
+      <label>대외비 암호 (로고 길게 누르기)<input id="pinSec" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
+      <label>대외비 암호 확인<input id="pinSec2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
+      <p class="hint w" id="secNote" style="margin:0"></p>
     </div>
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
   </div>
@@ -136,6 +145,7 @@ a{color:var(--blue)}
       <label>제작 기간<input id="fPer" maxlength="40" placeholder="예: 2025. 03 – 2025. 07"></label>
       <label>공개 · 방영<input id="fAir" maxlength="80" placeholder="예: 2025.08.18"></label>
       <label>수상<input id="fAw" maxlength="80"></label>
+      <label class="w chk"><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 평소엔 숨겨지고, 포트폴리오에서 로고를 길게 눌러 대외비 암호를 넣었을 때만 보입니다</span></label>
       <label class="w">관련 링크 <span class="hint">한 줄에 하나씩 "이름 | 주소" (예: 관련 기사 | https://…)</span><textarea id="fLinks" rows="2"></textarea></label>
       <div class="w"><b style="font-size:13px">썸네일</b>
         <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><span class="hint">가로형 이미지 권장 · 자동으로 줄여서 올립니다</span></div></div>
@@ -187,18 +197,18 @@ $('lockPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'
 const load=async()=>{try{P=await MK.getJSON('projects.json',[]);orig=JSON.stringify(P);draw()}catch(e){$('count').textContent='불러오기 실패: '+e.message}};
 const dirty=()=>JSON.stringify(P)!==orig;
 const draw=()=>{
- const q=$('q').value.trim().toLowerCase(), om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
- const rows=P.map((p,i)=>({p,i})).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
- $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}" data-i="${i}">
+ const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
+ const rows=P.map((p,i)=>({p,i})).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
+ $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}">
   <div class="mv"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div>
   <img ${imgSrc(p.c)} alt="" loading="lazy">
-  <div><div class="t">${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
+  <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
- $('count').textContent=`총 ${P.length}개`;
+ $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개`;
  const d=dirty();$('publish').disabled=!d;$('revert').hidden=!d;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':'';
 };
-$('q').oninput=draw;
+$('q').oninput=draw;$('qf').onchange=draw;
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,a=b.dataset.a;
  if(a==='up'&&i>0){[P[i-1],P[i]]=[P[i],P[i-1]];draw()}
  if(a==='down'&&i<P.length-1){[P[i+1],P[i]]=[P[i],P[i+1]];draw()}
@@ -220,6 +230,7 @@ const openEd=i=>{
  EI=i;E=i<0?{id:'n'+Date.now().toString(36),t:'',k:CATS[0],g:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
  $('edTitle').textContent=i<0?'새 게시글':'게시글 수정';
  $('fT').value=E.t;$('fK').value=E.k;$('fG').value=E.g||'';$('fCl').value=E.cl||'';$('fPer').value=E.per||'';$('fAir').value=E.air||'';$('fAw').value=E.award||'';
+ $('fSec').checked=!!E.sec;
  $('fLinks').value=(E.links||[]).map(l=>l[0]+' | '+l[1]).join('\n');
  $('edErr').textContent='';drawThumb();drawMods();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();
 };
@@ -250,6 +261,7 @@ $('ed').addEventListener('click',e=>{if(e.target===$('ed'))closeEd()});
 $('edForm').addEventListener('submit',e=>{e.preventDefault();
  E.t=$('fT').value.trim();E.k=$('fK').value;E.g=$('fG').value.trim();E.cl=$('fCl').value.trim();E.per=$('fPer').value.trim();E.air=$('fAir').value.trim();E.award=$('fAw').value.trim();
  E.links=$('fLinks').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(l=>l[0]&&/^https?:\/\//.test(l[1]||'')).map(l=>[l[0],l[1]]);
+ if($('fSec').checked)E.sec=1;else delete E.sec;
  if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return}
  if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return}
  E.m=E.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim());
@@ -273,18 +285,19 @@ $('publish').onclick=async()=>{
 
 /* ---------- PIN change ---------- */
 $('savePins').onclick=async()=>{
- const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
- if(!v&&!a){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
- if(v&&!/^\d{4}$/.test(v)||a&&!/^\d{4}$/.test(a)){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
- if(v!==v2||a!==a2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
+ const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value,x=$('pinSec').value,x2=$('pinSec2').value;$('pinErr').className='err';
+ if(!v&&!a&&!x){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
+ if([v,a,x].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
+ if(v!==v2||a!==a2||x!==x2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
  try{busy(true,'암호 저장 중…');
-  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN');
-  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
+  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);if(x)s.secHash=sha('mk-portfolio:'+x);return s},'Change PIN');
+  busy(false);secNote();['pinView','pinView2','pinAdmin','pinAdmin2','pinSec','pinSec2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
  }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message}
 };
 
+const secNote=()=>{$('secNote').textContent=settings&&settings.secHash?'대외비 암호가 따로 정해져 있습니다.':'대외비 암호를 아직 따로 정하지 않아, 지금은 관리 암호와 같습니다.'};
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins'});
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins';secNote()});
 start();
 }
 </script>
