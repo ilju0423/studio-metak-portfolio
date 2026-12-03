@@ -213,6 +213,7 @@ button{font:inherit;cursor:pointer}
 .secbar[hidden],.veil[hidden]{display:none}
 @media(max-width:600px){.pc .cf{font-size:8px;padding:1px 5px;margin-bottom:3px}}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart,body.preview .secbar{display:none!important}
+.tabs button[data-c="🔒"]{color:#e5383b}.tabs button[data-c="🔒"][aria-selected=true]{border-color:#e5383b}
 </style>
 </head>
 <body>
@@ -346,13 +347,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHearts
 setInterval(()=>{if(!document.hidden)loadHearts()},15000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['전체','♥',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>p.k===c))]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['전체','♥',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>p.k===c)),...(P.some(p=>p.sec)?['🔒']:[])]};mkCats();
 let cur='전체';
 const yr=p=>((p.per||'').match(/\d{4}/g)||[new Date((p.d||0)*1000).getFullYear()]).pop();
 const card=p=>`<a class="pc${p.sec?' sec':''}" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${yr(p)}</span>${hb(p)}<div class="cap">${p.sec?'<span class="cf">CONFIDENTIAL</span>':''}<span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
-const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
-const drawGrid=()=>{const list=cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
+const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c==='🔒'?'🔒 대외비':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:c==='🔒'?P.filter(p=>p.sec).length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
+const drawGrid=()=>{const list=cur==='♥'?liked():cur==='🔒'?P.filter(p=>p.sec):P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;drawTabs();drawGrid()});
 drawTabs();drawGrid();
 
