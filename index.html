@@ -212,6 +212,7 @@ button{font:inherit;cursor:pointer}
 @media(max-width:860px){body.pv-open .secbar{bottom:calc(74px + env(safe-area-inset-bottom))}}
 .secbar[hidden],.veil[hidden]{display:none}
 @media(max-width:600px){.pc .cf{font-size:8px;padding:1px 5px;margin-bottom:3px}}
+body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart,body.preview .secbar{display:none!important}
 </style>
 </head>
 <body>
@@ -266,6 +267,8 @@ button{font:inherit;cursor:pointer}
 <script>
 {
 let P=window.PROJECTS||[], ALL=P, SEC=false;
+// set only when this page is opened as a preview inside the admin page (same site)
+const PREVIEW=(()=>{try{return window.parent!==window&&/[?&]preview=/.test(location.search)&&window.parent.mkPreviewData||null}catch(e){return null}})();
 const vis=()=>{P=ALL.filter(p=>!p.sec||SEC)};
 
 let PIN_HASH=window.PIN_HASH||'', ADMIN_HASH=window.ADMIN_HASH||PIN_HASH, SEC_HASH='';
@@ -378,7 +381,7 @@ const show=id=>{
  $('pv').hidden=false;document.body.style.overflow='hidden';$('pv').scrollTop=0;
  document.title=p.t+' · Studio Meta-K';
 };
-const close=(silent)=>{$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
+const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
 const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);location.hash='p-'+P[(i+d+P.length)%P.length].id};
 const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m)show(m[1]);else if(open)close(true)};
 window.addEventListener('hashchange',route);
@@ -419,6 +422,7 @@ $('veil').onclick=()=>{$('veil').hidden=true;lastAct=Date.now()};
 const loadProjects=async()=>{try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}};
 /* start: ask for the PIN once per device */
 (async()=>{
+ if(PREVIEW){document.body.classList.add('preview');ALL=P=[PREVIEW];if(PREVIEW.sec)wm();show(PREVIEW.id);return}
  try{const st=await MK.getJSON('settings.json',null);if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash;SEC_HASH=st.secHash||''}}catch(e){console.warn('settings',e)}
  if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){unlockCode();loadHearts();loadProjects()}else{ls.del('mk_pin');pin='';showGate(1)}
 })();

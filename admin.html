@@ -82,6 +82,13 @@ a{color:var(--blue)}
 .bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
 .f .chk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff5f5;border:1px solid #fbd0d0;border-radius:8px;padding:10px 12px}
 .f .chk input{width:18px;height:18px;padding:0;accent-color:#e5383b}
+.pvw{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;padding:12px 12px 0}
+.pvw .pb{display:flex;align-items:center;gap:8px;color:#fff;width:100%;max-width:1400px;margin-bottom:10px}
+.pvw .pb b{flex:1}
+.pvw .pb .btn{height:32px;color:var(--ink)}
+.pvw .pb .btn[aria-pressed=true]{background:#0057ff;border-color:#0057ff;color:#fff}
+.pvw iframe{flex:1;width:100%;max-width:1400px;border:0;border-radius:10px 10px 0 0;background:#111;transition:max-width .2s}
+.pvw.mob iframe{max-width:390px}
 </style>
 </head>
 <body>
@@ -162,9 +169,11 @@ a{color:var(--blue)}
       </div>
     </div>
     <div class="err" id="edErr"></div>
-    <div class="foot"><button class="btn" type="button" id="edCancel">취소</button><button class="btn pri" type="submit">적용</button></div>
+    <div class="foot"><button class="btn" type="button" id="edPreview" style="margin-right:auto">미리보기</button><button class="btn" type="button" id="edCancel">취소</button><button class="btn pri" type="submit">적용</button></div>
   </form>
 </div>
+
+<div class="pvw" id="pvw" hidden><div class="pb"><b>미리보기 · 아직 게시되지 않았습니다</b><button class="btn" type="button" id="pvPc" aria-pressed="true">PC</button><button class="btn" type="button" id="pvMo" aria-pressed="false">모바일</button><button class="btn" type="button" id="pvX">닫기</button></div><iframe id="pvf" title="미리보기"></iframe></div>
 
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script><script src="store.js?v='+Date.now()+'"><\/script>')</script>
 <script>
@@ -258,17 +267,30 @@ $('fThumbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
 $('fThumbYt').onclick=()=>{const y=E.m.find(m=>m[0]==='y');if(!y){$('edErr').textContent='먼저 유튜브 영상을 추가해 주세요';return}E.c=`https://i.ytimg.com/vi/${y[1]}/maxresdefault.jpg`;drawThumb()};
 $('edCancel').onclick=closeEd;
 $('ed').addEventListener('click',e=>{if(e.target===$('ed'))closeEd()});
-$('edForm').addEventListener('submit',e=>{e.preventDefault();
+const readForm=()=>{
  E.t=$('fT').value.trim();E.k=$('fK').value;E.g=$('fG').value.trim();E.cl=$('fCl').value.trim();E.per=$('fPer').value.trim();E.air=$('fAir').value.trim();E.award=$('fAw').value.trim();
  E.links=$('fLinks').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(l=>l[0]&&/^https?:\/\//.test(l[1]||'')).map(l=>[l[0],l[1]]);
  if($('fSec').checked)E.sec=1;else delete E.sec;
- if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return}
- if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return}
+ if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return false}
+ if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return false}
+ $('edErr').textContent='';return true};
+$('edForm').addEventListener('submit',e=>{e.preventDefault();if(!readForm())return;
  E.m=E.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim());
  if(EI<0)P.unshift(E);else P[EI]=E;
  closeEd();draw();toast('적용했습니다. "저장하고 게시"를 눌러야 사이트에 반영됩니다');
 });
 $('addNew').onclick=()=>openEd(-1);
+
+/* ---------- preview: the real portfolio page in a frame, showing the post being edited ---------- */
+const local=p=>staged.has(p)?staged.get(p).url:p;
+$('edPreview').onclick=()=>{if(!readForm())return;
+ const p=JSON.parse(JSON.stringify(E));p.c=local(p.c);
+ p.m=p.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim()).map(m=>m[0]==='i'?[m[0],local(m[1]),...m.slice(2)]:m[0]==='g'?['g',m[1].map(c=>[local(c[0]),...c.slice(1)])]:m);
+ window.mkPreviewData=p;$('pvf').src='index.html?preview='+Date.now();$('pvw').hidden=false};
+const pvMode=mob=>{$('pvw').classList.toggle('mob',mob);$('pvPc').setAttribute('aria-pressed',!mob);$('pvMo').setAttribute('aria-pressed',mob)};
+$('pvPc').onclick=()=>pvMode(false);$('pvMo').onclick=()=>pvMode(true);
+window.mkClosePreview=()=>{$('pvw').hidden=true;$('pvf').src='about:blank'};
+$('pvX').onclick=window.mkClosePreview;
 
 /* ---------- publish ---------- */
 $('publish').onclick=async()=>{
