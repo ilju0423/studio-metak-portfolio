@@ -291,7 +291,8 @@ $('gClose').onclick=()=>hideGate();
 $('secret').onclick=()=>showGate(1,'admin');
 
 /* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
-let H={}, code='';
+// last hearts seen on this device, so the page can open on 하트 right away
+let H=(()=>{try{return JSON.parse(localStorage.getItem('mk_hearts_cache')||'{}')}catch(e){return {}}})(), code='';
 const unlockCode=()=>{code=(window.MK&&MK.token())||''};
 const HREPO=window.HEART_REPO||'ilju0423/metak-hearts';
 const HURL=`https://api.github.com/repos/${HREPO}/contents/hearts.json`;
@@ -311,7 +312,7 @@ const loadHearts=async()=>{
  if(!pin)return;
  drawNotice();
  if(!code){H=localH();paintHearts();return}
- try{H=(await ghGet()).h;const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc){if(!H[id])try{H=await ghSet(id,true)}catch(e){}}}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
+ try{H=(await ghGet()).h;try{localStorage.setItem('mk_hearts_cache',JSON.stringify(H))}catch(e){}const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc){if(!H[id])try{H=await ghSet(id,true)}catch(e){}}}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
 };
 const toggleHeart=async id=>{
  const on=!mine(id);
@@ -343,7 +344,7 @@ const liked=()=>P.filter(p=>mine(p.id));
 const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
 const drawGrid=()=>{const list=cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;drawTabs();drawGrid()});
-drawTabs();drawGrid();
+autoTab();drawTabs();drawGrid();
 
 /* ---------- project view ---------- */
 const mod=(m,p,i)=>{
