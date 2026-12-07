@@ -9,6 +9,7 @@
 <meta property="og:description" content="IP CONTENTS STUDIO · GEN AI / VIRTUAL ARTIST / DRAMA">
 <meta property="og:image" content="bh/projects_max_808_webp_73bfba250184973.Y3JvcCwxMzgwLDEwODAsNzUsMA.png">
 <link rel="icon" href="avatar.png">
+<script>try{var q=location.search;if(/[?&]m2\b/.test(q))localStorage.setItem('mk_m2','1');if(/[?&]m1\b/.test(q))localStorage.removeItem('mk_m2');if(localStorage.getItem('mk_m2'))document.documentElement.classList.add('m2')}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#fff;--soft:#f9f9f9;--line:#e8e8e8;--ink:#191919;--mute:#696969;--blue:#0057ff;--shade:#1f1f1f}
@@ -203,6 +204,31 @@ button{font:inherit;cursor:pointer}
 .pc .y .cf{display:table;margin:0 0 4px}
 @media(max-width:600px){.pc .cf{font-size:9px;padding:0 5px}.pc .y .cf{margin-bottom:2px}}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
+/* ---------- new phone layout (sample; on with ?m2) ---------- */
+@media(max-width:600px){
+ html.m2 .banner{display:none}
+ html.m2 .page{padding:0 16px 40px}
+ html.m2 .side{margin:0;padding:calc(env(safe-area-inset-top) + 14px) 0 6px;flex-wrap:nowrap;align-items:center;gap:10px}
+ html.m2 .av{width:36px;height:36px}
+ html.m2 .side h1{font-size:17px;margin:0}
+ html.m2 .tabs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:0 16px;column-gap:20px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ html.m2 .tabs::-webkit-scrollbar{display:none}
+ html.m2 .tabs button{font-size:14px;padding:12px 0 11px}
+ html.m2 #grid{grid-template-columns:1fr;gap:22px}
+ html.m2 #grid .pc{aspect-ratio:auto;background:none;color:var(--ink);box-shadow:none;border-radius:0;overflow:visible}
+ html.m2 #grid .pc>img{aspect-ratio:16/9;height:auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+ html.m2 #grid .pc:hover>img{transform:none}
+ html.m2 #grid .pc .cap{position:static;padding:10px 2px 0;background:none}
+ html.m2 #grid .pc .k{display:inline-block;font-size:11px;margin-bottom:5px;color:#fff}
+ html.m2 #grid .pc h3{font-size:16px;line-height:1.35}
+ html.m2 #grid .pc .g{display:block;color:var(--mute);opacity:1;font-size:13px}
+ html.m2 #grid .pc .y{top:10px;left:10px;font-size:12px;color:#fff}
+ html.m2 #grid .hb{top:8px;right:8px;height:28px;padding:0 9px}
+ html.m2 .pv .hd{padding:calc(env(safe-area-inset-top) + 4px) 60px 0 16px}
+ html.m2 .pv .hd img{width:32px;height:32px}
+ html.m2 .pv .hd h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.m2 .pv .x{top:calc(env(safe-area-inset-top) + 10px)}
+}
 </style>
 </head>
 <body>
@@ -404,6 +430,10 @@ $('pvPrev').onclick=()=>step(-1);$('pvNext').onclick=()=>step(1);
 $('pvTop').onclick=()=>$('pv').scrollTo({top:0,behavior:'smooth'});
 $('pvHeart').onclick=()=>{if(open)toggleHeart(open.id)};
 $('pv').addEventListener('click',e=>{if(e.target===$('pv')||e.target.classList.contains('wrap'))close()});
+{let sx=0,sy=0;const pvEl=$('pv');
+ pvEl.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+ pvEl.addEventListener('touchend',e=>{if(!document.documentElement.classList.contains('m2')||!open)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)>70&&Math.abs(dy)<45&&!e.target.closest('iframe'))step(dx<0?1:-1)},{passive:true})}
 document.addEventListener('keydown',e=>{if(!open||!gate.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 route();
 
