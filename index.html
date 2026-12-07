@@ -331,7 +331,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
     <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="sq" placeholder="작업 검색" aria-label="작업 검색" enterkeyhint="search" autocomplete="off"><button type="button" id="sX" aria-label="검색어 지우기" hidden>×</button></label>
   </div>
   <main class="main">
-    <div class="tabbar"><div class="tabs" role="tablist" id="tabs"></div><label class="sortw"><select id="sort" aria-label="정렬"><option value="">기본순</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label></div>
+    <div class="tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
     <div id="notice"></div>
     <div class="grid" id="grid"></div>
   </main>
@@ -466,7 +466,8 @@ const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
 const yr=p=>((p.per||'').match(/\d{4}/)||[new Date((p.d||0)*1000).getFullYear()])[0];
 // sort key: production start (YYYYMM); falls back to the upload date
 const dkey=p=>{const m=(p.per||'').match(/(\d{4})(?:\.\s*(\d{1,2}))?/);if(m)return +m[1]*100+(+m[2]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*100+t.getMonth()+1};
-const sorted=list=>{const s=$('sort').value;if(!s)return list;const a=[...list];
+let SORT='';
+const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>x.t.replace(/^[\[(<'"‘]+/,'').localeCompare(y.t.replace(/^[\[(<'"‘]+/,''),'ko'));return a};
 const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
@@ -478,8 +479,6 @@ const drawGrid=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">‘${esc($('sq').value.trim())}’ 검색 결과 ${list.length}개</p>`+(list.length?list.map(card).join(''):'<p class="empty">검색 결과가 없습니다. 다른 단어로 찾아 보세요.</p>');return}
  const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur));$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
-try{$('sort').value=localStorage.getItem('mk_sort')||''}catch(e){}
-$('sort').addEventListener('change',()=>{try{localStorage.setItem('mk_sort',$('sort').value)}catch(e){}drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
 $('sX').onclick=()=>{$('sq').value='';$('sX').hidden=true;drawGrid();$('sq').focus()};
@@ -531,7 +530,7 @@ route();
 const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();drawTabs();drawGrid();if(open){if(P.some(p=>p.id===open.id))show(open.id);else close()}};
 
 /* projects + PIN settings live in the private repo */
-const ready=PREVIEW?Promise.resolve():(async()=>{try{const st=await MK.getJSON('settings.json',null);if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash}}catch(e){console.warn('settings',e)}})();
+const ready=PREVIEW?Promise.resolve():(async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){SORT=st.sort||'';if(SORT)drawGrid()}if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash}}catch(e){console.warn('settings',e)}})();
 const loadProjects=async()=>{try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}};
 /* start: ask for the PIN once per device */
 (async()=>{

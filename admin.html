@@ -89,6 +89,8 @@ a{color:var(--blue)}
 .pvw .pb .btn[aria-pressed=true]{background:#0057ff;border-color:#0057ff;color:#fff}
 .pvw iframe{flex:1;width:100%;max-width:1400px;border:0;border-radius:10px 10px 0 0;background:#111;transition:max-width .2s}
 .pvw.mob iframe{max-width:390px}
+.ordw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ordw select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font:inherit;font-weight:600;color:var(--ink)}
 /* drag to reorder */
 #list .row{grid-template-columns:48px 112px minmax(0,1fr) 150px auto}
 #list .row .mv{display:flex;align-items:center;gap:8px}
@@ -127,6 +129,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <button class="btn pri" id="addNew" type="button">+ 새 게시글</button>
     <input type="search" id="q" placeholder="제목 · 클라이언트 검색" aria-label="검색">
     <select id="qf" aria-label="보기"><option value="">전체 게시글</option><option value="sec">🔒 대외비만</option><option value="pub">일반만</option></select>
+    <label class="ordw" title="포트폴리오 메인에 보이는 순서">메인 정렬 <select id="ordSel" aria-label="메인 정렬"><option value="">직접 정한 순서</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label>
     <span class="status" id="count">불러오는 중…</span>
     <span class="sp"></span>
     <span class="pend" id="pend"></span>
@@ -212,7 +215,8 @@ $('lockPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'
  if(sha('mk-portfolio:'+v)===ah){try{sessionStorage.setItem('mk_admin','1')}catch(e){}$('lock').hidden=true;load()}else{$('lockErr').textContent='암호가 맞지 않습니다';e.target.value=''}});
 
 /* ---------- list ---------- */
-const load=async()=>{try{P=await MK.getJSON('projects.json',[]);orig=JSON.stringify(P);draw()}catch(e){$('count').textContent='불러오기 실패: '+e.message}};
+const ORD={'':'직접 정한 순서',new:'최신순',old:'오래된순',name:'이름순'};
+const load=async()=>{try{$('ordSel').value=(settings&&settings.sort)||'';P=await MK.getJSON('projects.json',[]);orig=JSON.stringify(P);draw()}catch(e){$('count').textContent='불러오기 실패: '+e.message}};
 const dirty=()=>JSON.stringify(P)!==orig;
 const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
@@ -226,6 +230,10 @@ const draw=()=>{
  $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개`;
  const d=dirty();$('publish').disabled=!d;$('revert').hidden=!d;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':'';
 };
+$('ordSel').onchange=async()=>{const v=$('ordSel').value,prev=(settings&&settings.sort)||'';$('ordSel').disabled=true;
+ try{settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.sort=v;else delete s.sort;return s},'Main page order: '+(v||'manual'));toast('메인 정렬을 바꿨습니다: '+ORD[v])}
+ catch(e){$('ordSel').value=prev;toast('저장에 실패했습니다: '+e.message)}
+ $('ordSel').disabled=false};
 $('q').oninput=draw;$('qf').onchange=draw;
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,a=b.dataset.a;
  if(a==='up'&&i>0)flip(()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});
