@@ -304,24 +304,45 @@ const mine=id=>!!H[id];
 const hdr=c=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+(c||code),'X-GitHub-Api-Version':'2022-11-28'});
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const enc=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(bin)};
-const ghGet=async c=>{const r=await fetch(HURL+'?ref=main&t='+Date.now(),{cache:'no-store',headers:hdr(c)});if(!r.ok)throw new Error('get '+r.status);const j=await r.json();let h={};try{h=JSON.parse(dec(j.content)||'{}')}catch(e){}return {h,sha:j.sha}};
-const ghSet=async(id,on)=>{for(let t=0;t<4;t++){const {h,sha}=await ghGet();if(on)h[id]=1;else delete h[id];
- const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:`${on?'♥':'♡'} ${id}`,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
- if(r.ok)return h;if(r.status!==409&&r.status!==422)throw new Error('put '+r.status)}throw new Error('conflict')};
+/* hearts.json in the private repo.
+   - checks send the last ETag: when nothing changed GitHub answers 304, which does not use the hourly API limit
+   - taps are gathered for ~1s and saved as one change (fewer commits, no conflicts when tapping fast) */
+let hTag='';
+const ghGet=async(c,cond)=>{const h0=hdr(c);if(cond&&hTag)h0['If-None-Match']=hTag;
+ const r=await fetch(HURL+'?ref=main',{cache:'no-store',headers:h0});
+ if(r.status===304)return null;
+ if(!r.ok)throw new Error('get '+r.status);
+ hTag=r.headers.get('ETag')||'';const j=await r.json();let h={};try{h=JSON.parse(dec(j.content)||'{}')}catch(e){}return {h,sha:j.sha}};
+const pend=new Map();let saving=false,saveT=0;
+const withPend=h=>{h={...h};pend.forEach((on,id)=>{if(on)h[id]=1;else delete h[id]});return h};
+const keepCache=()=>{try{localStorage.setItem('mk_hearts_cache',JSON.stringify(H))}catch(e){}};
+const ghSave=async()=>{
+ if(saving||!pend.size)return;saving=true;clearTimeout(saveT);
+ const ops=new Map(pend);pend.clear();
+ try{
+  for(let t=0;;t++){
+   const {h,sha}=await ghGet();const before=JSON.stringify(h);ops.forEach((on,id)=>{if(on)h[id]=1;else delete h[id]});
+   if(JSON.stringify(h)===before){H=withPend(h);keepCache();paintHearts();break}
+   const msg=[...ops].map(([id,on])=>(on?'♥ ':'♡ ')+id).join(', ');
+   const r=await fetch(HURL,{method:'PUT',headers:hdr(),body:JSON.stringify({message:msg,content:enc(JSON.stringify(h,null,1)+'\n'),sha,branch:'main'})});
+   if(r.ok){hTag='';H=withPend(h);keepCache();paintHearts();break}
+   if((r.status!==409&&r.status!==422)||t>=4)throw new Error('put '+r.status)}
+ }catch(e){toast('하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요');pend.clear();saving=false;loadHearts(true);return}
+ saving=false;if(pend.size)saveT=setTimeout(ghSave,300)};
 const localH=()=>{try{return JSON.parse(ls.get(localKey)||'{}')}catch(e){return {}}};
 const drawNotice=()=>{$('notice').innerHTML=''};
-const loadHearts=async()=>{
+const loadHearts=async(force)=>{
  if(!pin)return;
  drawNotice();
  if(!code){H=localH();paintHearts();return}
- try{H=(await ghGet()).h;try{localStorage.setItem('mk_hearts_cache',JSON.stringify(H))}catch(e){}const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc){if(!H[id])try{H=await ghSet(id,true)}catch(e){}}}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
+ try{if(saving)return;const g=await ghGet('',!force);if(!g||saving)return;H=withPend(g.h);keepCache();const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc)if(!H[id]){H[id]=1;pend.set(id,true)}ghSave()}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
 };
 const toggleHeart=async id=>{
  const on=!mine(id);
  if(on)H[id]=1;else delete H[id];
  paintHearts();
  if(!code){ls.set(localKey,JSON.stringify(H));return}
- try{H=await ghSet(id,on);paintHearts()}catch(e){toast('하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요');loadHearts()}
+ pend.set(id,on);keepCache();clearTimeout(saveT);saveT=setTimeout(ghSave,1000)
 };
 const hb=p=>`<button type="button" class="hb${mine(p.id)?' on':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트">${HEART}</button>`;
 const paintHearts=()=>{
@@ -332,8 +353,8 @@ const paintHearts=()=>{
  if(open){$('pvHeart').classList.toggle('on',mine(open.id));drawMeta(open)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;e.preventDefault();e.stopPropagation();toggleHeart(b.dataset.h)},true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadHearts()});window.addEventListener('focus',()=>loadHearts());
-setInterval(()=>{if(!document.hidden)loadHearts()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();else loadHearts()});window.addEventListener('focus',()=>loadHearts());
+setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
 let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>p.k===c))]};mkCats();
