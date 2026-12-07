@@ -54,19 +54,22 @@
     async imageURL(p) {
       if (blobs.has(p)) return blobs.get(p);
       const pr = fetch(url(p) + '?ref=main', { headers: hdr('application/vnd.github.raw') }).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
-      blobs.set(p, pr); return pr;
+      blobs.set(p, pr); pr.catch(() => blobs.delete(p)); // a failed load is not remembered, so it can be tried again
+      return pr;
     },
     // swap <img data-priv="priv/..."> placeholders under root for loaded images
     hydrate(root) {
       (root || document).querySelectorAll('img[data-priv]').forEach(im => {
         const p = im.getAttribute('data-priv'); im.removeAttribute('data-priv');
-        window.MK.imageURL(p).then(u => { im.src = u; }).catch(() => {});
+        // retry a few times (slow phone networks, brief GitHub hiccups); the placeholder stays blank, never a broken-image icon
+        const load = n => window.MK.imageURL(p).then(u => { im.src = u; }).catch(() => { if (n < 4) setTimeout(() => load(n + 1), 1500 * (n + 1)); });
+        load(0);
       });
     }
   };
   // render helper: src attribute for public paths, placeholder + data-priv for private uploads
   window.MK.src = s => window.MK.isPrivate(s)
-    ? 'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-priv="' + String(s).replace(/"/g, '&quot;') + '"'
+    ? 'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-priv="' + String(s).replace(/"/g, '&quot;') + '"'
     : 'src="' + String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"';
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) window.MK.hydrate(n.tagName === 'IMG' ? n.parentNode : n); })
     .observe(document.documentElement, { childList: true, subtree: true });
