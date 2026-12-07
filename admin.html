@@ -133,9 +133,6 @@ a{color:var(--blue)}
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
       <label>관리 암호 (이 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>관리 암호 확인<input id="pinAdmin2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
-      <label>대외비 암호 (로고 길게 누르기)<input id="pinSec" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
-      <label>대외비 암호 확인<input id="pinSec2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
-      <p class="hint w" id="secNote" style="margin:0"></p>
     </div>
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
   </div>
@@ -152,7 +149,7 @@ a{color:var(--blue)}
       <label>제작 기간<input id="fPer" maxlength="40" placeholder="예: 2025. 03 – 2025. 07"></label>
       <label>공개 · 방영<input id="fAir" maxlength="80" placeholder="예: 2025.08.18"></label>
       <label>수상<input id="fAw" maxlength="80"></label>
-      <label class="w chk"><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 평소엔 숨겨지고, 포트폴리오에서 로고를 길게 눌러 대외비 암호를 넣었을 때만 보입니다</span></label>
+      <label class="w chk"><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “대외비” 표시가 붙습니다</span></label>
       <label class="w">관련 링크 <span class="hint">한 줄에 하나씩 "이름 | 주소" (예: 관련 기사 | https://…)</span><textarea id="fLinks" rows="2"></textarea></label>
       <div class="w"><b style="font-size:13px">썸네일</b>
         <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><span class="hint">가로형 이미지 권장 · 자동으로 줄여서 올립니다</span></div></div>
@@ -307,19 +304,18 @@ $('publish').onclick=async()=>{
 
 /* ---------- PIN change ---------- */
 $('savePins').onclick=async()=>{
- const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value,x=$('pinSec').value,x2=$('pinSec2').value;$('pinErr').className='err';
- if(!v&&!a&&!x){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
- if([v,a,x].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
- if(v!==v2||a!==a2||x!==x2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
+ const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
+ if(!v&&!a){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
+ if([v,a].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
+ if(v!==v2||a!==a2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
  try{busy(true,'암호 저장 중…');
-  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);if(x)s.secHash=sha('mk-portfolio:'+x);return s},'Change PIN');
-  busy(false);secNote();['pinView','pinView2','pinAdmin','pinAdmin2','pinSec','pinSec2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
+  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN');
+  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
  }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message}
 };
 
-const secNote=()=>{$('secNote').textContent=settings&&settings.secHash?'대외비 암호가 따로 정해져 있습니다.':'대외비 암호를 아직 따로 정하지 않아, 지금은 관리 암호와 같습니다.'};
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins';secNote()});
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins'});
 start();
 }
 </script>
