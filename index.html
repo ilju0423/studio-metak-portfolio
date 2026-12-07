@@ -9,7 +9,7 @@
 <meta property="og:description" content="IP CONTENTS STUDIO · GEN AI / VIRTUAL ARTIST / DRAMA">
 <meta property="og:image" content="bh/projects_max_808_webp_73bfba250184973.Y3JvcCwxMzgwLDEwODAsNzUsMA.png">
 <link rel="icon" href="avatar.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#fff;--soft:#f9f9f9;--line:#e8e8e8;--ink:#191919;--mute:#696969;--blue:#0057ff;--shade:#1f1f1f}
 *{box-sizing:border-box;min-width:0}
@@ -218,6 +218,8 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   </div>
 </div>
 
+<script>try{if(!localStorage.getItem('mk_pin')&&!/[?&]preview=/.test(location.search)){document.getElementById('gate').hidden=false;document.body.style.overflow='hidden'}}catch(e){}</script>
+
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
 
 <div class="banner" aria-hidden="true"></div>
@@ -277,7 +279,7 @@ const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.ov
  if(step===1){$('pinErr').textContent='';boxes.forEach(b=>b.value='');setTimeout(()=>boxes[0].focus(),50)}};
 const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';loadHearts()};
 const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4)return;
- const h=await sha('mk-portfolio:'+v);if((mode==='admin'?h===ADMIN_HASH:h===PIN_HASH)){
+ await ready;const h=await sha('mk-portfolio:'+v);if((mode==='admin'?h===ADMIN_HASH:h===PIN_HASH)){
   if(mode==='admin'){ss.set('mk_admin','1');location.href='admin.html';return}
   pin=v;ls.set('mk_pin',v);$('pinErr').textContent='';unlockCode();hideGate();loadProjects()}
  else{$('pinErr').textContent='암호가 맞지 않습니다';const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
@@ -386,12 +388,14 @@ route();
 const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();drawTabs();drawGrid();if(open){if(P.some(p=>p.id===open.id))show(open.id);else close()}};
 
 /* projects + PIN settings live in the private repo */
+const ready=PREVIEW?Promise.resolve():(async()=>{try{const st=await MK.getJSON('settings.json',null);if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash}}catch(e){console.warn('settings',e)}})();
 const loadProjects=async()=>{try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}};
 /* start: ask for the PIN once per device */
 (async()=>{
  if(PREVIEW){document.body.classList.add('preview');ALL=P=[PREVIEW];show(PREVIEW.id);return}
- try{const st=await MK.getJSON('settings.json',null);if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash}}catch(e){console.warn('settings',e)}
- if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){unlockCode();loadHearts();loadProjects()}else{ls.del('mk_pin');pin='';showGate(1)}
+ if(!pin)showGate(1);
+ await ready;
+ if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){unlockCode();loadHearts();loadProjects()}else if(pin){ls.del('mk_pin');pin='';showGate(1)}
 })();
 }
 </script>
