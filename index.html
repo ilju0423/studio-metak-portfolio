@@ -378,14 +378,17 @@ const UI={
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
- field:['분야','Category'],genre:['장르','Type'],client:['클라이언트','Client'],period:['제작 기간','Production'],air:['공개 · 방영','Release'],award:['수상','Awards'],
- videos:['영상','Videos'],nv:[n=>n+'편',n=>String(n)],open:['바로가기 ↗','Open ↗'],
+ field:['분야','Category'],desc:['프로젝트 설명','About'],client:['클라이언트','Client'],vol:['분량','Length'],period:['제작 기간','Production'],ch:['채널','Channel'],air:['공개일','Release'],award:['수상','Awards'],etc:['기타','Notes'],open:['바로가기 ↗','Open ↗'],
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
  wrong:['암호가 맞지 않습니다','Incorrect code'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
 const KEN={'IP · 드라마 · 영화':'IP · Drama · Film','방송 · OTT':'TV · OTT','전시 · 행사':'Exhibition · Event','광고 · 홍보':'Ads · Promotion','뮤직비디오':'Music Video'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
 const kn=k=>L==='en'&&KEN[k]||k;
+/* a post can sit in several categories; the first one leads */
+const cats=p=>p.ks&&p.ks.length?p.ks:p.k?[p.k]:[];
+const kns=p=>cats(p).map(kn).join(' / ');
+const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
 const applyLang=()=>{document.documentElement.lang=L;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
  const q=$('sq');if(q){q.placeholder=I('search');q.setAttribute('aria-label',I('search'))}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
@@ -484,7 +487,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>p.k===c))]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>cats(p).includes(c)))]};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
@@ -494,15 +497,15 @@ const dkey=p=>{const m=(p.per||'').match(/(\d{4})(?:\.\s*(\d{1,2}))?/);if(m)retu
 let SORT='';
 const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
-const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(kn(p.k))}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'g'))}</div></div></a>`;
+const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(kns(p))}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'cl'))}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
-const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?I('all'):c==='♥'?I('liked'):kn(c)}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
+const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?I('all'):c==='♥'?I('liked'):kn(c)}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>cats(p).includes(c)).length}</small></button>`).join('')};
 const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
 const sq=()=>norm($('sq').value);
-const hit=(p,q)=>norm([p.t,p.cl,p.k,p.g,p.per,p.air,KEN[p.k]||'',...Object.values(p.en||{}).flat()].join(' ')).includes(q);
+const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,p.vol,p.ch,p.per,p.air,p.award,p.etc,...Object.values(p.en||{}).flat()].join(' ')).includes(q);
 const drawGrid=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
- const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I('noHeart')}</p>`};
+ const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I('noHeart')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
@@ -522,14 +525,15 @@ const mod=(m,p,i)=>{
 let open=null;
 const drawMeta=p=>{
  const hs=hearts(p.id);
- const nv=p.m.filter(m=>m[0]==='y').length;
- const rows=[[I('field'),esc(kn(p.k))],[I('genre'),esc(tx(p,'g'))],[I('client'),esc(tx(p,'cl'))],[I('period'),esc(p.per)],[I('air'),esc(tx(p,'air'))],[I('award'),esc(tx(p,'award'))],[I('videos'),nv?I('nv')(nv):''],...(p.links||[]).map((l,k)=>[esc(L==='en'&&(p.en&&p.en.ln&&p.en.ln[k]||LNK[l[0]])||l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">${I('open')}</a>`])].filter(r=>r[1]);
+ const br=v=>esc(v).replace(/\n/g,'<br>');
+ const ch=L==='en'&&!(p.en&&p.en.ch)?(p.ch||'').split(/\s*·\s*/).map(c=>CHEN[c]||c).join(' · '):tx(p,'ch');
+ const rows=[[I('field'),esc(kns(p))],[I('desc'),br(tx(p,'desc'))],[I('client'),esc(tx(p,'cl'))],[I('vol'),esc(tx(p,'vol'))],[I('period'),esc(p.per)],[I('ch'),esc(ch)],[I('air'),esc(p.air)],[I('award'),esc(tx(p,'award'))],[I('etc'),br(tx(p,'etc'))],...(p.links||[]).map((l,k)=>[esc(L==='en'&&(p.en&&p.en.ln&&p.en.ln[k]||LNK[l[0]])||l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">${I('open')}</a>`])].filter(r=>r[1]);
  $('pvMeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 };
 const show=id=>{
  const i=P.findIndex(p=>p.id===id);if(i<0)return close(true);
  const p=P[i];open=p;
- $('pvTitle').textContent=tx(p,'t');$('pvT2').textContent=tx(p,'t');$('pvDate').textContent=kn(p.k)+(p.g?' · '+tx(p,'g'):'');
+ $('pvTitle').textContent=tx(p,'t');$('pvT2').textContent=tx(p,'t');$('pvDate').textContent=kns(p);
  drawMeta(p);
  $('cnv').innerHTML=p.m.map((m,k)=>mod(m,p,k)).join('');$('pvSec').hidden=!p.sec;document.body.classList.add('pv-open');
  $('more').innerHTML=[...P.slice(i+1),...P.slice(0,i)].slice(0,8).map(card).join('');

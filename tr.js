@@ -30,9 +30,9 @@
     }
     return out;
   }
-  // fill p.en = {t,g,cl,air,award,ln} and English for text blocks (m[3]); '-' hides a Korean block whose English twin follows it
+  // fill p.en = {t,desc,cl,vol,ch,award,etc,ln} and English for text blocks (m[3]); '-' hides a Korean block whose English twin follows it
   async function post(p) {
-    const f = ['t', 'g', 'cl', 'air', 'award'], links = (p.links || []).map(l => l[0] || '');
+    const f = ['t', 'desc', 'cl', 'vol', 'ch', 'award', 'etc'], links = (p.links || []).map(l => l[0] || '');
     const tr = await lines([...f.map(k => p[k] || ''), ...links]);
     const en = {};
     f.forEach((k, i) => { if (hasKo(p[k])) en[k] = tr[i]; });

@@ -99,6 +99,18 @@ a{color:var(--blue)}
 .f2 label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
 .f2 input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px;color:var(--ink)}
 .mod textarea.en{margin-top:6px;background:#f6f8ff;border-color:#d9e3ff}
+/* fields */
+.lb{display:block;font-size:13px;margin-bottom:6px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 12px;height:34px;font-weight:600;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.cats input{width:15px;height:15px;padding:0;margin:0;accent-color:#111}
+.cats label.on{border-color:#111;background:#111;color:#fff}.cats label.on input{accent-color:#fff}
+.cats label em{font-style:normal;font-size:10px;font-weight:800;background:#fff;color:#111;border-radius:999px;padding:1px 6px}
+.rng{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rng i{font-style:normal;color:var(--mute)}
+.rng span{display:inline-flex;gap:4px}
+.f .rng select{height:36px;padding:0 6px;width:auto}
+.hint.old{display:block;margin-top:4px;color:#c0392b}.hint.old:empty{display:none}
+.f2 textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);resize:vertical}
 /* drag to reorder */
 #list .row{grid-template-columns:48px 112px minmax(0,1fr) 150px auto}
 #list .row .mv{display:flex;align-items:center;gap:8px}
@@ -166,14 +178,17 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <h2 id="edTitle">게시글 수정</h2>
     <div class="f">
       <label class="w">제목<input id="fT" required maxlength="120"></label>
-      <label>분야<select id="fK"></select></label>
-      <label>장르<input id="fG" maxlength="60" placeholder="예: 공포 사극 · 오컬트 호러"></label>
+      <div class="w"><b class="lb">분야 <span class="hint">여러 개 고를 수 있습니다 · 처음 고른 것이 대표 분야</span></b><div class="cats" id="fK"></div></div>
+      <label class="w">프로젝트 설명<textarea id="fDesc" rows="3" maxlength="600" placeholder="어떤 작업인지 짧게 적어 주세요"></textarea></label>
       <label>클라이언트<input id="fCl" maxlength="60"></label>
-      <label>제작 기간<input id="fPer" maxlength="40" placeholder="예: 2025. 03 – 2025. 07"></label>
-      <label>공개 · 방영<input id="fAir" maxlength="80" placeholder="예: 2025.08.18"></label>
+      <label>분량<input id="fVol" maxlength="60" placeholder="예: 30초 × 3편 · 러닝타임 12분"></label>
+      <div class="w"><b class="lb">제작 기간 <span class="hint">시작 – 끝 (한 달짜리면 끝은 비워 두세요)</span></b><div class="rng"><span id="perA"></span><i>–</i><span id="perB"></span></div><span class="hint old" id="perOld"></span></div>
+      <label>채널<input id="fCh" maxlength="80" list="chList" placeholder="예: KBS · 유튜브"><datalist id="chList"></datalist></label>
+      <div><b class="lb">공개일 <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>~</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
       <label>수상<input id="fAw" maxlength="80"></label>
+      <label>기타<input id="fEtc" maxlength="120"></label>
       <div class="w enbox"><div class="enhd"><b>English</b><span class="hint">영어 화면(EN)에 보이는 내용입니다. 비워 두면 한글이 그대로 나옵니다.</span><button class="btn sm" type="button" id="enAuto">영어 자동 번역</button></div>
-        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label>Type (장르)<input id="eG" maxlength="80"></label><label>Client<input id="eCl" maxlength="80"></label><label>Release (공개 · 방영)<input id="eAir" maxlength="100"></label><label>Awards<input id="eAw" maxlength="100"></label></div>
+        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (프로젝트 설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label>Client<input id="eCl" maxlength="80"></label><label>Length (분량)<input id="eVol" maxlength="80"></label><label>Channel (채널)<input id="eCh" maxlength="100"></label><label>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
         <p class="hint" style="margin:6px 0 0">본문 글의 영어는 아래 ‘상세 페이지 내용’의 각 글 밑에 있습니다.</p></div>
       <label class="w chk"><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
       <label class="w">관련 링크 <span class="hint">한 줄에 하나씩 "이름 | 주소" (예: 관련 기사 | https://…)</span><textarea id="fLinks" rows="2"></textarea></label>
@@ -238,11 +253,11 @@ const load=async()=>{try{$('ordSel').value=(settings&&settings.sort)||'';P=await
 const dirty=()=>JSON.stringify(P)!==orig||ordPending;
 const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
- const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
+ const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+catsOf(p).join(' ')+' '+(p.ch||'')+' '+(p.desc||'')).toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
   <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false">
-  <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
+  <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
  $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개`;
@@ -290,16 +305,40 @@ const stage=async(file,max=1600)=>{const {blob,w,h}=await shrink(file,max);const
 
 /* ---------- editor ---------- */
 let E=null, EI=-1;
-$('fK').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const catsOf=p=>p.ks&&p.ks.length?p.ks:p.k?[p.k]:[];
+let kSel=[];
+const drawCats=()=>{$('fK').innerHTML=CATS.map(c=>{const n=kSel.indexOf(c);return '<label class="'+(n>=0?'on':'')+'"><input type="checkbox" value="'+esc(c)+'"'+(n>=0?' checked':'')+'>'+esc(c)+(n===0&&kSel.length>1?'<em>대표</em>':'')+'</label>'}).join('')};
+$('fK').addEventListener('change',e=>{const v=e.target.value;kSel=e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
+$('chList').innerHTML=['KBS','MBC','SBS','EBS','JTBC','tvN','MBN','채널A','TV조선','ENA','유튜브','넷플릭스','티빙','웨이브','쿠팡플레이','디즈니+','왓챠','네이버 TV','인스타그램','틱톡','CGV','극장 개봉','오프라인 전시','행사 현장'].map(c=>'<option value="'+c+'">').join('');
+/* fixed date format: year / month / (day) pickers; stored as 2025.03 – 2025.07 and 2025.08.18 ~ 2025.08.20 */
+const YNOW=new Date().getFullYear();
+const ymd=(id,day)=>{const o=(a,b,ph)=>'<option value="">'+ph+'</option>'+Array.from({length:b-a+1},(_,k)=>a+k).map(n=>'<option>'+n+'</option>').join('');
+ $(id).innerHTML='<select id="'+id+'Y" aria-label="년">'+o(2015,YNOW+2,'년').replace(/<option>(\d+)/g,'<option value="$1">$1')+'</select><select id="'+id+'M" aria-label="월">'+o(1,12,'월')+'</select>'+(day?'<select id="'+id+'D" aria-label="일">'+o(1,31,'일')+'</select>':'')};
+[['perA',0],['perB',0],['airA',1],['airB',1]].forEach(([id,d])=>ymd(id,d));
+document.querySelectorAll('.rng select').forEach(x=>x.addEventListener('change',()=>{const o=x.closest('.rng').parentElement.querySelector('.old');if(o){o.textContent='';o.dataset.v=''}}));
+const p2=n=>String(n).padStart(2,'0');
+const one=s=>{const m=String(s||'').trim().match(/^(\d{4})(?:\s*\.\s*(\d{1,2})(?:\s*\.\s*(\d{1,2}))?)?\s*\.?$/);return m?[+m[1],m[2]?+m[2]:0,m[3]?+m[3]:0]:null};
+const parseRng=s=>{s=String(s||'').trim();if(!s)return [null,null];const pr=s.split(/\s*[–~]\s*/);if(pr.length>2)return false;const a=one(pr[0]),b=pr[1]?one(pr[1]):null;if(!a||(pr[1]&&!b))return false;return [a,b]};
+const setYmd=(id,v)=>{$(id+'Y').value=v?v[0]:'';$(id+'M').value=v&&v[1]?v[1]:'';if($(id+'D'))$(id+'D').value=v&&v[2]?v[2]:''};
+const getYmd=id=>{const y=+$(id+'Y').value,m=+$(id+'M').value,d=$(id+'D')?+$(id+'D').value:0;if(!y)return (m||d)?false:null;if(d&&!m)return false;return [y,m,d]};
+const fmt=v=>v[0]+(v[1]?'.'+p2(v[1])+(v[2]?'.'+p2(v[2]):''):'');
+const num=v=>v[0]*10000+v[1]*100+v[2];
+const fillRng=(a,b,old,val)=>{const r=parseRng(val);if(r===false){setYmd(a,null);setYmd(b,null);$(old).textContent='예전 형식 값: “'+val+'” — 다시 고르지 않으면 그대로 둡니다';$(old).dataset.v=val}else{setYmd(a,r[0]);setYmd(b,r[1]);$(old).textContent='';$(old).dataset.v=''}};
+const readRng=(a,b,old,sep,name)=>{const x=getYmd(a),y=getYmd(b);if(x===false||y===false)throw name+': 년도부터 골라 주세요 (일만 고르고 월을 비울 수는 없어요)';
+ if(!x&&y)throw name+': 시작을 먼저 골라 주세요';if(!x)return $(old).dataset.v||'';if(y&&num(y)<num(x))throw name+': 끝이 시작보다 빠릅니다';
+ return fmt(x)+(y&&fmt(y)!==fmt(x)?sep+fmt(y):'')};
 const openEd=i=>{
- EI=i;E=i<0?{id:'n'+Date.now().toString(36),t:'',k:CATS[0],g:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
+ EI=i;E=i<0?{id:'n'+Date.now().toString(36),t:'',k:CATS[0],cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
  $('edTitle').textContent=i<0?'새 게시글':'게시글 수정';
- const en=E.en||{};$('eT').value=en.t||'';$('eG').value=en.g||'';$('eCl').value=en.cl||'';$('eAir').value=en.air||'';$('eAw').value=en.award||'';
- $('fT').value=E.t;$('fK').value=E.k;$('fG').value=E.g||'';$('fCl').value=E.cl||'';$('fPer').value=E.per||'';$('fAir').value=E.air||'';$('fAw').value=E.award||'';
+ fillEn();
+ $('fT').value=E.t;kSel=catsOf(E);drawCats();$('fDesc').value=E.desc||'';$('fCl').value=E.cl||'';$('fVol').value=E.vol||'';$('fCh').value=E.ch||'';$('fAw').value=E.award||'';$('fEtc').value=E.etc||'';
+ fillRng('perA','perB','perOld',E.per||'');fillRng('airA','airB','airOld',E.air||'');
  $('fSec').checked=!!E.sec;
  $('fLinks').value=(E.links||[]).map(l=>l[0]+' | '+l[1]).join('\n');
  $('edErr').textContent='';drawThumb();drawMods();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();
 };
+const EN=[['t','eT'],['desc','eDesc'],['cl','eCl'],['vol','eVol'],['ch','eCh'],['award','eAw'],['etc','eEtc']];
+const fillEn=()=>{const en=E.en||{};EN.forEach(([k,id])=>$(id).value=en[k]||'')};
 const closeEd=()=>{$('ed').hidden=true;document.body.style.overflow='';E=null};
 const drawThumb=()=>{const im=$('fThumb');if(!E.c){im.removeAttribute('src');return}if(staged.has(E.c))im.src=staged.get(E.c).url;else if(MK.isPrivate(E.c))MK.imageURL(E.c).then(u=>im.src=u);else im.src=E.c};
 const drawMods=()=>{$('mods').innerHTML=E.m.map((m,i)=>{
@@ -325,9 +364,14 @@ $('fThumbYt').onclick=()=>{const y=E.m.find(m=>m[0]==='y');if(!y){$('edErr').tex
 $('edCancel').onclick=closeEd;
 $('ed').addEventListener('click',e=>{if(e.target===$('ed'))closeEd()});
 const readForm=()=>{
- E.t=$('fT').value.trim();E.k=$('fK').value;E.g=$('fG').value.trim();E.cl=$('fCl').value.trim();E.per=$('fPer').value.trim();E.air=$('fAir').value.trim();E.award=$('fAw').value.trim();
+ E.t=$('fT').value.trim();
+ if(!kSel.length){$('edErr').textContent='분야를 하나 이상 골라 주세요';return false}
+ E.k=kSel[0];if(kSel.length>1)E.ks=[...kSel];else delete E.ks;
+ const tv=(k,id)=>{const v=$(id).value.trim();if(v)E[k]=v;else delete E[k]};
+ tv('desc','fDesc');tv('vol','fVol');tv('ch','fCh');tv('etc','fEtc');E.cl=$('fCl').value.trim();E.award=$('fAw').value.trim();
+ try{E.per=readRng('perA','perB','perOld',' – ','제작 기간');E.air=readRng('airA','airB','airOld',' ~ ','공개일')}catch(err){$('edErr').textContent=err;return false}
  E.links=$('fLinks').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(l=>l[0]&&/^https?:\/\//.test(l[1]||'')).map(l=>[l[0],l[1]]);
- {const en={...(E.en||{})};[['t','eT'],['g','eG'],['cl','eCl'],['air','eAir'],['award','eAw']].forEach(([k,id])=>{const v=$(id).value.trim();if(v)en[k]=v;else delete en[k]});if(Object.keys(en).length)E.en=en;else delete E.en}
+ {const en={...(E.en||{})};EN.forEach(([k,id])=>{const v=$(id).value.trim();if(v)en[k]=v;else delete en[k]});if(Object.keys(en).length)E.en=en;else delete E.en}
  if($('fSec').checked)E.sec=1;else delete E.sec;
  if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return false}
  if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return false}
@@ -339,10 +383,10 @@ $('edForm').addEventListener('submit',e=>{e.preventDefault();if(!readForm())retu
 });
 $('addNew').onclick=()=>openEd(-1);
 $('enAuto').onclick=async()=>{const b=$('enAuto');readForm();
- const has=['eT','eG','eCl','eAir','eAw'].some(id=>$(id).value.trim())||E.m.some(m=>m[0]==='t'&&m[3]&&m[3]!=='-');
+ const has=EN.some(([k,id])=>$(id).value.trim())||E.m.some(m=>m[0]==='t'&&m[3]&&m[3]!=='-');
  if(has&&!confirm('지금 있는 영어 내용을 자동 번역으로 덮어쓸까요?'))return;
  b.disabled=true;b.textContent='번역 중…';
- try{const keep=E.en;await mkTr.post(E);const en=E.en||{};$('eT').value=en.t||(mkTr.hasKo(E.t)?'':'');$('eG').value=en.g||'';$('eCl').value=en.cl||'';$('eAir').value=en.air||'';$('eAw').value=en.award||'';drawMods();toast('영어로 번역했습니다. 확인하고 고친 뒤 적용해 주세요')}
+ try{await mkTr.post(E);fillEn();drawMods();toast('영어로 번역했습니다. 확인하고 고친 뒤 적용해 주세요')}
  catch(e){alert('자동 번역을 지금은 쓸 수 없습니다.\n구글 번역이 요청이 많을 때 잠시 막는 경우가 있어요. 몇 분~몇 시간 뒤 다시 누르거나, 영어 칸에 직접 입력해 주세요.\n('+e.message+')')}
  b.disabled=false;b.textContent='영어 자동 번역'};
 
