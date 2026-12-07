@@ -49,7 +49,7 @@
     }
     // quotes and text cells inside 2-column rows
     for (const m of mods) {
-      const cells = m[0] === 'q' ? [m] : m[0] === 'r' ? (m[1] || []).filter(x => x && x[0] === 't') : [];
+      const cells = m[0] === 'q' || m[0] === 'h' ? [m] : m[0] === 'r' ? (m[1] || []).filter(x => x && x[0] === 't') : [];
       for (const x of cells) { if (hasKo(x[1])) x[3] = linesHtml(await lines(htmlLines(x[1]))); else x.length = Math.min(x.length, 3); }
     }
     return p;
