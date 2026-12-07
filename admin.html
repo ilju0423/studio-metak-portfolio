@@ -90,6 +90,12 @@ a{color:var(--blue)}
 .pvw iframe{flex:1;width:100%;max-width:1400px;border:0;border-radius:10px 10px 0 0;background:#111;transition:max-width .2s}
 .pvw.mob iframe{max-width:390px}
 /* drag to reorder */
+#list .row{grid-template-columns:48px 112px minmax(0,1fr) 150px auto}
+#list .row .mv{display:flex;align-items:center;gap:8px}
+#list .row .mv .ar{display:grid;gap:2px}
+.grip{display:grid;place-items:center;width:18px;height:34px;border-radius:5px;color:#c4c4c4;cursor:grab}
+#list .row:hover .grip{color:#888;background:#f2f2f2}
+@media(max-width:760px){#list .row{grid-template-columns:44px 80px minmax(0,1fr)}}
 #list .row{background:#fff;cursor:grab}
 #list .row img{-webkit-user-drag:none;user-select:none}
 #list .row.drag{position:relative;z-index:5;cursor:grabbing;box-shadow:0 12px 32px rgba(0,0,0,.2);border-radius:8px}
@@ -212,7 +218,7 @@ const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
  const rows=P.map((p,i)=>({p,i})).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}" data-id="${esc(p.id)}">
-  <div class="mv"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div>
+  <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
   <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false">
   <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>

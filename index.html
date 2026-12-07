@@ -276,6 +276,16 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
  .sres{font-size:12px}
  .empty{font-size:13px}
 }
+/* tab bar with sort */
+.tabbar{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabbar .tabs{flex:1;min-width:0;border-bottom:0;margin-bottom:0}
+.sortw{flex:none;position:relative}
+.sortw select{height:32px;border:1px solid var(--line);border-radius:999px;padding:0 28px 0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23777' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+@media(max-width:600px){
+ .tabbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:0 -16px 12px;padding:0 10px 0 0;gap:6px}
+ .tabbar .tabs{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0;padding:0 0 0 16px}
+ .sortw select{height:28px;font-size:12px;padding:0 22px 0 9px;background-position:right 8px center}
+}
 /* search */
 .srch{margin:0 0 10px auto;align-self:flex-end;position:relative;display:flex;align-items:center;width:min(300px,100%)}
 .srch svg{position:absolute;left:12px;width:16px;height:16px;color:var(--mute);pointer-events:none}
@@ -321,7 +331,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
     <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="sq" placeholder="작업 검색" aria-label="작업 검색" enterkeyhint="search" autocomplete="off"><button type="button" id="sX" aria-label="검색어 지우기" hidden>×</button></label>
   </div>
   <main class="main">
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabbar"><div class="tabs" role="tablist" id="tabs"></div><label class="sortw"><select id="sort" aria-label="정렬"><option value="">기본순</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label></div>
     <div id="notice"></div>
     <div class="grid" id="grid"></div>
   </main>
@@ -453,7 +463,11 @@ let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP · 드라마 · 영�
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
-const yr=p=>((p.per||'').match(/\d{4}/g)||[new Date((p.d||0)*1000).getFullYear()]).pop();
+const yr=p=>((p.per||'').match(/\d{4}/)||[new Date((p.d||0)*1000).getFullYear()])[0];
+// sort key: production start (YYYYMM); falls back to the upload date
+const dkey=p=>{const m=(p.per||'').match(/(\d{4})(?:\.\s*(\d{1,2}))?/);if(m)return +m[1]*100+(+m[2]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*100+t.getMonth()+1};
+const sorted=list=>{const s=$('sort').value;if(!s)return list;const a=[...list];
+ if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>x.t.replace(/^[\[(<'"‘]+/,'').localeCompare(y.t.replace(/^[\[(<'"‘]+/,''),'ko'));return a};
 const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
 const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
@@ -461,9 +475,11 @@ const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
 const sq=()=>norm($('sq').value);
 const hit=(p,q)=>norm([p.t,p.cl,p.k,p.g,p.per,p.air].join(' ')).includes(q);
 const drawGrid=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);
- if(q){const list=P.filter(p=>hit(p,q));$('grid').innerHTML=`<p class="sres">‘${esc($('sq').value.trim())}’ 검색 결과 ${list.length}개</p>`+(list.length?list.map(card).join(''):'<p class="empty">검색 결과가 없습니다. 다른 단어로 찾아 보세요.</p>');return}
- const list=cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
+ if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">‘${esc($('sq').value.trim())}’ 검색 결과 ${list.length}개</p>`+(list.length?list.map(card).join(''):'<p class="empty">검색 결과가 없습니다. 다른 단어로 찾아 보세요.</p>');return}
+ const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur));$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
+try{$('sort').value=localStorage.getItem('mk_sort')||''}catch(e){}
+$('sort').addEventListener('change',()=>{try{localStorage.setItem('mk_sort',$('sort').value)}catch(e){}drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
 $('sX').onclick=()=>{$('sq').value='';$('sX').hidden=true;drawGrid();$('sq').focus()};
