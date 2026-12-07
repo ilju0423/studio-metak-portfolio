@@ -24,6 +24,7 @@ a{color:var(--blue)}
 .top nav button[aria-selected=true]{background:#2a2a2e;color:#fff}
 .top .sp{flex:1}
 .top a{color:#ccc;text-decoration:none;font-size:13px}
+.top a.view{border:1px solid #3a3a3e;border-radius:999px;padding:6px 12px;font-weight:600;white-space:nowrap}.top a.view:hover{background:#2a2a2e;color:#fff}
 .btn{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:#bbb}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -126,9 +127,9 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
+  <a class="view" href="./">포트폴리오 보기 ↗</a>
   <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
-  <a href="./">포트폴리오 보기 ↗</a>
 </header>
 
 <div class="wrap" id="vWorks">
