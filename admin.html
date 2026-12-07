@@ -89,6 +89,12 @@ a{color:var(--blue)}
 .pvw .pb .btn[aria-pressed=true]{background:#0057ff;border-color:#0057ff;color:#fff}
 .pvw iframe{flex:1;width:100%;max-width:1400px;border:0;border-radius:10px 10px 0 0;background:#111;transition:max-width .2s}
 .pvw.mob iframe{max-width:390px}
+/* drag to reorder */
+#list .row{background:#fff;cursor:grab}
+#list .row img{-webkit-user-drag:none;user-select:none}
+#list .row.drag{position:relative;z-index:5;cursor:grabbing;box-shadow:0 12px 32px rgba(0,0,0,.2);border-radius:8px}
+#list .row.shift{transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 </style>
 </head>
 <body>
@@ -205,9 +211,9 @@ const dirty=()=>JSON.stringify(P)!==orig;
 const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
  const rows=P.map((p,i)=>({p,i})).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+(p.g||'')).toLowerCase().includes(q));
- $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}">
+ $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div>
-  <img ${imgSrc(p.c)} alt="" loading="lazy">
+  <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false">
   <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(p.k)}${p.g?' · '+esc(p.g):''}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
@@ -216,11 +222,32 @@ const draw=()=>{
 };
 $('q').oninput=draw;$('qf').onchange=draw;
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.row').dataset.i,a=b.dataset.a;
- if(a==='up'&&i>0){[P[i-1],P[i]]=[P[i],P[i-1]];draw()}
- if(a==='down'&&i<P.length-1){[P[i+1],P[i]]=[P[i],P[i+1]];draw()}
+ if(a==='up'&&i>0)flip(()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});
+ if(a==='down'&&i<P.length-1)flip(()=>{[P[i+1],P[i]]=[P[i],P[i+1]];draw()});
  if(a==='edit')openEd(i);
  if(a==='del'&&confirm(`"${P[i].t}" 게시글을 삭제할까요?\n'저장하고 게시'를 누르기 전에는 '변경 취소'로 되돌릴 수 있습니다.`)){P.splice(i,1);draw()}
 });
+/* rows glide to their new place after a reorder */
+function flip(change){const before=new Map([...$('list').children].map(r=>[r.dataset.id,r.getBoundingClientRect().top]));change();
+ [...$('list').children].forEach(r=>{const b=before.get(r.dataset.id);if(b==null)return;const d=b-r.getBoundingClientRect().top;if(Math.abs(d)<1)return;
+  r.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'})})}
+/* drag a row with the mouse to move it; the other rows make room as it passes */
+{let D=null,auto=0;const L=$('list');
+ const rowsNow=()=>[...L.querySelectorAll('.row')];
+ const begin=()=>{const rows=rowsNow(),from=rows.indexOf(D.row);const r=D.row.getBoundingClientRect();
+  Object.assign(D,{on:true,rows,from,to:from,h:r.height,sy0:scrollY,mids:rows.map(x=>{const b=x.getBoundingClientRect();return b.top+scrollY+b.height/2})});
+  rows.forEach(x=>{if(x!==D.row)x.classList.add('shift')});D.row.classList.add('drag');document.body.classList.add('dragging');
+  auto=setInterval(()=>{if(!D)return;const y=D.y;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);place()},16)};
+ const place=()=>{if(!D||!D.on)return;const dy=D.y-D.y0+(scrollY-D.sy0);D.row.style.transform='translateY('+dy+'px)';
+  const c=D.mids[D.from]+dy;let to=D.from;for(let j=D.from+1;j<D.rows.length;j++)if(c>D.mids[j])to=j;for(let j=D.from-1;j>=0;j--)if(c<D.mids[j])to=j;D.to=to;
+  D.rows.forEach((x,k)=>{if(x===D.row)return;x.style.transform=D.from<k&&k<=to?'translateY('+(-D.h)+'px)':to<=k&&k<D.from?'translateY('+D.h+'px)':''})};
+ const end=commit=>{if(!D)return;clearInterval(auto);const d=D;D=null;document.body.classList.remove('dragging');if(!d.on)return;
+  if(commit&&d.to!==d.from){const fi=+d.rows[d.from].dataset.i,ti=+d.rows[d.to].dataset.i;flip(()=>{const [it]=P.splice(fi,1);P.splice(ti,0,it);draw()})}
+  else{d.rows.forEach(x=>{x.classList.add('shift');x.style.transform=''});setTimeout(()=>d.rows.forEach(x=>x.classList.remove('shift','drag')),220)}};
+ L.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('button,a,input,select'))return;const row=e.target.closest('.row');if(!row)return;e.preventDefault();D={row,y0:e.clientY,y:e.clientY,on:false}});
+ window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;begin()}place()});
+ window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)end(false)})}
 $('revert').onclick=()=>{if(!confirm('게시하지 않은 변경을 모두 취소할까요?'))return;P=JSON.parse(orig);staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
