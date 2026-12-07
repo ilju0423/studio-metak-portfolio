@@ -198,7 +198,7 @@ button{font:inherit;cursor:pointer}
  .hb svg{width:13px;height:13px}
 }
 /* confidential (대외비): just a small tag */
-.cf{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:4px;background:#e5383b;color:#fff;margin-right:6px;text-shadow:none;vertical-align:1px}
+.cf{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:4px;background:#e5383b;color:#fff;margin-right:6px;text-shadow:none;vertical-align:1px}
 .cfb{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:4px;background:#e5383b;color:#fff;margin-left:6px}
 @media(max-width:600px){.pc .cf{font-size:9px;padding:0 5px;margin-right:4px}}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
@@ -242,7 +242,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
     <button type="button" id="pvNext"><i>›</i><span>다음</span></button>
   </div>
   <div class="wrap">
-    <div class="hd"><img src="avatar.png" alt=""><div><h2 id="pvTitle"></h2><p>Studio Meta-K<span class="cfb" id="pvSec" hidden>대외비</span></p></div></div>
+    <div class="hd"><img src="avatar.png" alt=""><div><h2 id="pvTitle"></h2><p>Studio Meta-K<span class="cfb" id="pvSec" hidden>CONFIDENTIAL</span></p></div></div>
     <div class="cnv" id="cnv"></div>
     <div class="info"><div><h3 id="pvT2"></h3><p id="pvDate"></p><dl class="dl" id="pvMeta"></dl></div></div>
     <div class="more"><h4>Studio Meta-K의 다른 작업</h4><div class="grid" id="more"></div></div>
@@ -338,7 +338,7 @@ let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
 const yr=p=>((p.per||'').match(/\d{4}/g)||[new Date((p.d||0)*1000).getFullYear()]).pop();
-const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">대외비</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
+const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(p.k)}</span><h3>${esc(p.t)}</h3><div class="g">${esc(p.g)}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
 const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?'작업':c==='♥'?'♥ 하트':c}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>p.k===c).length}</small></button>`).join('')};
 const drawGrid=()=>{const list=cur==='♥'?liked():P.filter(p=>cur==='전체'||p.k===cur);$('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.</p>'};
