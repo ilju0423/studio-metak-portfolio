@@ -111,6 +111,21 @@ a{color:var(--blue)}
 .f .rng select{height:36px;padding:0 6px;width:auto}
 .hint.old{display:block;margin-top:4px;color:#c0392b}.hint.old:empty{display:none}
 .f2 textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);resize:vertical}
+/* layout blocks */
+.adds2{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.rw{display:grid;gap:8px}
+.rw .rhd{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.rw select,.rw input.lbx{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:#fff;font-size:12px}
+.rw input.lbx{width:110px}
+.slots{display:grid;grid-template-columns:var(--cols,1fr 1fr);gap:8px}
+.slot{position:relative;border:1px dashed #c9c9cf;border-radius:8px;background:#fff;min-height:76px;padding:8px;display:grid;gap:6px;align-content:center}
+.slot.empty{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.slot.empty b{width:100%;text-align:center;font-size:11px;color:var(--mute)}
+.slot img,.slot video{width:100%;height:90px;object-fit:cover;border-radius:4px}
+.slot .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border:1px solid var(--line);border-radius:6px;background:#fff;line-height:1;cursor:pointer}
+.slot textarea{min-height:70px}
+.slot .tag{font-size:11px;font-weight:700;color:var(--mute)}
+.mod .sep{font-size:13px;color:var(--mute)}
 /* drag to reorder */
 #list .row{grid-template-columns:48px 112px minmax(0,1fr) 150px auto}
 #list .row .mv{display:flex;align-items:center;gap:8px}
@@ -203,6 +218,14 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
           <button class="btn sm" type="button" id="addTxt">+ 글</button>
           <label class="btn sm" style="cursor:pointer">+ 이미지<input type="file" id="addImg" accept="image/*" multiple hidden></label>
           <label class="btn sm" style="cursor:pointer">+ 이미지 여러 장(격자)<input type="file" id="addGrid" accept="image/*" multiple hidden></label>
+        </div>
+        <div class="adds adds2"><span class="hint">레이아웃</span>
+          <button class="btn sm" type="button" id="addRow">▥ 2단 (나란히 2개)</button>
+          <button class="btn sm" type="button" id="addCmp">◧ 전/후 비교</button>
+          <button class="btn sm" type="button" id="addQ">❝ 큰 문구</button>
+          <button class="btn sm" type="button" id="addLine">― 구분선</button>
+          <button class="btn sm" type="button" id="addSp">␣ 여백</button>
+          <input type="file" id="slotFile" accept="image/*" hidden>
         </div>
       </div>
     </div>
@@ -347,8 +370,43 @@ const drawMods=()=>{$('mods').innerHTML=E.m.map((m,i)=>{
  if(m[0]==='y')body=`<a href="https://youtu.be/${esc(m[1])}" target="_blank" rel="noopener">youtu.be/${esc(m[1])}</a>`;
  if(m[0]==='i')body=thumbTag(m[1]);
  if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>thumbTag(c[0])).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
- if(m[0]==='t'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<textarea data-t="${i}">${esc(d.textContent.replace(/​/g,''))}</textarea>`;if(mkTr.hasKo(m[1])||m[3])body+=`<textarea class="en" data-te="${i}" placeholder="${m[3]==='-'?'영어 화면에서는 숨김 (바로 아래 영어 글이 있어서)':'English — 비우면 한글이 그대로 나옵니다'}">${m[3]&&m[3]!=='-'?esc(mkTr.htmlLines(m[3]).join('\n')):''}</textarea>`}
- return `<div class="mod" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>'};
+ if(m[0]==='r')body='<div class="rw"><div class="rhd">비율 <select data-rr="'+i+'">'+[['11','1 : 1'],['21','2 : 1 (왼쪽 크게)'],['12','1 : 2 (오른쪽 크게)']].map(o=>'<option value="'+o[0]+'"'+((m[2]||'11')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>모바일에서 글이 있으면 위아래로 쌓입니다</span></div><div class="slots" style="--cols:'+({'21':'2fr 1fr','12':'1fr 2fr'}[m[2]]||'1fr 1fr')+'">'+[0,1].map(k=>slotHtml(m[1][k],i,k,k?'오른쪽':'왼쪽')).join('')+'</div></div>';
+ if(m[0]==='c')body='<div class="rw"><div class="rhd">왼쪽 이름 <input class="lbx" data-cl="'+i+':5" value="'+esc(m[5]||'')+'" placeholder="BEFORE"> 오른쪽 이름 <input class="lbx" data-cl="'+i+':6" value="'+esc(m[6]||'')+'" placeholder="AFTER"></div><div class="slots">'+[1,2].map(k=>cmpSlot(m[k],i,k)).join('')+'</div><span class="hint">같은 크기의 두 장면을 올리면 가운데 손잡이를 끌어 비교할 수 있습니다</span></div>';
+ if(m[0]==='s')body='<span class="sep">'+(m[1]==='line'?'――― 가는 구분선':'빈 여백')+'</span>';
+ if(m[0]==='t'||m[0]==='q'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<textarea data-t="${i}">${esc(d.textContent.replace(/​/g,''))}</textarea>`;if(mkTr.hasKo(m[1])||m[3])body+=`<textarea class="en" data-te="${i}" placeholder="${m[3]==='-'?'영어 화면에서는 숨김 (바로 아래 영어 글이 있어서)':'English — 비우면 한글이 그대로 나옵니다'}">${m[3]&&m[3]!=='-'?esc(mkTr.htmlLines(m[3]).join('\n')):''}</textarea>`}
+ return `<div class="mod" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글',r:'2단',c:'전/후 비교',q:'큰 문구',s:m[1]==='line'?'구분선':'여백'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>'};
+/* one cell of a 2-column row */
+const slotHtml=(x,i,k,name)=>{
+ if(!x)return '<div class="slot empty"><b>'+name+'</b><button class="btn sm" type="button" data-sl="img" data-r="'+i+':'+k+'">이미지</button><button class="btn sm" type="button" data-sl="yt" data-r="'+i+':'+k+'">유튜브</button><button class="btn sm" type="button" data-sl="txt" data-r="'+i+':'+k+'">글</button></div>';
+ const x0='<button class="x" type="button" data-sl="clr" data-r="'+i+':'+k+'" aria-label="비우기">✕</button>';
+ if(x[0]==='i')return '<div class="slot">'+x0+thumbTag(x[1])+'</div>';
+ if(x[0]==='y')return '<div class="slot">'+x0+'<span class="tag">유튜브</span><a href="https://youtu.be/'+esc(x[1])+'" target="_blank" rel="noopener">youtu.be/'+esc(x[1])+'</a></div>';
+ const d=document.createElement('div');d.innerHTML=x[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');
+ return '<div class="slot">'+x0+'<span class="tag">글 · <select data-ra="'+i+':'+k+'"><option value="left"'+(x[2]==='left'?' selected':'')+'>왼쪽 정렬</option><option value="center"'+(x[2]!=='left'?' selected':'')+'>가운데</option></select></span><textarea data-rt="'+i+':'+k+'" placeholder="내용">'+esc(d.textContent.replace(/​/g,''))+'</textarea><textarea class="en" data-rte="'+i+':'+k+'" placeholder="English — 비우면 자동 번역됩니다">'+(x[3]&&x[3]!=='-'?esc(mkTr.htmlLines(x[3]).join('\n')):'')+'</textarea></div>'};
+const cmpSlot=(path,i,k)=>path?'<div class="slot"><button class="x" type="button" data-sl="cclr" data-r="'+i+':'+k+'" aria-label="비우기">✕</button><span class="tag">'+(k===1?'왼쪽 (전)':'오른쪽 (후)')+'</span>'+thumbTag(path)+'</div>':'<div class="slot empty"><b>'+(k===1?'왼쪽 (전)':'오른쪽 (후)')+'</b><button class="btn sm" type="button" data-sl="cimg" data-r="'+i+':'+k+'">이미지 올리기</button></div>';
+let slotTarget=null;
+$('mods').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;e.stopPropagation();const [i,k]=b.dataset.r.split(':').map(Number),m=E.m[i],a=b.dataset.sl;
+ if(a==='img'||a==='cimg'){slotTarget={i,k,a};$('slotFile').click();return}
+ if(a==='yt'){const u=prompt('유튜브 주소를 붙여 넣으세요');if(!u)return;const id=yid(u);if(!id){$('edErr').textContent='유튜브 주소를 확인해 주세요';return}m[1][k]=['y',id,560,315]}
+ if(a==='txt'){m[1][k]=['t','<div></div>','left']}
+ if(a==='clr')m[1][k]=null;
+ if(a==='cclr')m[k]='';
+ drawMods();if(a==='txt')$('mods').querySelector('[data-rt="'+i+':'+k+'"]')?.focus()},true);
+$('slotFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!slotTarget)return;const {i,k,a}=slotTarget;slotTarget=null;
+ try{const st=await stage(file,1600);const m=E.m[i];if(a==='img')m[1][k]=['i',st.path,600,Math.round(600*st.h/st.w),1];else{m[k]=st.path;if(k===2||!m[3]){m[3]=st.w;m[4]=st.h}}drawMods()}catch(err){$('edErr').textContent=err.message}};
+$('mods').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.rr){E.m[+t.dataset.rr][2]=t.value;drawMods()}
+ if(t.dataset.ra){const [i,k]=t.dataset.ra.split(':').map(Number);E.m[i][1][k][2]=t.value}});
+$('mods').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.rt){const [i,k]=t.dataset.rt.split(':').map(Number);E.m[i][1][k][1]=txtHtml(t.value)}
+ if(t.dataset.rte){const [i,k]=t.dataset.rte.split(':').map(Number),x=E.m[i][1][k];if(t.value.trim())x[3]=txtHtml(t.value);else x.length=3}
+ if(t.dataset.cl){const [i,k]=t.dataset.cl.split(':').map(Number);E.m[i][k]=t.value.trim()}});
+const addMod=m=>{E.m.push(m);drawMods();$('mods').lastElementChild?.scrollIntoView({block:'nearest'})};
+$('addRow').onclick=()=>addMod(['r',[null,null],'11']);
+$('addCmp').onclick=()=>addMod(['c','','',16,9,'BEFORE','AFTER']);
+$('addQ').onclick=()=>{addMod(['q','<div></div>','center']);const ts=$('mods').querySelectorAll('textarea[data-t]');ts[ts.length-1]?.focus()};
+$('addLine').onclick=()=>addMod(['s','line']);
+$('addSp').onclick=()=>addMod(['s','space']);
 const txtHtml=s=>s.split('\n').map(l=>'<div>'+esc(l)+'</div>').join('');
 $('mods').addEventListener('input',e=>{const t=e.target.closest('[data-t]');if(t)E.m[+t.dataset.t][1]=txtHtml(t.value);const te=e.target.closest('[data-te]');if(te){const m=E.m[+te.dataset.te];if(te.value.trim())m[3]=txtHtml(te.value);else if(m[3]!=='-')m.length=3}});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.mod').dataset.i,o=b.dataset.o;
@@ -378,7 +436,7 @@ const readForm=()=>{
  if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return false}
  $('edErr').textContent='';return true};
 $('edForm').addEventListener('submit',e=>{e.preventDefault();if(!readForm())return;
- E.m=E.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim());
+ E.m=cleanMods(E.m);
  if(EI<0)P.unshift(E);else P[EI]=E;
  closeEd();draw();toast('적용했습니다. "저장하고 게시"를 눌러야 사이트에 반영됩니다');
 });
@@ -393,9 +451,13 @@ $('enAuto').onclick=async()=>{const b=$('enAuto');readForm();
 
 /* ---------- preview: the real portfolio page in a frame, showing the post being edited ---------- */
 const local=p=>staged.has(p)?staged.get(p).url:p;
+/* every image path inside a block (rows and before/after hold their own) */
+const mapPaths=(m,fn)=>m[0]==='i'?[m[0],fn(m[1]),...m.slice(2)]:m[0]==='g'?['g',m[1].map(c=>[fn(c[0]),...c.slice(1)])]:m[0]==='r'?['r',m[1].map(x=>x?mapPaths(x,fn):x),...m.slice(2)]:m[0]==='c'?['c',m[1]&&fn(m[1]),m[2]&&fn(m[2]),...m.slice(3)]:m;
+const txtEmpty=h=>!String(h||'').replace(/<[^>]+>/g,'').trim();
+const cleanMods=ms=>ms.filter(m=>!((m[0]==='t'||m[0]==='q')&&txtEmpty(m[1]))).map(m=>m[0]==='r'?['r',m[1].map(x=>x&&x[0]==='t'&&txtEmpty(x[1])?null:x),...m.slice(2)]:m).filter(m=>!(m[0]==='r'&&!m[1].some(Boolean))&&!(m[0]==='c'&&!(m[1]&&m[2])));
 $('edPreview').onclick=()=>{if(!readForm())return;
  const p=JSON.parse(JSON.stringify(E));p.c=local(p.c);
- p.m=p.m.filter(m=>m[0]!=='t'||m[1].replace(/<[^>]+>/g,'').trim()).map(m=>m[0]==='i'?[m[0],local(m[1]),...m.slice(2)]:m[0]==='g'?['g',m[1].map(c=>[local(c[0]),...c.slice(1)])]:m);
+ p.m=cleanMods(p.m).map(m=>mapPaths(m,local));
  window.mkPreviewData=p;$('pvf').src='index.html?preview='+Date.now();$('pvw').hidden=false};
 const pvMode=mob=>{$('pvw').classList.toggle('mob',mob);$('pvPc').setAttribute('aria-pressed',!mob);$('pvMo').setAttribute('aria-pressed',mob)};
 $('pvPc').onclick=()=>pvMode(false);$('pvMo').onclick=()=>pvMode(true);
@@ -404,7 +466,7 @@ $('pvX').onclick=window.mkClosePreview;
 
 /* ---------- publish ---------- */
 $('publish').onclick=async()=>{
- const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>{if(m[0]==='i')used.add(m[1]);if(m[0]==='g')m[1].forEach(c=>used.add(c[0]))})});
+ const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>mapPaths(m,x=>(used.add(x),x)))});
  const todo=[...staged.keys()].filter(k=>used.has(k));
  try{
   let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await MK.putBase64(p,staged.get(p).b64,'Upload image');}

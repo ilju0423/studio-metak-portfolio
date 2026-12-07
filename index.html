@@ -97,6 +97,35 @@ button{font:inherit;cursor:pointer}
 .m-g .gi i{display:block}
 .m-g .gi img,.m-g .gi video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .m-i video{display:block;width:100%;height:auto}
+/* 2-column row */
+.m-r{display:grid;gap:6px;align-items:center}
+.m-r>.rc{min-width:0}
+.m-r .m-i.nb{padding:0}
+.m-r.has-t{gap:0}
+.m-r .m-t{padding:24px 12%}
+/* large quote */
+.m-t.m-q{font-size:24px;line-height:1.5;font-weight:700;letter-spacing:-.01em;padding:56px 14%}
+.m-t.m-q::before,.m-t.m-q::after{content:'';display:block;width:28px;height:2px;background:currentColor;opacity:.35;margin:0 auto 22px}
+.m-t.m-q::after{margin:22px auto 0}
+/* divider / spacer */
+.m-s{border:0;border-top:1px solid #e3e3e3;margin:28px 18%;height:0}
+.m-sp{height:64px}
+/* before / after */
+.m-c{position:relative;overflow:hidden;--x:50%;background:#111;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.m-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.m-c .cb{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.m-c .knob{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4);pointer-events:none}
+.m-c .knob::after{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:700 16px/1 system-ui;letter-spacing:2px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.m-c .lb{position:absolute;top:12px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;pointer-events:none}
+.m-c .lb.l{left:12px}.m-c .lb.r{right:12px}
+.m-c input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;-webkit-appearance:none;appearance:none}
+@media(max-width:600px){
+ .m-r.has-t{grid-template-columns:1fr!important}
+ .m-r .m-t{padding:16px 7%}
+ .m-t.m-q{font-size:18px;padding:36px 8%}
+ .m-s{margin:20px 7%}.m-sp{height:40px}
+ .m-c .knob::after{width:34px;height:34px;font-size:14px}
+}
 .rail{position:fixed;top:50%;transform:translateY(-50%);right:max(24px,calc((100% - 1400px)/2 - 76px));display:grid;gap:18px;z-index:2}
 .rail button{display:grid;justify-items:center;gap:6px;background:none;border:0;color:#fff;font-size:12px}
 .rail i{width:44px;height:44px;border-radius:50%;background:#fff;color:#191919;display:grid;place-items:center;font-style:normal}
@@ -519,6 +548,10 @@ autoTab();drawTabs();drawGrid();
 /* animated pieces are stored as short muted videos (.mp4) instead of heavy GIFs */
 const pic=(src,extra)=>/.mp4$/i.test(src)?`<video ${MK.src(src)} autoplay muted loop playsinline preload="metadata"></video>`:`<img ${MK.src(src)} alt="" ${extra}>`;
 const mod=(m,p,i)=>{
+ if(m[0]==='r'){const it=(m[1]||[]).filter(Boolean);if(!it.length)return '';const fr={'21':'2fr 1fr','12':'1fr 2fr'}[m[2]]||'1fr 1fr';return `<div class="m-r${it.some(x=>x[0]==='t')?' has-t':''}" style="grid-template-columns:${it.length>1?fr:'1fr'}">${it.map(x=>`<div class="rc">${mod(x,p,99)}</div>`).join('')}</div>`}
+ if(m[0]==='q')return mod(['t',m[1],'center',m[3]],p,99).replace('class="m-t','class="m-t m-q').replace(' ttl','');
+ if(m[0]==='s')return m[1]==='line'?'<hr class="m-s">':'<div class="m-sp"></div>';
+ if(m[0]==='c'){if(!m[1]||!m[2])return '';return `<div class="m-c" style="aspect-ratio:${+m[3]||16}/${+m[4]||9}"><img ${MK.src(m[2])} alt="" loading="lazy"><div class="cb"><img ${MK.src(m[1])} alt="" loading="lazy"></div><i class="knob"></i><span class="lb l">${esc(m[5]||'BEFORE')}</span><span class="lb r">${esc(m[6]||'AFTER')}</span><input type="range" min="0" max="100" value="50" step="0.5" aria-label="${esc((m[5]||'BEFORE')+' / '+(m[6]||'AFTER'))}"></div>`}
  if(m[0]==='i')return `<div class="m-i${m[4]?'':' nb'}">${pic(m[1],'loading="'+(i<2?'eager':'lazy')+'"')}</div>`;
  if(m[0]==='y')return `<div class="m-y"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m[1])}?rel=0" title="YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
  if(m[0]==='g')return `<div class="m-g">${m[1].map(c=>`<div class="gi" style="flex:${+c[1]||1} 1 ${+c[1]||1}px"><i style="padding-bottom:${+c[2]||56}%"></i>${pic(c[0],'loading="lazy"')}</div>`).join('')}</div>`;
@@ -558,7 +591,8 @@ $('pv').addEventListener('click',e=>{if(e.target===$('pv')||e.target.classList.c
 {let sx=0,sy=0;const pvEl=$('pv');
  pvEl.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
  pvEl.addEventListener('touchend',e=>{if(!open||innerWidth>860)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(Math.abs(dx)>70&&Math.abs(dy)<45&&!e.target.closest('iframe'))step(dx<0?1:-1)},{passive:true})}
+  if(Math.abs(dx)>70&&Math.abs(dy)<45&&!e.target.closest('iframe,.m-c'))step(dx<0?1:-1)},{passive:true})}
+document.addEventListener('input',e=>{const c=e.target.closest&&e.target.closest('.m-c');if(c)c.style.setProperty('--x',e.target.value+'%')});
 document.addEventListener('keydown',e=>{if(!open||!gate.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 route();
 

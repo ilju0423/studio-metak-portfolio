@@ -47,6 +47,11 @@
       if (nx && nx[0] === 't' && !hasKo(nx[1]) && (nxText.match(/[a-z]/gi) || []).length >= 30 && myText.length >= 20) { m[3] = '-'; continue; }
       m[3] = linesHtml(await lines(htmlLines(m[1])));
     }
+    // quotes and text cells inside 2-column rows
+    for (const m of mods) {
+      const cells = m[0] === 'q' ? [m] : m[0] === 'r' ? (m[1] || []).filter(x => x && x[0] === 't') : [];
+      for (const x of cells) { if (hasKo(x[1])) x[3] = linesHtml(await lines(htmlLines(x[1]))); else x.length = Math.min(x.length, 3); }
+    }
     return p;
   }
   root.mkTr = { hasKo, htmlLines, linesHtml, lines, post };
