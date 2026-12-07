@@ -95,7 +95,8 @@ button{font:inherit;cursor:pointer}
 .m-g{display:flex;flex-wrap:wrap}
 .m-g .gi{position:relative}
 .m-g .gi i{display:block}
-.m-g .gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.m-g .gi img,.m-g .gi video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.m-i video{display:block;width:100%;height:auto}
 .rail{position:fixed;top:50%;transform:translateY(-50%);right:max(24px,calc((100% - 1400px)/2 - 76px));display:grid;gap:18px;z-index:2}
 .rail button{display:grid;justify-items:center;gap:6px;background:none;border:0;color:#fff;font-size:12px}
 .rail i{width:44px;height:44px;border-radius:50%;background:#fff;color:#191919;display:grid;place-items:center;font-style:normal}
@@ -515,10 +516,12 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(L===b.dat
 autoTab();drawTabs();drawGrid();
 
 /* ---------- project view ---------- */
+/* animated pieces are stored as short muted videos (.mp4) instead of heavy GIFs */
+const pic=(src,extra)=>/.mp4$/i.test(src)?`<video ${MK.src(src)} autoplay muted loop playsinline preload="metadata"></video>`:`<img ${MK.src(src)} alt="" ${extra}>`;
 const mod=(m,p,i)=>{
- if(m[0]==='i')return `<div class="m-i${m[4]?'':' nb'}"><img ${MK.src(m[1])} alt="" loading="${i<2?'eager':'lazy'}"></div>`;
+ if(m[0]==='i')return `<div class="m-i${m[4]?'':' nb'}">${pic(m[1],'loading="'+(i<2?'eager':'lazy')+'"')}</div>`;
  if(m[0]==='y')return `<div class="m-y"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(m[1])}?rel=0" title="YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
- if(m[0]==='g')return `<div class="m-g">${m[1].map(c=>`<div class="gi" style="flex:${+c[1]||1} 1 ${+c[1]||1}px"><i style="padding-bottom:${+c[2]||56}%"></i><img ${MK.src(c[0])} alt="" loading="lazy"></div>`).join('')}</div>`;
+ if(m[0]==='g')return `<div class="m-g">${m[1].map(c=>`<div class="gi" style="flex:${+c[1]||1} 1 ${+c[1]||1}px"><i style="padding-bottom:${+c[2]||56}%"></i>${pic(c[0],'loading="lazy"')}</div>`).join('')}</div>`;
  if(m[0]==='t'){const src=L==='en'&&m[3]?m[3]:m[1];if(src==='-')return '';const d=document.createElement('div');d.innerHTML=src;d.querySelectorAll('script,style,iframe,object,embed').forEach(x=>x.remove());d.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(a.name!=='href'||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)}));const txt=d.textContent.replace(/[\s​]+/g,' ').trim();if(!txt)return '';const ttl=[p.t,tx(p,'t')].some(t=>txt.replace(/[<>'"]/g,'').slice(0,40)===t.replace(/[<>'"]/g,'').slice(0,40))||(i<4||(p.m[i+1]||[])[0]==='y')&&txt.length<60&&!/\d{4}\./.test(txt);const html=d.innerHTML.replace(/(^|[\s>])(https?:\/\/[^\s<]+)/g,(a,b,u)=>`${b}<a href="${u.replace(/&amp;/g,'&').replace(/"/g,'%22')}" target="_blank" rel="noopener">${u}</a>`);return `<div class="m-t${ttl?' ttl':''}" style="text-align:${m[2]==='left'?'left':'center'}">${html}</div>`}
  return '';
 };

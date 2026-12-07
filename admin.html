@@ -61,7 +61,7 @@ a{color:var(--blue)}
 .mods{display:grid;gap:8px;margin-top:8px}
 .mod{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafafa}
 .mod .ty{font-size:12px;font-weight:700;color:var(--mute)}
-.mod img{height:54px;border-radius:4px;max-width:100%;object-fit:cover}
+.mod img,.mod video{height:54px;border-radius:4px;max-width:100%;object-fit:cover}
 .mod .imgs{display:flex;gap:4px;overflow:hidden;align-items:center}
 .mod textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .mod .ops{display:flex;gap:4px}
@@ -227,6 +227,7 @@ const busy=(on,msg)=>{$('prog').hidden=!on;if(msg)$('prog').textContent=msg};
 let P=[], orig='[]', settings=null;
 const staged=new Map(); // repo path -> {b64,url}
 const imgSrc=p=>staged.has(p)?`src="${staged.get(p).url}"`:MK.src(p);
+const thumbTag=p=>/.mp4$/i.test(p)?`<video ${imgSrc(p)} muted loop autoplay playsinline></video>`:`<img ${imgSrc(p)} alt="">`;
 
 /* ---------- lock ---------- */
 const start=async()=>{
@@ -344,8 +345,8 @@ const drawThumb=()=>{const im=$('fThumb');if(!E.c){im.removeAttribute('src');ret
 const drawMods=()=>{$('mods').innerHTML=E.m.map((m,i)=>{
  let body='';
  if(m[0]==='y')body=`<a href="https://youtu.be/${esc(m[1])}" target="_blank" rel="noopener">youtu.be/${esc(m[1])}</a>`;
- if(m[0]==='i')body=`<img ${imgSrc(m[1])} alt="">`;
- if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>`<img ${imgSrc(c[0])} alt="">`).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
+ if(m[0]==='i')body=thumbTag(m[1]);
+ if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>thumbTag(c[0])).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
  if(m[0]==='t'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<textarea data-t="${i}">${esc(d.textContent.replace(/​/g,''))}</textarea>`;if(mkTr.hasKo(m[1])||m[3])body+=`<textarea class="en" data-te="${i}" placeholder="${m[3]==='-'?'영어 화면에서는 숨김 (바로 아래 영어 글이 있어서)':'English — 비우면 한글이 그대로 나옵니다'}">${m[3]&&m[3]!=='-'?esc(mkTr.htmlLines(m[3]).join('\n')):''}</textarea>`}
  return `<div class="mod" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>'};
 const txtHtml=s=>s.split('\n').map(l=>'<div>'+esc(l)+'</div>').join('');
