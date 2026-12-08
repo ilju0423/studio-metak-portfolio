@@ -207,6 +207,13 @@ button{font:inherit;cursor:pointer}
 .pin input:focus{outline:2px solid #0057ff;border-color:#0057ff}
 .err{color:#ff6b81;font-size:13px;min-height:20px;margin-top:12px}
 .shake{animation:sh .35s}
+.pin.busy input{opacity:.45}
+.err.wait{color:#aaa;display:flex;justify-content:center;align-items:center;gap:8px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#grid .pc.sk{aspect-ratio:16/9!important;border-radius:10px!important;box-shadow:none!important;background:linear-gradient(100deg,#e9e9ec 30%,#f5f5f7 50%,#e9e9ec 70%) 0 0/300% 100%!important;animation:sk 1.3s ease-in-out infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.spin,#grid .pc.sk{animation:none}}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .names button{height:46px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:#fff;font-weight:700}
@@ -410,7 +417,7 @@ const UI={
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
  field:['분야','Category'],desc:['프로젝트 설명','About'],client:['클라이언트','Client'],vol:['분량','Length'],period:['제작 기간','Production'],ch:['채널','Channel'],air:['공개일','Release'],award:['수상','Awards'],etc:['기타','Notes'],open:['바로가기 ↗','Open ↗'],
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
- wrong:['암호가 맞지 않습니다','Incorrect code'],locked:['잘못 입력한 횟수가 많아 15분 동안 잠겼습니다','Too many tries. Please wait 15 minutes.'],netFail:['연결에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not connect. Please try again.'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
+ wrong:['암호가 맞지 않습니다','Incorrect code'],checking:['확인 중…','Checking…'],locked:['잘못 입력한 횟수가 많아 15분 동안 잠겼습니다','Too many tries. Please wait 15 minutes.'],netFail:['연결에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not connect. Please try again.'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
 const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV','기타':'Etc.'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
@@ -440,7 +447,8 @@ const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.ov
 const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';loadHearts()};
 let trying=false;
 const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4||trying)return;
- trying=true;const res=await MK.login(v,mode);trying=false;
+ trying=true;$('pin').classList.add('busy');boxes.forEach(b=>b.disabled=true);const pe=$('pinErr');pe.className='err wait';pe.innerHTML='<span class="spin" aria-hidden="true"></span>'+I('checking');
+ const res=await MK.login(v,mode);trying=false;$('pin').classList.remove('busy');boxes.forEach(b=>b.disabled=false);pe.className='err';pe.textContent='';
  if(res.ok){
   if(mode==='admin'){location.href='admin.html';return}
   pin='1';$('pinErr').textContent='';unlockCode();hideGate();loadSettings();loadProjects()}
@@ -536,7 +544,8 @@ const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="bu
 const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
 const sq=()=>norm($('sq').value);
 const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,p.vol,p.ch,p.per,p.air,p.award,p.etc,...Object.values(p.en||{}).flat()].join(' ')).includes(q);
-const drawGrid=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);
+let LOADING=false;
+const drawGrid=()=>{if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
  const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
@@ -604,7 +613,7 @@ const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();d
 
 /* projects + PIN settings live in the private repo */
 const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){SORT=st.sort||'';if(SORT)drawGrid()}}catch(e){console.warn('settings',e)}};
-const loadProjects=async()=>{try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}};
+const loadProjects=async()=>{LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
 window.addEventListener('mk-logout',()=>{if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});
 /* start: ask for the PIN once per device */
 (async()=>{
