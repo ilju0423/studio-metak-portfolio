@@ -204,6 +204,7 @@ button{font:inherit;cursor:pointer}
 .gbox p{color:#aaa;margin:0 0 20px;font-size:14px}
 .pin{display:flex;justify-content:center;gap:10px}
 .pin input{width:54px;height:62px;border-radius:12px;border:1px solid #444;background:#1c1c1c;color:#fff;text-align:center;font:700 26px Pretendard,sans-serif;-webkit-text-security:disc}
+.pin input::-ms-reveal,.pin input::-ms-clear{display:none}
 .pin input:focus{outline:2px solid #0057ff;border-color:#0057ff}
 .err{color:#ff6b81;font-size:13px;min-height:20px;margin-top:12px}
 .shake{animation:sh .35s}
@@ -356,7 +357,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
     <h2 id="gTitle">Studio Meta-K Portfolio</h2>
     <p id="gSub">암호 4자리를 입력하세요</p>
     <form id="pinForm" autocomplete="off"><div class="pin" id="pin">
-      <input inputmode="numeric" autocomplete="one-time-code" aria-label="암호 1번째 자리" id="p1"><input inputmode="numeric" autocomplete="one-time-code" aria-label="암호 2번째 자리" id="p2"><input inputmode="numeric" autocomplete="one-time-code" aria-label="암호 3번째 자리" id="p3"><input inputmode="numeric" autocomplete="one-time-code" aria-label="암호 4번째 자리" id="p4">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="암호 1번째 자리" id="p1"><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="암호 2번째 자리" id="p2"><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="암호 3번째 자리" id="p3"><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="암호 4번째 자리" id="p4">
     </div></form>
     <div class="err" id="pinErr"></div>
   </div>
