@@ -322,7 +322,8 @@ $('lockPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'
 /* ---------- list ---------- */
 const ORD={'':'직접 정한 순서',new:'최신순',old:'오래된순',name:'이름순'};
 /* same ordering rules as the portfolio page */
-const dkey=p=>{const m=(p.per||'').match(/(\d{4})(?:\.\s*(\d{1,2}))?/);if(m)return +m[1]*100+(+m[2]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*100+t.getMonth()+1};
+// sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
+const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()};
 const ordered=rows=>{const v=$('ordSel').value;if(!v)return rows;const a=[...rows],k=r=>r.p||r;
  if(v==='new')a.sort((x,y)=>dkey(k(y))-dkey(k(x)));else if(v==='old')a.sort((x,y)=>dkey(k(x))-dkey(k(y)));else if(v==='name')a.sort((x,y)=>k(x).t.replace(/^[\[(<'"‘]+/,'').localeCompare(k(y).t.replace(/^[\[(<'"‘]+/,''),'ko'));return a};
 // touching the order (drag / arrows) turns the sorted view into a hand-made order; saved with 저장하고 게시
