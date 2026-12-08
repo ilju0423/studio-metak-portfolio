@@ -539,13 +539,34 @@ window.mkClosePreview=()=>{$('pvw').hidden=true;$('pvf').src='about:blank'};
 $('pvX').onclick=window.mkClosePreview;
 
 /* ---------- publish ---------- */
+/* Apply only this page's own changes (since it loaded the list) on top of the latest saved list,
+   so posts another person published in the meantime are kept. */
+function mergeWorks(base,mine,cur){
+ cur=Array.isArray(cur)?cur:[];const S=JSON.stringify,B=new Map(base.map(p=>[p.id,S(p)])),M=new Map(mine.map(p=>[p.id,p])),C=new Map(cur.map(p=>[p.id,p])),conflicts=[];
+ const pick=id=>{const m=M.get(id),c=C.get(id);
+  if(!B.has(id))return m||c;                       // new post (mine or theirs)
+  if(!m)return null;                               // I deleted it
+  const b=B.get(id),edited=S(m)!==b;
+  if(!c)return edited?m:null;                      // they deleted it: keep only if I edited it
+  if(!edited)return c;                             // untouched here: take the latest
+  if(S(c)!==b)conflicts.push(m.t||id);             // both edited: mine wins, say so
+  return m};
+ const ids=a=>a.map(p=>p.id),moved=S(ids(base).filter(id=>M.has(id)))!==S(ids(mine).filter(id=>B.has(id)));
+ const first=moved?mine:cur,second=moved?cur:mine,out=ids(first);
+ second.forEach((p,i)=>{if(out.includes(p.id))return;let j=i-1;while(j>=0&&!out.includes(second[j].id))j--;out.splice(j<0?0:out.indexOf(second[j].id)+1,0,p.id)});
+ return{list:out.map(pick).filter(Boolean),conflicts}}
+/* with no unsaved work, pick up other people's changes when coming back to this tab */
+window.addEventListener('focus',()=>{if(!dirty()&&!E&&!document.body.classList.contains('dragging'))load()});
 $('publish').onclick=async()=>{
  const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>mapPaths(m,x=>(used.add(x),x)))});
  const todo=[...staged.keys()].filter(k=>used.has(k));
  try{
   let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await MK.putBase64(p,staged.get(p).b64,'Upload image');}
   busy(true,'게시글 저장 중…');
-  await MK.updateJSON('projects.json',()=>P,'Update portfolio');
+  let res;await MK.updateJSON('projects.json',cur=>(res=mergeWorks(JSON.parse(orig),P,cur)).list,'Update portfolio');
+  const others=JSON.stringify(res.list)!==JSON.stringify(P);P=res.list;
+  if(res.conflicts.length)alert('다른 사람이 같은 게시글을 동시에 고쳤습니다. 지금 저장한 내용으로 반영했습니다:\n· '+res.conflicts.join('\n· '));
+  else if(others)setTimeout(()=>toast('다른 사람이 올린 변경도 함께 반영했습니다'),2600);
   if(ordPending){settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};delete s.sort;return s},'Main page order: manual');ordPending=false}
   staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();orig=JSON.stringify(P);draw();
   busy(false);toast('게시했습니다. 포트폴리오를 새로 열면 바로 보입니다');
