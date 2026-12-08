@@ -413,7 +413,7 @@ const UI={
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
  wrong:['암호가 맞지 않습니다','Incorrect code'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
-const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
+const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV','기타':'Etc.'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
 const kn=k=>L==='en'&&KEN[k]||k;
 /* a post can sit in several categories; the first one leads */
@@ -518,7 +518,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV']]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV','기타']]};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};

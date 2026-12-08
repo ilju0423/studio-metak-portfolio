@@ -118,7 +118,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const yr=p=>((p.per||'').match(/\d{4}/g)||[new Date((p.d||0)*1000).getFullYear()]).pop();
 const yt=p=>(p.m.find(m=>m[0]==='y')||[])[1];
 const stills=p=>{const a=[p.c];p.m.forEach(m=>{if(m[0]==='g')m[1].forEach(c=>a.push(c[0]));if(m[0]==='i'&&m[3]>200)a.push(m[1])});if(a.length<3&&yt(p))[1,2,3].forEach(n=>a.push(`https://i.ytimg.com/vi/${yt(p)}/hq${n}.jpg`));return [...new Set(a)].slice(0,5)};
-const COL={'IP':'#e5383b','광고 · 홍보':'#f59e0b','방송 · 영화':'#0057ff','VIRTUAL':'#06b6d4','티저':'#ec4899','전시 · 행사':'#16a34a','애니':'#84cc16','MV':'#a855f7','PRV':'#64748b'};
+const COL={'IP':'#e5383b','광고 · 홍보':'#f59e0b','방송 · 영화':'#0057ff','VIRTUAL':'#06b6d4','티저':'#ec4899','전시 · 행사':'#16a34a','애니':'#84cc16','MV':'#a855f7','PRV':'#64748b','기타':'#9ca3af'};
 const DESC={
  1:'세로 포스터 비율로 크게 자르고 제목·분야를 이미지 위에 올립니다. 영화제 라인업처럼 보입니다.',
  2:'필름 띠 안에 썸네일을 넣고, 마우스를 올리면 그 작업의 스틸 컷이 차례로 넘어갑니다. 모바일에서는 화면 가운데에 온 카드가 넘어갑니다.',
