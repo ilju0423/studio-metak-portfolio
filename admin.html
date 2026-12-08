@@ -142,7 +142,7 @@ a{color:var(--blue)}
 .slot .tag{font-size:11px;font-weight:700;color:var(--mute)}
 .mod .sep{font-size:13px;color:var(--mute)}
 /* editor comfort */
-.sheet .foot{position:sticky;bottom:-24px;z-index:3;margin:20px -24px -24px;padding:12px 24px;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 -6px 16px rgba(0,0,0,.06);align-items:center}
+.sheet .foot{position:sticky;bottom:-32px;z-index:3;margin:20px -24px -24px;padding:12px 24px;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 -6px 16px rgba(0,0,0,.06);align-items:center}
 .sheet .foot .err{margin:0 auto 0 8px;font-size:13px}
 .enbox{padding:0}
 .enbox summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
@@ -371,10 +371,11 @@ function flip(change){const before=new Map([...$('list').children].map(r=>[r.dat
   const c=D.mids[D.from]+dy;let to=D.from;for(let j=D.from+1;j<D.rows.length;j++)if(c>D.mids[j])to=j;for(let j=D.from-1;j>=0;j--)if(c<D.mids[j])to=j;D.to=to;
   D.rows.forEach((x,k)=>{if(x===D.row)return;x.style.transform=D.from<k&&k<=to?'translateY('+(-D.h)+'px)':to<=k&&k<D.from?'translateY('+D.h+'px)':''})};
  const end=commit=>{if(!D)return;clearInterval(auto);const d=D;D=null;document.body.classList.remove('dragging');if(!d.on)return;
-  if(commit&&d.to!==d.from){const fi=+d.rows[d.from].dataset.i,ti=+d.rows[d.to].dataset.i;flip(()=>{const [it]=P.splice(fi,1);P.splice(ti,0,it);draw()})}
+  // only a real move changes anything; switching away from 최신순 etc. happens here, not when the row is grabbed
+  if(commit&&d.to!==d.from){const fromId=d.rows[d.from].dataset.id,toId=d.rows[d.to].dataset.id;flip(()=>{if($('ordSel').value)toManual();const fi=P.findIndex(p=>p.id===fromId),ti=P.findIndex(p=>p.id===toId);const [it]=P.splice(fi,1);P.splice(ti,0,it);draw()})}
   else{d.rows.forEach(x=>{x.classList.add('shift');x.style.transform=''});setTimeout(()=>d.rows.forEach(x=>x.classList.remove('shift','drag')),220)}};
  L.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('button,a,input,select')||!e.target.closest('.mv'))return;const row=e.target.closest('.row');if(!row)return;e.preventDefault();D={row,y0:e.clientY,y:e.clientY,on:false}});
- window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;if($('ordSel').value){const id=D.row.dataset.id;toManual();D.row=L.querySelector('.row[data-id="'+CSS.escape(id)+'"]');if(!D.row){D=null;return}}begin()}place()});
+ window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;begin()}place()});
  window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)end(false)})}
 $('revert').onclick=()=>{if(!confirm('게시하지 않은 변경을 모두 취소할까요?'))return;P=JSON.parse(orig);if(ordPending){$('ordSel').value=(settings&&settings.sort)||'';ordPending=false}staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
