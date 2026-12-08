@@ -412,11 +412,11 @@ const UI={
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
  wrong:['암호가 맞지 않습니다','Incorrect code'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
-const KEN={'IP · 드라마 · 영화':'IP · Drama · Film','방송 · OTT':'TV · OTT','전시 · 행사':'Exhibition · Event','광고 · 홍보':'Ads · Promotion','뮤직비디오':'Music Video'};
+const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
 const kn=k=>L==='en'&&KEN[k]||k;
 /* a post can sit in several categories; the first one leads */
-const cats=p=>p.ks&&p.ks.length?p.ks:p.k?[p.k]:[];
+const cats=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||k))];
 const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
@@ -517,7 +517,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'].filter(c=>P.some(p=>cats(p).includes(c)))]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV'].filter(c=>P.some(p=>cats(p).includes(c)))]};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};

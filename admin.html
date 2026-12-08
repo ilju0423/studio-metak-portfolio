@@ -272,7 +272,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script><script src="store.js?v='+Date.now()+'"><\/script><script src="tr.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
-const CATS=['IP · 드라마 · 영화','방송 · OTT','전시 · 행사','광고 · 홍보','뮤직비디오'];
+const CATS=['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
@@ -362,7 +362,7 @@ const stage=async(file,max=1600)=>{const {blob,w,h}=await shrink(file,max);const
 
 /* ---------- editor ---------- */
 let E=null, EI=-1;
-const catsOf=p=>p.ks&&p.ks.length?p.ks:p.k?[p.k]:[];
+const catsOf=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||k))];
 let kSel=[];
 const drawCats=()=>{$('fK').innerHTML=CATS.map(c=>{const n=kSel.indexOf(c);return '<label class="'+(n>=0?'on':'')+'"><input type="checkbox" value="'+esc(c)+'"'+(n>=0?' checked':'')+'>'+esc(c)+(n===0&&kSel.length>1?'<em>대표</em>':'')+'</label>'}).join('')};
 $('fK').addEventListener('change',e=>{const v=e.target.value;kSel=e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
