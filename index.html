@@ -396,7 +396,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 let P=window.PROJECTS||[], ALL=P;
 // set only when this page is opened as a preview inside the admin page (same site)
 const PREVIEW=(()=>{try{return window.parent!==window&&/[?&]preview=/.test(location.search)&&window.parent.mkPreviewData||null}catch(e){return null}})();
-const vis=()=>{P=ALL};
+const vis=()=>{P=ALL.filter(p=>!p.hide)};
 
 let PIN_HASH=window.PIN_HASH||'', ADMIN_HASH=window.ADMIN_HASH||PIN_HASH;
 const $=id=>document.getElementById(id);

@@ -80,6 +80,7 @@ a{color:var(--blue)}
 @media(max-width:760px){.row{grid-template-columns:24px 80px minmax(0,1fr)}.row .c3{display:none}.row .acts{grid-column:2/-1}.row img{width:80px;height:50px}.f{grid-template-columns:minmax(0,1fr)}.top{padding:0 12px;gap:10px}.top b{display:none}.top nav{margin-left:0}}
 .secb{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:4px;background:#e5383b;color:#fff;margin-right:6px;vertical-align:1px}
 .row.sec img{outline:2px solid #e5383b;outline-offset:-2px}
+.row.hid img,.row.hid .t,.row.hid .s{opacity:.45}.hidb{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:4px;background:#6b7280;color:#fff;margin-right:6px;vertical-align:1px}
 .bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
 .f .chk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff5f5;border:1px solid #fbd0d0;border-radius:8px;padding:10px 12px}
 .f .chk input{width:18px;height:18px;padding:0;accent-color:#e5383b}
@@ -194,7 +195,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
   <div class="bar">
     <button class="btn pri" id="addNew" type="button">+ 새 게시글</button>
     <input type="search" id="q" placeholder="제목 · 클라이언트 검색" aria-label="검색">
-    <select id="qf" aria-label="보기"><option value="">전체 게시글</option><option value="sec">🔒 대외비만</option><option value="pub">일반만</option></select>
+    <select id="qf" aria-label="보기"><option value="">전체 게시글</option><option value="sec">🔒 대외비만</option><option value="pub">일반만</option><option value="hide">숨김만</option></select>
     <label class="ordw" title="포트폴리오 메인에 보이는 순서">메인 정렬 <select id="ordSel" aria-label="메인 정렬"><option value="">직접 정한 순서</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label>
     <span class="status" id="count">불러오는 중…</span>
     <span class="sp"></span>
@@ -310,14 +311,14 @@ const load=async()=>{try{$('ordSel').value=(settings&&settings.sort)||'';P=await
 const dirty=()=>JSON.stringify(P)!==orig||ordPending;
 const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
- const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='sec')===!!p.sec)).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+catsOf(p).join(' ')+' '+(p.ch||'')+' '+(p.desc||'')).toLowerCase().includes(q));
- $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}" data-i="${i}" data-id="${esc(p.id)}">
+ const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='hide'?!!p.hide:(qf==='sec')===!!p.sec))).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+catsOf(p).join(' ')+' '+(p.ch||'')+' '+(p.desc||'')).toLowerCase().includes(q));
+ $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}${p.hide?' hid':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
   <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false">
-  <div><div class="t">${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}</div></div>
+  <div><div class="t">${p.hide?'<span class="hidb">숨김</span>':''}${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
-  <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
- $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개`;
+  <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm" type="button" data-a="hide" title="메인 목록에서 숨기거나 다시 보이게 합니다">${p.hide?'보이기':'숨김'}</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
+ $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개 · 숨김 ${P.filter(p=>p.hide).length}개`;
  const d=dirty();$('publish').disabled=!d;$('revert').hidden=!d;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':'';
 };
 $('ordSel').onchange=async()=>{const v=$('ordSel').value,prev=(settings&&settings.sort)||'';ordPending=false;draw();$('ordSel').disabled=true;
@@ -329,6 +330,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(a==='up'&&i>0)flip(()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});
  if(a==='down'&&i<P.length-1)flip(()=>{[P[i+1],P[i]]=[P[i],P[i+1]];draw()});
  if(a==='edit')openEd(i);
+ if(a==='hide'){if(P[i].hide)delete P[i].hide;else P[i].hide=1;draw();toast(P[i].hide?'숨김 처리했습니다. ‘저장하고 게시’를 누르면 메인에서 사라집니다':'다시 보이게 했습니다. ‘저장하고 게시’를 누르면 메인에 나타납니다')}
  if(a==='del'&&confirm(`"${P[i].t}" 게시글을 삭제할까요?\n'저장하고 게시'를 누르기 전에는 '변경 취소'로 되돌릴 수 있습니다.`)){P.splice(i,1);draw()}
 });
 /* rows glide to their new place after a reorder */
