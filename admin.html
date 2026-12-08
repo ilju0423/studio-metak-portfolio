@@ -165,7 +165,12 @@ a{color:var(--blue)}
 .grip{display:grid;place-items:center;width:18px;height:34px;border-radius:5px;color:#c4c4c4;cursor:grab}
 #list .row:hover .grip{color:#888;background:#f2f2f2}
 @media(max-width:760px){#list .row{grid-template-columns:44px 80px minmax(0,1fr)}}
-#list .row{background:#fff;cursor:grab}
+#list .row{background:#fff}
+#list .row .mv{cursor:grab;padding:4px 2px;margin:-4px -2px;border-radius:6px}
+#list .row .mv .ar button{cursor:pointer}
+#list .row>img,#list .row .t{cursor:pointer}
+#list .row>img:hover{filter:brightness(.92)}
+#list .row .t:hover{text-decoration:underline;text-underline-offset:3px}
 #list .row img{-webkit-user-drag:none;user-select:none}
 #list .row.drag{position:relative;z-index:5;cursor:grabbing;box-shadow:0 12px 32px rgba(0,0,0,.2);border-radius:8px}
 #list .row.shift{transition:transform .2s cubic-bezier(.2,.7,.3,1)}
@@ -186,7 +191,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
-  <a class="view" href="./">포트폴리오 보기 ↗</a>
+  <a class="view" href="./">← 포트폴리오 보기</a>
   <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
 </header>
@@ -314,7 +319,7 @@ const draw=()=>{
  const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='hide'?!!p.hide:(qf==='sec')===!!p.sec))).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+catsOf(p).join(' ')+' '+(p.ch||'')+' '+(p.desc||'')).toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}${p.hide?' hid':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
-  <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false">
+  <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false" title="클릭해서 수정">
   <div><div class="t">${p.hide?'<span class="hidb">숨김</span>':''}${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm" type="button" data-a="hide" title="메인 목록에서 숨기거나 다시 보이게 합니다">${p.hide?'보이기':'숨김'}</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
@@ -326,7 +331,7 @@ $('ordSel').onchange=async()=>{const v=$('ordSel').value,prev=(settings&&setting
  catch(e){$('ordSel').value=prev;draw();toast('저장에 실패했습니다: '+e.message)}
  $('ordSel').disabled=false};
 $('q').oninput=draw;$('qf').onchange=draw;
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,id=b.closest('.row').dataset.id;if((a==='up'||a==='down')&&$('ordSel').value)toManual();const i=P.findIndex(p=>p.id===id);
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const h=e.target.closest('.row>img,.row .t');if(h){const i=P.findIndex(p=>p.id===h.closest('.row').dataset.id);if(i>=0)openEd(i)}return}const a=b.dataset.a,id=b.closest('.row').dataset.id;if((a==='up'||a==='down')&&$('ordSel').value)toManual();const i=P.findIndex(p=>p.id===id);
  if(a==='up'&&i>0)flip(()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});
  if(a==='down'&&i<P.length-1)flip(()=>{[P[i+1],P[i]]=[P[i],P[i+1]];draw()});
  if(a==='edit')openEd(i);
@@ -350,7 +355,7 @@ function flip(change){const before=new Map([...$('list').children].map(r=>[r.dat
  const end=commit=>{if(!D)return;clearInterval(auto);const d=D;D=null;document.body.classList.remove('dragging');if(!d.on)return;
   if(commit&&d.to!==d.from){const fi=+d.rows[d.from].dataset.i,ti=+d.rows[d.to].dataset.i;flip(()=>{const [it]=P.splice(fi,1);P.splice(ti,0,it);draw()})}
   else{d.rows.forEach(x=>{x.classList.add('shift');x.style.transform=''});setTimeout(()=>d.rows.forEach(x=>x.classList.remove('shift','drag')),220)}};
- L.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('button,a,input,select'))return;let row=e.target.closest('.row');if(!row)return;if($('ordSel').value){const id=row.dataset.id;toManual();row=L.querySelector('.row[data-id="'+CSS.escape(id)+'"]');if(!row)return}e.preventDefault();D={row,y0:e.clientY,y:e.clientY,on:false}});
+ L.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||e.target.closest('button,a,input,select')||!e.target.closest('.mv'))return;let row=e.target.closest('.row');if(!row)return;if($('ordSel').value){const id=row.dataset.id;toManual();row=L.querySelector('.row[data-id="'+CSS.escape(id)+'"]');if(!row)return}e.preventDefault();D={row,y0:e.clientY,y:e.clientY,on:false}});
  window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;begin()}place()});
  window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)end(false)})}
