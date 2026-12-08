@@ -1,25 +1,22 @@
-// Shared storage for the portfolio: everything editable lives in the private repo (projects, PIN settings, uploads, hearts).
-// Needs sha.js and config.js (HEART_ENC, HEART_REPO) loaded first.
+// Shared storage for the portfolio. Everything editable lives in a private GitHub repo, reached only
+// through the portfolio API (a Cloudflare Worker that holds the GitHub token and checks the PIN).
+// The browser never holds the GitHub token. Needs config.js (MK_API) loaded first.
 (function () {
-  const REPO = window.HEART_REPO || 'ilju0423/metak-hearts';
-  const API = 'https://api.github.com/repos/' + REPO + '/contents/';
-  const LOCK_KEY = '0606'; // key the access token was locked with (fixed; not the viewing PIN)
-  let tok = '';
-  try {
-    const [salt, hex] = String(window.HEART_ENC || '').split(':');
-    const b = hex.match(/../g).map(x => parseInt(x, 16));
-    let k = [];
-    for (let i = 0; k.length < b.length; i++) k = k.concat(window.mkSha256('mkheart:' + LOCK_KEY + ':' + salt + ':' + i).match(/../g).map(x => parseInt(x, 16)));
-    const t = new TextDecoder().decode(Uint8Array.from(b, (x, i) => x ^ k[i]));
-    if (/^(github_pat_|ghp_)\w+$/.test(t)) tok = t;
-  } catch (e) {}
-  const hdr = (accept) => ({ Accept: accept || 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' });
+  const BASE = String(window.MK_API || "").replace(/\/$/, "");
+  const API = BASE + "/c/";
+  // sessions: viewing lasts on this device (30 days), admin only for this browser tab (12 hours)
+  const KEY = { view: "mk_sess", admin: "mk_asess" };
+  const store = r => r === "admin" ? sessionStorage : localStorage;
+  const readSess = r => { try { const s = JSON.parse(store(r).getItem(KEY[r]) || "null"); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } };
+  const tokenFor = () => (readSess("admin") || readSess("view") || {}).token || "";
+  const hdr = (accept) => ({ Accept: accept || "application/vnd.github+json", Authorization: "Bearer " + tokenFor() });
   const enc = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
   const url = p => API + p.split('/').map(encodeURIComponent).join('/');
+  const expired = r => { if (r.status === 401) { try { if (readSess('admin')) sessionStorage.removeItem(KEY.admin); else localStorage.removeItem(KEY.view); } catch (e) {} window.dispatchEvent(new Event('mk-logout')); } };
   async function getText(p) {
     const r = await fetch(url(p) + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: hdr('application/vnd.github.raw') });
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error('읽기 실패 ' + r.status);
+    if (!r.ok) { expired(r); throw new Error('읽기 실패 ' + r.status); }
     return r.text();
   }
   async function getSha(p) {
@@ -30,13 +27,27 @@
   }
   async function put(p, b64, msg, sha) {
     const r = await fetch(url(p), { method: 'PUT', headers: hdr(), body: JSON.stringify({ message: msg, content: b64, branch: 'main', ...(sha ? { sha } : {}) }) });
-    if (!r.ok) { const e = new Error('저장 실패 ' + r.status); e.status = r.status; throw e; }
+    if (!r.ok) { expired(r); const e = new Error('저장 실패 ' + r.status); e.status = r.status; throw e; }
     return r.json();
   }
   const blobs = new Map();
   window.MK = {
-    ready: !!tok,
-    token: () => tok,
+    ready: !!window.MK_API,
+    // ask the API for a session with a 4-digit PIN; returns {ok} or {ok:false, error:"wrong"|"locked", left}
+    async login(pin, role) {
+      role = role === "admin" ? "admin" : "view";
+      try {
+        const r = await fetch(BASE + "/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, role }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return { ok: false, error: j.error || "server", left: j.left };
+        store(role).setItem(KEY[role], JSON.stringify({ token: j.token, exp: j.exp }));
+        return { ok: true };
+      } catch (e) { return { ok: false, error: "network" }; }
+    },
+    loggedIn: r => !!readSess(r === "admin" ? "admin" : "view"),
+    logout(r) { try { store(r).removeItem(KEY[r]); } catch (e) {} },
+    authHeader: () => "Bearer " + tokenFor(),
+    contentURL: url,
     async getJSON(p, fallback) { const t = await getText(p); if (t == null) return fallback; try { return JSON.parse(t); } catch (e) { return fallback; } },
     // update(json) receives the latest stored value and returns the new value; retried on conflicts
     async updateJSON(p, update, msg) {

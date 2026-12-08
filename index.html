@@ -355,7 +355,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   </div>
 </div>
 
-<script>try{if(!localStorage.getItem('mk_pin')&&!/[?&]preview=/.test(location.search)){document.getElementById('gate').hidden=false;document.body.style.overflow='hidden'}}catch(e){}</script>
+<script>try{localStorage.removeItem('mk_pin');const s=JSON.parse(localStorage.getItem('mk_sess')||'null');if(!(s&&s.exp>Date.now())&&!/[?&]preview=/.test(location.search)){document.getElementById('gate').hidden=false;document.body.style.overflow='hidden'}}catch(e){}</script>
 
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
 
@@ -391,15 +391,13 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 </div>
 
 <script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script><script src="store.js?v='+Date.now()+'"><\/script>')</script>
-<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
-let P=window.PROJECTS||[], ALL=P;
+let P=[], ALL=P;
 // set only when this page is opened as a preview inside the admin page (same site)
 const PREVIEW=(()=>{try{return window.parent!==window&&/[?&]preview=/.test(location.search)&&window.parent.mkPreviewData||null}catch(e){return null}})();
 const vis=()=>{P=ALL.filter(p=>!p.hide)};
 
-let PIN_HASH=window.PIN_HASH||'', ADMIN_HASH=window.ADMIN_HASH||PIN_HASH;
 const $=id=>document.getElementById(id);
 /* ---------- language (KO default, EN optional; remembered per device) ---------- */
 let L=(()=>{try{return localStorage.getItem('mk_lang')==='en'?'en':'ko'}catch(e){return 'ko'}})();
@@ -412,7 +410,7 @@ const UI={
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
  field:['분야','Category'],desc:['프로젝트 설명','About'],client:['클라이언트','Client'],vol:['분량','Length'],period:['제작 기간','Production'],ch:['채널','Channel'],air:['공개일','Release'],award:['수상','Awards'],etc:['기타','Notes'],open:['바로가기 ↗','Open ↗'],
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
- wrong:['암호가 맞지 않습니다','Incorrect code'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
+ wrong:['암호가 맞지 않습니다','Incorrect code'],locked:['잘못 입력한 횟수가 많아 15분 동안 잠겼습니다','Too many tries. Please wait 15 minutes.'],netFail:['연결에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not connect. Please try again.'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
 const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV','기타':'Etc.'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
@@ -432,7 +430,7 @@ const toast=msg=>{const t=document.createElement('div');t.className='toast';t.te
 const base=()=>location.href.split('#')[0];
 
 /* ---------- login gate ---------- */
-let pin=ls.get('mk_pin')||'', mode='view';
+let pin=MK.loggedIn('view')?'1':'', mode='view';
 const sha=async s=>window.mkSha256(s);
 const boxes=[1,2,3,4].map(i=>$('p'+i));
 const gate=$('gate');
@@ -440,11 +438,13 @@ const showGate=(step,m='view')=>{mode=m;gate.hidden=false;document.body.style.ov
  $('gTitle').textContent=I(m==='admin'?'adminTitle':'pinTitle');$('gSub').textContent=I(m==='admin'?'adminSub':'pinSub');
  if(step===1){$('pinErr').textContent='';boxes.forEach(b=>b.value='');setTimeout(()=>boxes[0].focus(),50)}};
 const hideGate=()=>{gate.hidden=true;document.body.style.overflow=open?'hidden':'';loadHearts()};
-const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4)return;
- await ready;const h=await sha('mk-portfolio:'+v);if((mode==='admin'?h===ADMIN_HASH:h===PIN_HASH)){
-  if(mode==='admin'){ss.set('mk_admin','1');location.href='admin.html';return}
-  pin=v;ls.set('mk_pin',v);$('pinErr').textContent='';unlockCode();hideGate();loadProjects()}
- else{$('pinErr').textContent=I('wrong');const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
+let trying=false;
+const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4||trying)return;
+ trying=true;const res=await MK.login(v,mode);trying=false;
+ if(res.ok){
+  if(mode==='admin'){location.href='admin.html';return}
+  pin='1';$('pinErr').textContent='';unlockCode();hideGate();loadSettings();loadProjects()}
+ else{$('pinErr').textContent=I(res.error==='locked'?'locked':res.error==='wrong'?'wrong':'netFail');const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
 boxes.forEach((b,i)=>{
  b.addEventListener('input',()=>{const d=b.value.replace(/\D/g,'');if(d.length>1){d.slice(0,4-i).split('').forEach((c,k)=>boxes[i+k].value=c);boxes[Math.min(3,i+d.length)].focus()}else{b.value=d;if(d&&i<3)boxes[i+1].focus()}tryPin()});
  b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value=''}});
@@ -457,13 +457,13 @@ $('secret').onclick=()=>showGate(1,'admin');
 /* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
 // last hearts seen on this device, so the page can open on 하트 right away
 let H=(()=>{try{return JSON.parse(localStorage.getItem('mk_hearts_cache')||'{}')}catch(e){return {}}})(), code='';
-const unlockCode=()=>{code=(window.MK&&MK.token())||''};
+const unlockCode=()=>{code=MK.loggedIn('view')?'1':''};
 const HREPO=window.HEART_REPO||'ilju0423/metak-hearts';
-const HURL=`https://api.github.com/repos/${HREPO}/contents/hearts.json`;
+const HURL=MK.contentURL('hearts.json');
 const localKey='mk_hearts_local';
 const hearts=id=>H[id]||[];
 const mine=id=>!!H[id];
-const hdr=c=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+(c||code),'X-GitHub-Api-Version':'2022-11-28'});
+const hdr=()=>({Accept:'application/vnd.github+json',Authorization:MK.authHeader(),'Content-Type':'application/json'});
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const enc=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(bin)};
 /* hearts.json in the private repo.
@@ -603,14 +603,14 @@ route();
 const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();drawTabs();drawGrid();if(open){if(P.some(p=>p.id===open.id))show(open.id);else close()}};
 
 /* projects + PIN settings live in the private repo */
-const ready=PREVIEW?Promise.resolve():(async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){SORT=st.sort||'';if(SORT)drawGrid()}if(st&&st.pinHash){PIN_HASH=st.pinHash;ADMIN_HASH=st.adminHash||st.pinHash}}catch(e){console.warn('settings',e)}})();
+const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){SORT=st.sort||'';if(SORT)drawGrid()}}catch(e){console.warn('settings',e)}};
 const loadProjects=async()=>{try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}};
+window.addEventListener('mk-logout',()=>{if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});
 /* start: ask for the PIN once per device */
 (async()=>{
  if(PREVIEW){document.body.classList.add('preview');ALL=P=[PREVIEW];show(PREVIEW.id);return}
- if(!pin)showGate(1);
- await ready;
- if(pin&&await sha('mk-portfolio:'+pin)===PIN_HASH){unlockCode();loadHearts();loadProjects()}else if(pin){ls.del('mk_pin');pin='';showGate(1)}
+ if(!pin){showGate(1);return}
+ unlockCode();loadSettings();loadHearts();loadProjects()
 })();
 }
 </script>

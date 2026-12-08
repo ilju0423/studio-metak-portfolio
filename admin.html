@@ -310,14 +310,15 @@ const thumbTag=p=>/.mp4$/i.test(p)?`<video ${imgSrc(p)} muted loop autoplay play
 /* ---------- lock ---------- */
 const start=async()=>{
  if(!MK.ready){$('count').textContent='저장소 연결 정보를 찾을 수 없습니다';return}
- try{settings=await MK.getJSON('settings.json',{})}catch(e){settings={}}
- let ok=false;try{ok=sessionStorage.getItem('mk_admin')==='1'}catch(e){}
- if(ok)load();else{$('lock').hidden=false;$('lockPin').focus()}
+ if(MK.loggedIn('admin'))enter();else{$('lock').hidden=false;$('lockPin').focus()}
 };
+const enter=async()=>{$('lock').hidden=true;try{settings=await MK.getJSON('settings.json',{})}catch(e){settings={}}load()};
+// the API stopped accepting this session (12 hours passed, or the admin PIN was changed)
+window.addEventListener('mk-logout',()=>{$('lock').hidden=false;$('lockErr').textContent='다시 로그인해 주세요';$('lockPin').value='';$('lockPin').focus()});
 $('lockForm').addEventListener('submit',e=>e.preventDefault());
-$('lockPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length<4)return;
- const ah=settings.adminHash||settings.pinHash||window.ADMIN_HASH;
- if(sha('mk-portfolio:'+v)===ah){try{sessionStorage.setItem('mk_admin','1')}catch(e){}$('lock').hidden=true;load()}else{$('lockErr').textContent='암호가 맞지 않습니다';e.target.value=''}});
+$('lockPin').addEventListener('input',async e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length<4)return;
+ e.target.disabled=true;const res=await MK.login(v,'admin');e.target.disabled=false;
+ if(res.ok){$('lockErr').textContent='';enter()}else{$('lockErr').textContent=res.error==='locked'?'잘못 입력한 횟수가 많아 15분 동안 잠겼습니다':res.error==='wrong'?'암호가 맞지 않습니다'+(res.left!=null?' (남은 시도 '+res.left+'번)':''):'연결에 실패했습니다. 잠시 후 다시 시도해 주세요';e.target.value='';e.target.focus()}});
 
 /* ---------- list ---------- */
 const ORD={'':'직접 정한 순서',new:'최신순',old:'오래된순',name:'이름순'};
