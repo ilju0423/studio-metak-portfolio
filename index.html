@@ -406,6 +406,7 @@ const UI={
  all:['ALL','ALL'],liked:['♥ 하트','♥ Liked'],search:['작업 검색','Search work'],clear:['검색어 지우기','Clear search'],
  res:[(q,n)=>'‘'+q+'’ 검색 결과 '+n+'개',(q,n)=>n+' result'+(n===1?'':'s')+' for ‘'+q+'’'],
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
+ noCat:['이 분류의 작업은 곧 업데이트됩니다.','Projects in this category are coming soon.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
  field:['분야','Category'],desc:['프로젝트 설명','About'],client:['클라이언트','Client'],vol:['분량','Length'],period:['제작 기간','Production'],ch:['채널','Channel'],air:['공개일','Release'],award:['수상','Awards'],etc:['기타','Notes'],open:['바로가기 ↗','Open ↗'],
@@ -517,7 +518,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV'].filter(c=>P.some(p=>cats(p).includes(c)))]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV']]};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
@@ -535,7 +536,7 @@ const sq=()=>norm($('sq').value);
 const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,p.vol,p.ch,p.per,p.air,p.award,p.etc,...Object.values(p.en||{}).flat()].join(' ')).includes(q);
 const drawGrid=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
- const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I('noHeart')}</p>`};
+ const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
