@@ -536,7 +536,7 @@ const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
 const yr=p=>((p.per||'').match(/\d{4}/)||[kst((p.d||0)*1000).getUTCFullYear()])[0];
 // sort key: production start (YYYYMM); falls back to the upload date
 // dates are worked out in Korean time (UTC+9) whatever the visitor's computer is set to
-const dash=s=>String(s||'').replace(/\s*[–~]\s*/g,' - ');
+const dash=s=>String(s||'').replace(/\s*[–~-]\s*/g,' – ');
 const kst=ms=>new Date(ms+9*3600e3);
 // sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
 const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};

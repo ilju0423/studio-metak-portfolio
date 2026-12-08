@@ -250,9 +250,9 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <label class="w">프로젝트 설명<textarea id="fDesc" rows="3" maxlength="600" placeholder="어떤 작업인지 짧게 적어 주세요"></textarea></label>
       <label>클라이언트<input id="fCl" maxlength="60"></label>
       <label>분량<input id="fVol" maxlength="60" placeholder="예: 30초 × 3편 · 러닝타임 12분"></label>
-      <div class="w"><b class="lb">제작 기간 <span class="hint">시작 - 끝 (한 달짜리면 끝은 비워 두세요)</span></b><div class="rng"><span id="perA"></span><i>-</i><span id="perB"></span></div><span class="hint old" id="perOld"></span></div>
+      <div class="w"><b class="lb">제작 기간 <span class="hint">시작 – 끝 (한 달짜리면 끝은 비워 두세요)</span></b><div class="rng"><span id="perA"></span><i>–</i><span id="perB"></span></div><span class="hint old" id="perOld"></span></div>
       <label>채널<input id="fCh" maxlength="80" list="chList" placeholder="예: KBS · 유튜브"><datalist id="chList"></datalist></label>
-      <div><b class="lb">공개일 <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>-</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
+      <div><b class="lb">공개일 <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>–</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
       <label>수상<input id="fAw" maxlength="80"></label>
       <label>기타<input id="fEtc" maxlength="120"></label>
       <details class="w enbox" id="enBox"><summary><b>English</b><span class="hint" id="enStat"></span><span class="more">열기</span></summary><div class="enhd"><span class="hint">한글만 쓰고 게시하면, 비어 있는 영어 칸은 1분 안에 자동 번역됩니다. 여기서 직접 고친 내용은 그대로 유지됩니다.</span><button class="btn sm" type="button" id="enAuto">지금 번역해 보기</button></div>
@@ -395,7 +395,7 @@ let kSel=[];
 const drawCats=()=>{$('fK').innerHTML=CATS.map(c=>{const n=kSel.indexOf(c);return '<label class="'+(n>=0?'on':'')+'"><input type="checkbox" value="'+esc(c)+'"'+(n>=0?' checked':'')+'>'+esc(c)+(n===0&&kSel.length>1?'<em>대표</em>':'')+'</label>'}).join('')};
 $('fK').addEventListener('change',e=>{const v=e.target.value;kSel=e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
 $('chList').innerHTML=['KBS','MBC','SBS','EBS','JTBC','tvN','MBN','채널A','TV조선','ENA','유튜브','넷플릭스','티빙','웨이브','쿠팡플레이','디즈니+','왓챠','네이버 TV','인스타그램','틱톡','CGV','극장 개봉','오프라인 전시','행사 현장'].map(c=>'<option value="'+c+'">').join('');
-/* fixed date format: year / month / (day) pickers; stored as 2025.03 - 2025.07 and 2025.08.18 - 2025.08.20 */
+/* fixed date format: year / month / (day) pickers; stored as 2025.03 – 2025.07 and 2025.08.18 – 2025.08.20 */
 const YNOW=kst(Date.now()).getUTCFullYear();
 const ymd=(id,day)=>{const o=(a,b,ph)=>'<option value="">'+ph+'</option>'+Array.from({length:b-a+1},(_,k)=>a+k).map(n=>'<option>'+n+'</option>').join('');
  $(id).innerHTML='<select id="'+id+'Y" aria-label="년">'+'<option value="">년</option>'+Array.from({length:YNOW+2-2015},(_,k)=>YNOW+1-k).map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'</select><select id="'+id+'M" aria-label="월">'+o(1,12,'월')+'</select>'+(day?'<select id="'+id+'D" aria-label="일">'+o(1,31,'일')+'</select>':'')};
@@ -522,7 +522,7 @@ const readForm=()=>{
  E.k=kSel[0];if(kSel.length>1)E.ks=[...kSel];else delete E.ks;
  const tv=(k,id)=>{const v=$(id).value.trim();if(v)E[k]=v;else delete E[k]};
  tv('desc','fDesc');tv('vol','fVol');tv('ch','fCh');tv('etc','fEtc');E.cl=$('fCl').value.trim();{const aw=$('fAw').value.trim();if(aw||'award' in E)E.award=aw}
- try{E.per=readRng('perA','perB','perOld',' - ','제작 기간');E.air=readRng('airA','airB','airOld',' - ','공개일')}catch(err){$('edErr').textContent=err;return false}
+ try{E.per=readRng('perA','perB','perOld',' – ','제작 기간');E.air=readRng('airA','airB','airOld',' – ','공개일')}catch(err){$('edErr').textContent=err;return false}
  const lk=[...$('links').querySelectorAll('.lk')].map(r=>[r.querySelector('.ln').value.trim(),r.querySelector('.lu').value.trim()]).filter(l=>l[0]||l[1]);
  if(lk.some(l=>!/^https?:\/\/\S+$/.test(l[1]))){$('edErr').textContent='링크 주소는 https:// 로 시작해야 합니다';return false}
  E.links=lk.map(l=>[l[0]||'바로가기',l[1]]);
