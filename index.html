@@ -223,6 +223,7 @@ button{font:inherit;cursor:pointer}
 .pc>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
 .pc:hover>img,.pc:focus-visible>img{transform:scale(1.06)}
 .pc .cap{position:absolute;inset:auto 0 0 0;padding:64px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.pc .ks{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.pc .ks .k{margin-bottom:0!important}
 .pc .k{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#0057ff;margin-bottom:6px}
 .pc h3{margin:0;font-size:17px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .g{font-size:12px;opacity:.75;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -518,7 +519,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','광고 · 홍보','방송 · 영화','VIRTUAL','티저','전시 · 행사','애니','MV','PRV','기타']]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타']]};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
@@ -528,7 +529,7 @@ const dkey=p=>{const m=(p.per||'').match(/(\d{4})(?:\.\s*(\d{1,2}))?/);if(m)retu
 let SORT='';
 const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
-const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="k">${esc(kns(p))}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'cl'))}</div></div></a>`;
+const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="ks">${cats(p).map(k=>`<span class="k">${esc(kn(k))}</span>`).join('')}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'cl'))}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
 const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?I('all'):c==='♥'?I('liked'):kn(c)}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>cats(p).includes(c)).length}</small></button>`).join('')};
 const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
