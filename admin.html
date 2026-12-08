@@ -323,8 +323,10 @@ $('lockPin').addEventListener('input',async e=>{const v=e.target.value.replace(/
 /* ---------- list ---------- */
 const ORD={'':'직접 정한 순서',new:'최신순',old:'오래된순',name:'이름순'};
 /* same ordering rules as the portfolio page */
+// dates are worked out in Korean time (UTC+9) whatever the visitor's computer is set to
+const kst=ms=>new Date(ms+9*3600e3);
 // sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
-const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()};
+const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
 const ordered=rows=>{const v=$('ordSel').value;if(!v)return rows;const a=[...rows],k=r=>r.p||r;
  if(v==='new')a.sort((x,y)=>dkey(k(y))-dkey(k(x)));else if(v==='old')a.sort((x,y)=>dkey(k(x))-dkey(k(y)));else if(v==='name')a.sort((x,y)=>k(x).t.replace(/^[\[(<'"‘]+/,'').localeCompare(k(y).t.replace(/^[\[(<'"‘]+/,''),'ko'));return a};
 // touching the order (drag / arrows) turns the sorted view into a hand-made order; saved with 저장하고 게시
@@ -394,7 +396,7 @@ const drawCats=()=>{$('fK').innerHTML=CATS.map(c=>{const n=kSel.indexOf(c);retur
 $('fK').addEventListener('change',e=>{const v=e.target.value;kSel=e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
 $('chList').innerHTML=['KBS','MBC','SBS','EBS','JTBC','tvN','MBN','채널A','TV조선','ENA','유튜브','넷플릭스','티빙','웨이브','쿠팡플레이','디즈니+','왓챠','네이버 TV','인스타그램','틱톡','CGV','극장 개봉','오프라인 전시','행사 현장'].map(c=>'<option value="'+c+'">').join('');
 /* fixed date format: year / month / (day) pickers; stored as 2025.03 – 2025.07 and 2025.08.18 ~ 2025.08.20 */
-const YNOW=new Date().getFullYear();
+const YNOW=kst(Date.now()).getUTCFullYear();
 const ymd=(id,day)=>{const o=(a,b,ph)=>'<option value="">'+ph+'</option>'+Array.from({length:b-a+1},(_,k)=>a+k).map(n=>'<option>'+n+'</option>').join('');
  $(id).innerHTML='<select id="'+id+'Y" aria-label="년">'+'<option value="">년</option>'+Array.from({length:YNOW+2-2015},(_,k)=>YNOW+1-k).map(n=>'<option value="'+n+'">'+n+'</option>').join('')+'</select><select id="'+id+'M" aria-label="월">'+o(1,12,'월')+'</select>'+(day?'<select id="'+id+'D" aria-label="일">'+o(1,31,'일')+'</select>':'')};
 [['perA',0],['perB',0],['airA',1],['airB',1]].forEach(([id,d])=>ymd(id,d));

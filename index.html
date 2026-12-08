@@ -531,10 +531,12 @@ let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','티저','방송 · 
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
 const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
-const yr=p=>((p.per||'').match(/\d{4}/)||[new Date((p.d||0)*1000).getFullYear()])[0];
+const yr=p=>((p.per||'').match(/\d{4}/)||[kst((p.d||0)*1000).getUTCFullYear()])[0];
 // sort key: production start (YYYYMM); falls back to the upload date
+// dates are worked out in Korean time (UTC+9) whatever the visitor's computer is set to
+const kst=ms=>new Date(ms+9*3600e3);
 // sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
-const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=new Date((p.d||0)*1000);return t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()};
+const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
 let SORT='';
 const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
