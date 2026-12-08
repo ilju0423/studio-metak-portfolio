@@ -65,6 +65,18 @@ a{color:var(--blue)}
 .mod .ty{font-size:12px;font-weight:700;color:var(--mute)}
 .mod img,.mod video{height:54px;border-radius:4px;max-width:100%;object-fit:cover}
 .mod .imgs{display:flex;gap:4px;overflow:hidden;align-items:center}
+.gimgs{display:flex;flex-wrap:wrap;gap:6px}
+.gi{position:relative;width:104px;height:70px;border-radius:6px;overflow:hidden;background:#eee}
+.gi img,.gi video{width:100%;height:100%;object-fit:cover;display:block}
+.gi .gn{position:absolute;left:4px;top:4px;font-size:10px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:0 5px;line-height:16px}
+.gops{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;gap:2px;padding:3px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.gops button{width:24px;height:22px;border:0;border-radius:4px;background:rgba(255,255,255,.92);font-size:11px;line-height:1;cursor:pointer;color:#222}
+.gops button:disabled{opacity:.3;cursor:default}
+.gops .gx{margin-left:auto;background:#e5383b;color:#fff}
+@media(hover:hover){.gops{opacity:0;transition:opacity .15s}.gi:hover .gops{opacity:1}}
+.gadd{width:104px;height:70px;border:1.5px dashed #b9b9c2;border-radius:6px;background:#fafafa;color:#4f6bed;font-size:20px;font-weight:700;cursor:pointer;display:grid;place-content:center;line-height:1}
+.gadd span{font-size:11px;margin-top:2px}
+.gadd:hover{background:#f0f3ff;border-color:#4f6bed}
 .mod textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .mod .ops{display:flex;gap:4px}
 .mod .ops button{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:#fff}
@@ -269,7 +281,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
             <button class="btn sm" type="button" id="addLine">― 구분선</button>
             <button class="btn sm" type="button" id="addSp">␣ 여백</button>
           </div>
-          <input type="file" id="slotFile" accept="image/*" hidden>
+          <input type="file" id="slotFile" accept="image/*" hidden><input type="file" id="gridFile" accept="image/*" multiple hidden>
         </div>
       </div>
     </div>
@@ -431,11 +443,11 @@ const drawMods=()=>{TB.remove();edDirty=true;$('mods').innerHTML=E.m.map((m,i)=>
  let body='';
  if(m[0]==='y')body=`<a href="https://youtu.be/${esc(m[1])}" target="_blank" rel="noopener">youtu.be/${esc(m[1])}</a>`;
  if(m[0]==='i')body=thumbTag(m[1]);
- if(m[0]==='g')body=`<div class="imgs">${m[1].slice(0,8).map(c=>thumbTag(c[0])).join('')}${m[1].length>8?' +'+(m[1].length-8):''}</div>`;
+ if(m[0]==='g')body=`<div class="gimgs">${m[1].map((c,k)=>`<div class="gi">${thumbTag(c[0])}<span class="gn">${k+1}</span><div class="gops"><button type="button" data-sl="gl" data-r="${i}:${k}" aria-label="앞으로" ${k?'':'disabled'}>◀</button><button type="button" data-sl="gr" data-r="${i}:${k}" aria-label="뒤로" ${k<m[1].length-1?'':'disabled'}>▶</button><button type="button" class="gx" data-sl="gdel" data-r="${i}:${k}" aria-label="이 사진 빼기" title="이 사진 빼기">✕</button></div></div>`).join('')}<button type="button" class="gadd" data-sl="gadd" data-r="${i}:0">＋<span>사진 추가</span></button></div><span class="hint">${m[1].length}장 · ◀ ▶로 순서, ✕로 한 장씩 빼기</span>`;
  if(m[0]==='r')body='<div class="rw"><div class="rhd">비율 <select data-rr="'+i+'">'+[['11','1 : 1'],['21','2 : 1 (왼쪽 크게)'],['12','1 : 2 (오른쪽 크게)']].map(o=>'<option value="'+o[0]+'"'+((m[2]||'11')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>모바일에서 글이 있으면 위아래로 쌓입니다</span></div><div class="slots" style="--cols:'+({'21':'2fr 1fr','12':'1fr 2fr'}[m[2]]||'1fr 1fr')+'">'+[0,1].map(k=>slotHtml(m[1][k],i,k,k?'오른쪽':'왼쪽')).join('')+'</div></div>';
  if(m[0]==='c')body='<div class="rw"><div class="rhd">왼쪽 이름 <input class="lbx" data-cl="'+i+':5" value="'+esc(m[5]||'')+'" placeholder="BEFORE"> 오른쪽 이름 <input class="lbx" data-cl="'+i+':6" value="'+esc(m[6]||'')+'" placeholder="AFTER"></div><div class="slots">'+[1,2].map(k=>cmpSlot(m[k],i,k)).join('')+'</div><span class="hint">같은 크기의 두 장면을 올리면 가운데 손잡이를 끌어 비교할 수 있습니다</span></div>';
  if(m[0]==='s')body='<span class="sep">'+(m[1]==='line'?'――― 가는 구분선':'빈 여백')+'</span>';
- if(m[0]==='i')body='<div class="ctl">폭 <select data-ib="'+i+'"><option value="1"'+(m[4]?' selected':'')+'>화면에 꽉 차게</option><option value="0"'+(m[4]?'':' selected')+'>여백 두고 원래 크기</option></select></div>'+body;
+ if(m[0]==='i')body='<div class="ctl">폭 <select data-ib="'+i+'"><option value="1"'+(m[4]?' selected':'')+'>화면에 꽉 차게</option><option value="0"'+(m[4]?'':' selected')+'>여백 두고 원래 크기</option></select><button class="btn sm" type="button" data-sl="rep" data-r="'+i+':0">사진 바꾸기</button></div>'+body;
  if(m[0]==='t'||m[0]==='q'||m[0]==='h'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<div class="ctl">종류 <select data-tt="${i}"><option value="t"${m[0]==='t'?' selected':''}>글</option><option value="h"${m[0]==='h'?' selected':''}>소제목</option><option value="q"${m[0]==='q'?' selected':''}>큰 문구</option></select> 정렬 <select data-ta="${i}"><option value="center"${m[2]!=='left'?' selected':''}>가운데</option><option value="left"${m[2]==='left'?' selected':''}>왼쪽</option></select></div><textarea data-t="${i}" placeholder="${m[0]==='h'?'소제목':m[0]==='q'?'강조할 한 문장':'내용'}">${esc(d.textContent.replace(/​/g,''))}</textarea>`;if(mkTr.hasKo(m[1])||m[3])body+=`<textarea class="en" data-te="${i}" placeholder="${m[3]==='-'?'영어 화면에서는 숨김 (바로 아래 영어 글이 있어서)':'English — 비워 두면 게시 후 자동 번역됩니다'}">${m[3]&&m[3]!=='-'?esc(mkTr.htmlLines(m[3]).join('\n')):''}</textarea>`}
  return `<div class="mod ${m[0]}" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글',h:'소제목',r:'2단',c:'전/후 비교',q:'큰 문구',s:m[1]==='line'?'구분선':'여백'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="ins" class="ins" title="이 블록 바로 아래에 새 블록 추가">＋ 아래에</button><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>';placeTB()};
 /* one cell of a 2-column row */
@@ -449,14 +461,20 @@ const slotHtml=(x,i,k,name)=>{
 const cmpSlot=(path,i,k)=>path?'<div class="slot"><button class="x" type="button" data-sl="cclr" data-r="'+i+':'+k+'" aria-label="비우기">✕</button><span class="tag">'+(k===1?'왼쪽 (전)':'오른쪽 (후)')+'</span>'+thumbTag(path)+'</div>':'<div class="slot empty"><b>'+(k===1?'왼쪽 (전)':'오른쪽 (후)')+'</b><button class="btn sm" type="button" data-sl="cimg" data-r="'+i+':'+k+'">이미지 올리기</button></div>';
 let slotTarget=null;
 $('mods').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(!b)return;e.stopPropagation();const [i,k]=b.dataset.r.split(':').map(Number),m=E.m[i],a=b.dataset.sl;
- if(a==='img'||a==='cimg'){slotTarget={i,k,a};$('slotFile').click();return}
+ if(a==='img'||a==='cimg'||a==='rep'){slotTarget={i,k,a};$('slotFile').click();return}
+ if(a==='gadd'){slotTarget={i,k,a};$('gridFile').click();return}
+ if(a==='gl'&&k>0)[m[1][k-1],m[1][k]]=[m[1][k],m[1][k-1]];
+ if(a==='gr'&&k<m[1].length-1)[m[1][k+1],m[1][k]]=[m[1][k],m[1][k+1]];
+ if(a==='gdel'){if(m[1].length===1){if(!confirm('마지막 사진입니다. 이 묶음 블록을 통째로 지울까요?'))return;E.m.splice(i,1)}else m[1].splice(k,1)}
  if(a==='yt'){const u=prompt('유튜브 주소를 붙여 넣으세요');if(!u)return;const id=yid(u);if(!id){$('edErr').textContent='유튜브 주소를 확인해 주세요';return}m[1][k]=['y',id,560,315]}
  if(a==='txt'){m[1][k]=['t','<div></div>','left']}
  if(a==='clr')m[1][k]=null;
  if(a==='cclr')m[k]='';
  drawMods();if(a==='txt')$('mods').querySelector('[data-rt="'+i+':'+k+'"]')?.focus()},true);
+$('gridFile').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length||!slotTarget)return;const {i}=slotTarget;slotTarget=null;const m=E.m[i];if(!m||m[0]!=='g')return;
+ for(const f of files){try{const s=await stage(f,1400);m[1].push([s.path,+(s.w/s.h*260).toFixed(2),+(s.h/s.w*100).toFixed(3)])}catch(err){$('edErr').textContent=err.message}}drawMods()};
 $('slotFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file||!slotTarget)return;const {i,k,a}=slotTarget;slotTarget=null;
- try{const st=await stage(file,1600);const m=E.m[i];if(a==='img')m[1][k]=['i',st.path,600,Math.round(600*st.h/st.w),1];else{m[k]=st.path;if(k===2||!m[3]){m[3]=st.w;m[4]=st.h}}drawMods()}catch(err){$('edErr').textContent=err.message}};
+ try{const st=await stage(file,1600);const m=E.m[i];if(a==='rep'){if(E.c===m[1]){E.c=st.path;drawThumb()}m[1]=st.path;m[2]=600;m[3]=Math.round(600*st.h/st.w)}else if(a==='img')m[1][k]=['i',st.path,600,Math.round(600*st.h/st.w),1];else{m[k]=st.path;if(k===2||!m[3]){m[3]=st.w;m[4]=st.h}}drawMods()}catch(err){$('edErr').textContent=err.message}};
 $('mods').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.rr){E.m[+t.dataset.rr][2]=t.value;drawMods()}
  if(t.dataset.ra){const [i,k]=t.dataset.ra.split(':').map(Number);E.m[i][1][k][2]=t.value}});
