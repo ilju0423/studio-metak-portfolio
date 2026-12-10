@@ -402,7 +402,8 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   </div>
 </div>
 
-<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script><script src="sha.js?v='+Date.now()+'"><\/script><script src="store.js?v='+Date.now()+'"><\/script>')</script>
+<!-- bump ?v= when config.js / sha.js / store.js change -->
+<script src="config.js?v=20261210"></script><script src="sha.js?v=20261210"></script><script src="store.js?v=20261210"></script>
 <script>
 {
 let P=[], ALL=P;
@@ -620,9 +621,15 @@ route();
 const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();drawTabs();drawGrid();if(open){if(P.some(p=>p.id===open.id))show(open.id);else close()}};
 
 /* projects + PIN settings live in the private repo */
-const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){SORT=st.sort||'';if(SORT)drawGrid()}}catch(e){console.warn('settings',e)}};
-const loadProjects=async()=>{LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){ALL=list;redraw();if(!open)route()}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
-window.addEventListener('mk-logout',()=>{if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});
+/* the last list seen on this device is shown at once, then replaced if the server has a newer one */
+const PCK='mk_pcache';
+const pcache=()=>{try{return JSON.parse(localStorage.getItem(PCK)||'null')||{}}catch(e){return {}}};
+const psave=(k,v)=>{try{const c=pcache();c[k]=v;localStorage.setItem(PCK,JSON.stringify(c))}catch(e){}};
+const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}}}catch(e){console.warn('settings',e)}};
+const loadProjects=async()=>{let seen='';const c=pcache();
+ if(!ALL.length&&Array.isArray(c.list)&&c.list.length){if(c.sort)SORT=c.sort;ALL=c.list;seen=JSON.stringify(c.list);redraw();if(!open)route()}
+ LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){const t=JSON.stringify(list);psave('list',list);if(t!==seen){ALL=list;redraw();if(!open)route()}}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
+window.addEventListener('mk-logout',()=>{try{localStorage.removeItem(PCK)}catch(e){}if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});
 /* start: ask for the PIN once per device */
 (async()=>{
  if(PREVIEW){document.body.classList.add('preview');ALL=P=[PREVIEW];show(PREVIEW.id);return}

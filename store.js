@@ -31,6 +31,15 @@
     return r.json();
   }
   const blobs = new Map();
+  function loadPriv(im) {
+    const p = im.getAttribute('data-priv'); if (!p) return; im.removeAttribute('data-priv');
+    // retry a few times (slow phone networks, brief GitHub hiccups); the placeholder stays blank, never a broken-image icon
+    const load = n => window.MK.imageURL(p).then(u => { im.src = u; }).catch(() => { if (n < 4) setTimeout(() => load(n + 1), 1500 * (n + 1)); });
+    load(0);
+  }
+  const lazy = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) { lazy.unobserve(e.target); loadPriv(e.target); }
+  }, { rootMargin: '800px 0px' }) : null;
   window.MK = {
     ready: !!window.MK_API,
     // ask the API for a session with a 4-digit PIN; returns {ok} or {ok:false, error:"wrong"|"locked", left}
@@ -68,20 +77,31 @@
       blobs.set(p, pr); pr.catch(() => blobs.delete(p)); // a failed load is not remembered, so it can be tried again
       return pr;
     },
-    // swap <img data-priv="priv/..."> placeholders under root for loaded images
+    // swap <img data-priv="priv/..."> placeholders under root for loaded images.
+    // lazy list-card covers (.pc) are fetched only when they come near the screen.
     hydrate(root) {
       (root || document).querySelectorAll('img[data-priv]').forEach(im => {
-        const p = im.getAttribute('data-priv'); im.removeAttribute('data-priv');
-        // retry a few times (slow phone networks, brief GitHub hiccups); the placeholder stays blank, never a broken-image icon
-        const load = n => window.MK.imageURL(p).then(u => { im.src = u; }).catch(() => { if (n < 4) setTimeout(() => load(n + 1), 1500 * (n + 1)); });
-        load(0);
+        if (lazy && im.loading === 'lazy' && im.closest('.pc')) { if (!im.__mkq) { im.__mkq = 1; lazy.observe(im); } return; }
+        loadPriv(im);
       });
+    },
+    // YouTube thumbnails: try the smaller WebP first, then the JPG, then the always-present hq one.
+    // A missing size comes back as a 120px grey placeholder (sometimes without an error), hence the onload check.
+    ytFallback(im) {
+      const id = im.getAttribute('data-yt'), s = im.src;
+      if (/vi_webp/.test(s)) im.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+      else if (/maxresdefault/.test(s)) im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      else im.onerror = im.onload = null;
     }
   };
   // render helper: src attribute for public paths, placeholder + data-priv for private uploads
-  window.MK.src = s => window.MK.isPrivate(s)
-    ? 'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-priv="' + String(s).replace(/"/g, '&quot;') + '"'
-    : 'src="' + String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"';
+  const YT = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,20})\/maxresdefault\.jpg$/;
+  window.MK.src = s => {
+    if (window.MK.isPrivate(s)) return 'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-priv="' + String(s).replace(/"/g, '&quot;') + '"';
+    const y = String(s).match(YT);
+    if (y) return 'src="https://i.ytimg.com/vi_webp/' + y[1] + '/maxresdefault.webp" data-yt="' + y[1] + '" onerror="MK.ytFallback(this)" onload="this.naturalWidth<=120&&MK.ytFallback(this)"';
+    return 'src="' + String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"';
+  };
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) window.MK.hydrate(n.tagName === 'IMG' ? n.parentNode : n); })
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
