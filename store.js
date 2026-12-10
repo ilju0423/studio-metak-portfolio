@@ -117,6 +117,40 @@
       else im.onerror = im.onload = null;
     }
   };
+  // ---- visit statistics (kept in our own API database; see the admin page "방문 통계") ----
+  // vid: a random id this browser makes for itself, so repeat visits can be told apart. No names, no IP.
+  const vid = (() => { try { let v = localStorage.getItem('mk_vid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mk_vid', v); } return v; } catch (e) { return 'anon'; } })();
+  const send = (body) => fetch(BASE + '/ev', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokenFor() }, body: JSON.stringify({ vid, ...body }) })
+    .then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  // time counts only while the page is on screen
+  const clock = () => ({ ms: 0, on: document.hidden ? 0 : Date.now() });
+  const secsOf = c => Math.round((c.ms + (c.on ? Date.now() - c.on : 0)) / 1000);
+  let visit = null, view = null, visitP = null;
+  const flush = () => { for (const t of [visit, view]) if (t && t.id) send({ kind: 'secs', id: t.id, secs: secsOf(t.c) }); };
+  document.addEventListener('visibilitychange', () => {
+    for (const t of [visit, view]) if (t) { if (document.hidden) { if (t.c.on) { t.c.ms += Date.now() - t.c.on; t.c.on = 0; } } else t.c.on = Date.now(); }
+    if (document.hidden) flush();
+  });
+  window.addEventListener('pagehide', flush);
+  window.MK.track = {
+    async visit() {
+      if (visit || !tokenFor()) return;
+      let ref = ''; try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.host; } catch (e) {}
+      const t = visit = { c: clock() };
+      visitP = send({ kind: 'visit', ref }).then(j => { t.id = j.id; });
+      await visitP;
+    },
+    async view(pid) {
+      window.MK.track.end();
+      if (!tokenFor()) return;
+      const t = view = { c: clock(), pid };
+      if (visitP) await visitP; // a post opened straight from a link: link it to the visit
+      const vis = visit && visit.id;
+      t.id = (await send({ kind: 'view', pid, vis })).id;
+    },
+    end() { if (view && view.id) send({ kind: 'secs', id: view.id, secs: secsOf(view.c) }); view = null; },
+  };
+
   // render helper: src attribute for public paths, placeholder + data-priv for private uploads
   const YT = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,20})\/maxresdefault\.jpg$/;
   window.MK.src = s => {

@@ -403,7 +403,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 </div>
 
 <!-- bump ?v= when config.js / sha.js / store.js change -->
-<script src="config.js?v=20261212"></script><script src="sha.js?v=20261212"></script><script src="store.js?v=20261212"></script>
+<script src="config.js?v=20261213"></script><script src="sha.js?v=20261213"></script><script src="store.js?v=20261213"></script>
 <script>
 {
 let P=[], ALL=P;
@@ -594,7 +594,7 @@ const show=id=>{
  // re-showing the post that is already open (a list refresh, hearts…) must not rebuild unchanged
  // content: that reloads YouTube players and jumps the page back to the top
  const again=!!open&&open.id===id&&!$('pv').hidden;
- const p=P[i];open=p;
+ const p=P[i];open=p;if(!again&&!PREVIEW)MK.track.view(id);
  $('pvTitle').textContent=tx(p,'t');$('pvT2').textContent=tx(p,'t');$('pvDate').textContent=kns(p);
  drawMeta(p);
  const html=p.m.map((m,k)=>mod(m,p,k)).join('');if(!again||html!==cnvHtml){$('cnv').innerHTML=html;cnvHtml=html}$('pvSec').hidden=!p.sec;document.body.classList.add('pv-open');
@@ -603,7 +603,7 @@ const show=id=>{
  $('pv').hidden=false;document.body.style.overflow='hidden';if(!again)$('pv').scrollTop=0;
  document.title=tx(p,'t')+' · Studio Meta-K';
 };
-const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
+const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
 const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);location.hash='p-'+P[(i+d+P.length)%P.length].id};
 const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m)show(m[1]);else if(open)close(true)};
 window.addEventListener('hashchange',route);
@@ -630,7 +630,7 @@ const PCK='mk_pcache';
 const pcache=()=>{try{return JSON.parse(localStorage.getItem(PCK)||'null')||{}}catch(e){return {}}};
 const psave=(k,v)=>{try{const c=pcache();c[k]=v;localStorage.setItem(PCK,JSON.stringify(c))}catch(e){}};
 const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}}}catch(e){console.warn('settings',e)}};
-const loadProjects=async()=>{let seen='';const c=pcache();
+const loadProjects=async()=>{MK.track.visit();let seen='';const c=pcache();
  if(!ALL.length&&Array.isArray(c.list)&&c.list.length){if(c.sort)SORT=c.sort;ALL=c.list;seen=JSON.stringify(c.list);redraw();if(!open)route()}
  LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){const t=JSON.stringify(list);psave('list',list);MK.prune(t);if(t!==seen){ALL=list;redraw();if(!open)route()}}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
 window.addEventListener('mk-logout',()=>{try{localStorage.removeItem(PCK)}catch(e){}if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});

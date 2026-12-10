@@ -51,6 +51,24 @@ a{color:var(--blue)}
 .row .mv button{border:0;background:none;color:var(--mute);padding:0;height:16px;line-height:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px;max-width:640px}
 .panel h2{margin:0 0 4px;font-size:18px}
+/* visit statistics */
+.panel.wide{max-width:1100px}
+.sthead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.stper{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.stper select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 22px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.tile b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.tile span{font-size:12.5px;color:var(--mute)}
+.sttl{font-size:14px;font-weight:700;margin:22px 0 10px}
+.days{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);padding-top:6px}
+.days .d{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}.days .d i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:0}
+.days .d:hover i{background:#0040bd}.days .d.z i{background:transparent}
+.dax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px}.dmax{position:absolute;top:-2px;left:0;font-size:11px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 28px}
+.bl{list-style:none;margin:0;padding:0}.bl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 0;font-size:13px}
+.bl .bar{grid-column:1/-1;height:6px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}.bl .v{color:var(--mute);font-variant-numeric:tabular-nums}.bl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
+.rt td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.rt td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sttip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;white-space:pre;z-index:99;display:none}
+@media(max-width:760px){.rt .hm{display:none}}
 .panel p.d{margin:0 0 16px;color:var(--mute)}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .f label{display:grid;gap:6px;font-weight:700;font-size:13px}
@@ -214,7 +232,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
   <a class="view" href="./">← 포트폴리오 보기</a>
-  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
+  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="stats" aria-selected="false">방문 통계</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
 </header>
 
@@ -235,6 +253,13 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
   <div class="list" id="list"></div>
 </div>
 
+<div class="wrap" id="vStats" hidden>
+  <div class="panel wide">
+    <div class="sthead"><div><h2>방문 통계</h2><p class="d">포트폴리오를 연 횟수와 본 작품. 관리자 접속은 빼고 셉니다. 누가 봤는지는 알 수 없고, 같은 브라우저의 재방문만 구분됩니다.</p></div>
+      <label class="stper">기간<select id="stDays"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select></label></div>
+    <div id="stBody"><p class="d">불러오는 중…</p></div>
+  </div>
+</div>
 <div class="wrap" id="vPins" hidden>
   <div class="panel">
     <h2>암호 변경</h2>
@@ -301,7 +326,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <div class="pvw" id="pvw" hidden><div class="pb"><b>미리보기 · 아직 게시되지 않았습니다</b><button class="btn" type="button" id="pvPc" aria-pressed="true">PC</button><button class="btn" type="button" id="pvMo" aria-pressed="false">모바일</button><button class="btn" type="button" id="pvX">닫기</button></div><iframe id="pvf" title="미리보기"></iframe></div>
 
 <!-- bump ?v= when config.js / sha.js / store.js / tr.js change -->
-<script src="config.js?v=20261212"></script><script src="sha.js?v=20261212"></script><script src="store.js?v=20261212"></script><script src="tr.js?v=20261212"></script>
+<script src="config.js?v=20261213"></script><script src="sha.js?v=20261213"></script><script src="store.js?v=20261213"></script><script src="tr.js?v=20261213"></script>
 <script>
 {
 const CATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
@@ -635,8 +660,49 @@ $('savePins').onclick=async()=>{
   $('pinErr').textContent=e.code==='current'?'현재 관리 암호가 틀렸습니다'+(e.left!=null?` (남은 시도 ${e.left}번)`:''):e.code==='locked'?'여러 번 틀려 15분 동안 잠겼습니다':'저장 실패: '+e.message}
 };
 
+/* ---------- visit statistics ---------- */
+const regionName=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}return c=>{if(!c||c==='?'||c==='XX'||c==='T1')return '알 수 없음';try{return dn?dn.of(c):c}catch(e){return c}}})();
+const DEV={mobile:'휴대폰',tablet:'태블릿',desktop:'PC'};
+const dur=s=>{s=Math.round(+s||0);if(!s)return '–';const m=Math.floor(s/60),r=s%60;return m?(m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':m+'분'+(r?' '+r+'초':'')):r+'초'};
+const ptitle=id=>{const p=(P||[]).find(p=>p.id===id);return p?p.t:'(지운 게시글) '+id};
+const blist=(rows,name,val)=>{if(!rows.length)return '<p class="d">아직 없습니다</p>';const mx=Math.max(...rows.map(r=>r.n))||1;
+ return '<ul class="bl">'+rows.map(r=>`<li><span class="nm" title="${esc(name(r))}">${esc(name(r))}</span><span class="v">${val(r)}</span><span class="bar" style="width:${Math.max(1,r.n/mx*100)}%"></span></li>`).join('')+'</ul>'};
+const stTip=document.createElement('div');stTip.className='sttip';document.body.appendChild(stTip);
+document.addEventListener('mousemove',e=>{const d=e.target.closest&&e.target.closest('[data-tip]');if(!d){stTip.style.display='none';return}stTip.textContent=d.dataset.tip;stTip.style.display='block';
+ stTip.style.left=Math.min(innerWidth-stTip.offsetWidth-8,e.clientX+12)+'px';stTip.style.top=(e.clientY-stTip.offsetHeight-10)+'px'});
+const loadStats=async()=>{const days=+$('stDays').value;$('stBody').innerHTML='<p class="d">불러오는 중…</p>';
+ try{const r=await fetch(String(window.MK_API).replace(/\/$/,'')+'/stats?days='+days,{cache:'no-store',headers:{Authorization:MK.authHeader()}});
+  if(!r.ok)throw new Error(r.status===401?'다시 로그인해 주세요':'불러오기 실패 '+r.status);const s=await r.json();
+  // every day in the range, including days with no visits
+  const map=new Map(s.daily.map(d=>[d.day,d]));const list=[];const t0=new Date(s.from+'T00:00:00Z');
+  for(let i=0;i<s.days;i++){const k=new Date(t0.getTime()+i*864e5).toISOString().slice(0,10);list.push(map.get(k)||{day:k,visits:0,visitors:0,views:0})}
+  const mx=Math.max(1,...list.map(d=>d.visits));const md=k=>+k.slice(5,7)+'/'+ +k.slice(8,10);
+  const T=s.totals||{};
+  $('stBody').innerHTML=`<div class="tiles">
+   <div class="tile"><b>${T.visits||0}</b><span>방문 (사이트를 연 횟수)</span></div>
+   <div class="tile"><b>${T.visitors||0}</b><span>방문한 브라우저 수</span></div>
+   <div class="tile"><b>${T.views||0}</b><span>작품 조회</span></div>
+   <div class="tile"><b>${dur(T.avgSecs)}</b><span>방문당 평균 머문 시간</span></div>
+   <div class="tile"><b>${dur(T.viewSecs)}</b><span>작품당 평균 보는 시간</span></div></div>
+  <div class="sttl">날짜별 방문 수</div>
+  <div class="days"><span class="dmax">${mx}</span>${list.map(d=>`<div class="d${d.visits?'':' z'}" data-tip="${md(d.day)}\n방문 ${d.visits} · 브라우저 ${d.visitors} · 작품 조회 ${d.views}"><i style="height:${d.visits/mx*100}%"></i></div>`).join('')}</div>
+  <div class="dax"><span>${md(list[0].day)}</span><span>${md(list[list.length-1].day)}</span></div>
+  <div class="grid2">
+   <div><div class="sttl">많이 본 작품</div>${blist(s.posts,r=>ptitle(r.k),r=>`조회 ${r.n} · ${r.u}명 · ${dur(r.s)}`)}</div>
+   <div><div class="sttl">지역 (도시)</div>${blist(s.city,r=>{const [c,ci]=String(r.k).split(' · ');return regionName(c)+(ci&&ci!=='?'?' · '+ci:'')},r=>`방문 ${r.n}`)}</div>
+   <div><div class="sttl">기기</div>${blist(s.device,r=>DEV[r.k]||r.k,r=>`방문 ${r.n}`)}</div>
+   <div><div class="sttl">운영체제 · 브라우저</div>${blist([...s.os.map(r=>({...r,k:r.k})),...s.browser.map(r=>({...r,k:'브라우저: '+r.k}))],r=>r.k,r=>`방문 ${r.n}`)}</div>
+   <div><div class="sttl">들어온 경로</div>${blist(s.ref,r=>r.k||'직접 (주소 입력 · 메신저 앱 등)',r=>`방문 ${r.n}`)}</div>
+  </div>
+  <div class="sttl">최근 방문 50건</div>
+  ${s.recent.length?`<table class="rt"><thead><tr><th>시간</th><th>지역</th><th class="hm">기기</th><th>머문 시간</th><th>본 작품</th></tr></thead><tbody>${s.recent.map(v=>{const t=new Date(v.ts+9*36e5);const pids=v.pids?v.pids.split(','):[];const uniq=[...new Set(pids)];
+    return `<tr><td class="n">${md(t.toISOString().slice(0,10))} ${t.toISOString().slice(11,16)}</td><td>${esc(regionName(v.country)+(v.city?' · '+v.city:''))}</td><td class="hm">${esc((DEV[v.device]||v.device||'')+' · '+(v.browser||''))}</td><td class="n">${dur(v.secs)}</td><td>${uniq.length?uniq.map(id=>esc(ptitle(id))).join(', '):'<span style="color:var(--mute)">목록만 봄</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="d">아직 없습니다</p>'}
+  <p class="d" style="margin-top:14px">시간은 한국 시간. 지역은 접속 위치로 추정한 값이라 도시는 틀릴 수 있습니다. 머문 시간은 화면을 보고 있던 시간만 셉니다.</p>`;
+ }catch(e){$('stBody').innerHTML='<p class="d">'+esc(e.message)+'</p>'}};
+$('stDays').onchange=loadStats;
+
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins'});
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins';$('vStats').hidden=b.dataset.v!=='stats';if(b.dataset.v==='stats')loadStats()});
 start();
 }
 </script>
