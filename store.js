@@ -32,9 +32,9 @@
     if (!r.ok) throw new Error('읽기 실패 ' + r.status);
     return (await r.json()).sha;
   }
-  async function put(p, b64, msg, sha) {
-    const r = await fetch(url(p), { method: 'PUT', headers: hdr(), body: JSON.stringify({ message: msg, content: b64, branch: 'main', ...(sha ? { sha } : {}) }) });
-    if (!r.ok) { expired(r); const e = new Error('저장 실패 ' + r.status); e.status = r.status; throw e; }
+  async function put(p, b64, msg, sha, extra) {
+    const r = await fetch(url(p), { method: 'PUT', headers: hdr(), body: JSON.stringify({ message: msg, content: b64, branch: 'main', ...(sha ? { sha } : {}), ...(extra || {}) }) });
+    if (!r.ok) { expired(r); const e = new Error('저장 실패 ' + r.status); e.status = r.status; try { const j = await r.json(); e.code = j.error; e.left = j.left; } catch (x) {} throw e; }
     return r.json();
   }
   const blobs = new Map();
@@ -72,11 +72,12 @@
     contentURL: url,
     async getJSON(p, fallback) { const t = await getText(p); if (t == null) return fallback; try { return JSON.parse(t); } catch (e) { return fallback; } },
     // update(json) receives the latest stored value and returns the new value; retried on conflicts
-    async updateJSON(p, update, msg) {
+    // extra: more fields for the API (e.g. {currentPin} when changing a PIN)
+    async updateJSON(p, update, msg, extra) {
       for (let i = 0; i < 4; i++) {
         const t = await getText(p); const sha = t == null ? null : await getSha(p);
         const next = update(t == null ? undefined : JSON.parse(t));
-        try { await put(p, enc(JSON.stringify(next, null, 1) + '\n'), msg, sha); return next; }
+        try { await put(p, enc(JSON.stringify(next, null, 1) + '\n'), msg, sha, extra); return next; }
         catch (e) { if (e.status !== 409 && e.status !== 422) throw e; }
       }
       throw new Error('다른 사람이 동시에 저장 중입니다. 잠시 후 다시 시도해 주세요');

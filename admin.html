@@ -240,6 +240,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <h2>암호 변경</h2>
     <p class="d">숫자 4자리. 바꾸면 이미 들어와 있던 기기에서도 새 암호를 한 번 다시 입력해야 합니다. 바꾸지 않을 칸은 비워 두세요.</p>
     <div class="f">
+      <label>현재 관리 암호 (필수)<input id="pinCur" inputmode="numeric" maxlength="4" type="password" autocomplete="off" placeholder="지금 쓰는 관리 암호"></label><span></span>
       <label>보기 암호 (포트폴리오 입장)<input id="pinView" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
       <label>관리 암호 (이 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
@@ -300,7 +301,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <div class="pvw" id="pvw" hidden><div class="pb"><b>미리보기 · 아직 게시되지 않았습니다</b><button class="btn" type="button" id="pvPc" aria-pressed="true">PC</button><button class="btn" type="button" id="pvMo" aria-pressed="false">모바일</button><button class="btn" type="button" id="pvX">닫기</button></div><iframe id="pvf" title="미리보기"></iframe></div>
 
 <!-- bump ?v= when config.js / sha.js / store.js / tr.js change -->
-<script src="config.js?v=20261211"></script><script src="sha.js?v=20261211"></script><script src="store.js?v=20261211"></script><script src="tr.js?v=20261211"></script>
+<script src="config.js?v=20261212"></script><script src="sha.js?v=20261212"></script><script src="store.js?v=20261212"></script><script src="tr.js?v=20261212"></script>
 <script>
 {
 const CATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
@@ -622,14 +623,16 @@ $('publish').onclick=async()=>{
 
 /* ---------- PIN change ---------- */
 $('savePins').onclick=async()=>{
- const v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
+ const cp=$('pinCur').value,v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
+ if(!/^\d{4}$/.test(cp)){$('pinErr').textContent='현재 관리 암호 4자리를 입력해 주세요';$('pinCur').focus();return}
  if(!v&&!a){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
  if([v,a].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
  if(v!==v2||a!==a2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
  try{busy(true,'암호 저장 중…');
-  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN');
-  busy(false);['pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
- }catch(e){busy(false);$('pinErr').textContent='저장 실패: '+e.message}
+  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN',{currentPin:cp});
+  busy(false);['pinCur','pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
+ }catch(e){busy(false);$('pinCur').value='';
+  $('pinErr').textContent=e.code==='current'?'현재 관리 암호가 틀렸습니다'+(e.left!=null?` (남은 시도 ${e.left}번)`:''):e.code==='locked'?'여러 번 틀려 15분 동안 잠겼습니다':'저장 실패: '+e.message}
 };
 
 /* ---------- tabs ---------- */
