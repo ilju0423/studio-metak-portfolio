@@ -53,7 +53,7 @@
     async login(pin, role) {
       role = role === "admin" ? "admin" : "view";
       try {
-        const r = await fetch(BASE + "/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, role }) });
+        const r = await fetch(BASE + "/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, role, dev: vid }) }); // dev: wrong tries are counted per device
         const j = await r.json().catch(() => ({}));
         if (!r.ok) return { ok: false, error: j.error || "server", left: j.left };
         store(role).setItem(KEY[role], JSON.stringify({ token: j.token, exp: j.exp }));
@@ -63,6 +63,7 @@
     loggedIn: r => !!readSess(r === "admin" ? "admin" : "view"),
     logout(r) { try { store(r).removeItem(KEY[r]); } catch (e) {} forgetIfOut(); },
     forget,
+    deviceId: () => vid,
     // drop kept images that no post uses any more (text = the current projects.json)
     async prune(text) {
       const c = await imgCache(); if (!c) return;
