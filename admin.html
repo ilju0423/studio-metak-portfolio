@@ -389,7 +389,12 @@ window.addEventListener('beforeunload',e=>{if(dirty()||(E&&edDirty)){e.preventDe
 /* ---------- images ---------- */
 const shrink=(file,max)=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('이미지 변환 실패')),'image/webp',.86)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없습니다'))};img.src=u});
 const blob64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(b)});
-const stage=async(file,max=1600)=>{const {blob,w,h}=await shrink(file,max);const path=`priv/up/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}.webp`;staged.set(path,{b64:await blob64(blob),url:URL.createObjectURL(blob)});return {path,w,h}};
+// GIFs are uploaded untouched: redrawing them on a canvas keeps only the first frame
+const GIF_MAX=25*1024*1024;
+const dims=file=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(u);res({w:img.naturalWidth,h:img.naturalHeight})};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없습니다'))};img.src=u});
+const stage=async(file,max=1600)=>{const gif=file.type==='image/gif'||/\.gif$/i.test(file.name||'');
+ if(gif&&file.size>GIF_MAX)throw new Error('GIF가 너무 큽니다 ('+Math.round(file.size/1048576)+'MB). 25MB 이하로 줄여서 올려 주세요');
+ const {blob,w,h}=gif?{blob:file,...await dims(file)}:await shrink(file,max);const path=`priv/up/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}.${gif?'gif':'webp'}`;staged.set(path,{b64:await blob64(blob),url:URL.createObjectURL(blob)});return {path,w,h}};
 
 /* ---------- editor ---------- */
 let E=null, EI=-1;
