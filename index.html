@@ -422,7 +422,7 @@ const UI={
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
  field:['분야','Category'],desc:['프로젝트 설명','About'],client:['클라이언트','Client'],vol:['분량','Length'],period:['제작 기간','Production'],ch:['채널','Channel'],air:['공개일','Release'],award:['수상','Awards'],etc:['기타','Notes'],open:['바로가기 ↗','Open ↗'],
  pinTitle:['Studio Meta-K Portfolio','Studio Meta-K Portfolio'],pinSub:['암호 4자리를 입력하세요','Enter the 4-digit code'],adminTitle:['관리자 모드','Admin'],adminSub:['관리자 암호를 입력하세요','Enter the admin code'],
- wrong:['암호가 맞지 않습니다','Incorrect code'],checking:['DB 불러오는 중...','Loading DB...'],locked:['잘못 입력한 횟수가 많아 15분 동안 잠겼습니다','Too many tries. Please wait 15 minutes.'],netFail:['연결에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not connect. Please try again.'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
+ wrong:['암호가 맞지 않습니다','Incorrect code'],checking:['DB 불러오는 중...','Loading DB...'],wip:['제작중','In production'],locked:['잘못 입력한 횟수가 많아 15분 동안 잠겼습니다','Too many tries. Please wait 15 minutes.'],netFail:['연결에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not connect. Please try again.'],heartFail:['하트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요','Could not save. Please try again shortly.']};
 const I=k=>UI[k][L==='en'?1:0];
 const KEN={'IP':'IP','광고 · 홍보':'Ads · Promotion','방송 · 영화':'TV · Film','VIRTUAL':'Virtual','티저':'Teaser','전시 · 행사':'Exhibition · Event','애니':'Animation','MV':'MV','PRV':'PRV','기타':'Etc.'};const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const LNK={'관련 기사':'Article','관련 보도':'Press','관련 보도자료':'Press release','유튜브':'YouTube','공식 홈페이지':'Official site'};
@@ -542,7 +542,7 @@ const yr=p=>((p.per||'').match(/\d{4}/)||[kst((p.d||0)*1000).getUTCFullYear()])[
 const dash=s=>String(s||'').replace(/\s*[–~-]\s*/g,' – ');
 const kst=ms=>new Date(ms+9*3600e3);
 // sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
-const dkey=p=>{const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
+const dkey=p=>{if(p.wip){const t=kst(Date.now());return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()}const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
 let SORT='';
 const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
@@ -584,7 +584,7 @@ const drawMeta=p=>{
  const hs=hearts(p.id);
  const br=v=>esc(v).replace(/\n/g,'<br>');
  const ch=L==='en'&&!(p.en&&p.en.ch)?(p.ch||'').split(/\s*·\s*/).map(c=>CHEN[c]||c).join(' · '):tx(p,'ch');
- const rows=[[I('field'),esc(kns(p))],[I('desc'),br(tx(p,'desc'))],[I('client'),esc(tx(p,'cl'))],[I('vol'),esc(tx(p,'vol'))],[I('period'),esc(dash(p.per))],[I('ch'),esc(ch)],[I('air'),esc(dash(p.air))],[I('award'),esc(tx(p,'award'))],[I('etc'),br(tx(p,'etc'))],...(p.links||[]).map((l,k)=>[esc(L==='en'&&(p.en&&p.en.ln&&p.en.ln[k]||LNK[l[0]])||l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">${I('open')}</a>`])].filter(r=>r[1]);
+ const rows=[[I('field'),esc(kns(p))],[I('desc'),br(tx(p,'desc'))],[I('client'),esc(tx(p,'cl'))],[I('vol'),esc(tx(p,'vol'))],[I('period'),esc(dash(p.per)+(p.wip?' – '+I('wip'):''))],[I('ch'),esc(ch)],[I('air'),esc(dash(p.air))],[I('award'),esc(tx(p,'award'))],[I('etc'),br(tx(p,'etc'))],...(p.links||[]).map((l,k)=>[esc(L==='en'&&(p.en&&p.en.ln&&p.en.ln[k]||LNK[l[0]])||l[0]),`<a href="${esc(l[1])}" target="_blank" rel="noopener">${I('open')}</a>`])].filter(r=>r[1]);
  $('pvMeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
 };
 const show=id=>{
