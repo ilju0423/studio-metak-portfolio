@@ -12,7 +12,14 @@
   const hdr = (accept) => ({ Accept: accept || "application/vnd.github+json", Authorization: "Bearer " + tokenFor() });
   const enc = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
   const url = p => API + p.split('/').map(encodeURIComponent).join('/');
-  const expired = r => { if (r.status === 401) { try { if (readSess('admin')) sessionStorage.removeItem(KEY.admin); else localStorage.removeItem(KEY.view); } catch (e) {} window.dispatchEvent(new Event('mk-logout')); } };
+  // Copies of private data kept on this device: the last project list and loaded images.
+  // They go as soon as no session is left (logout, expiry, PIN change), so a shared computer keeps nothing.
+  const IMGC = 'mk-img', PCK = 'mk_pcache';
+  const forget = () => { try { localStorage.removeItem(PCK); } catch (e) {} try { if (window.caches) caches.delete(IMGC).catch(() => {}); } catch (e) {} };
+  const forgetIfOut = () => { if (!readSess('view') && !readSess('admin')) forget(); };
+  forgetIfOut();
+  const expired = r => { if (r.status === 401) { try { if (readSess('admin')) sessionStorage.removeItem(KEY.admin); else localStorage.removeItem(KEY.view); } catch (e) {} forgetIfOut(); window.dispatchEvent(new Event('mk-logout')); } };
+  const imgCache = () => window.caches ? caches.open(IMGC).catch(() => null) : Promise.resolve(null);
   async function getText(p) {
     const r = await fetch(url(p) + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: hdr('application/vnd.github.raw') });
     if (r.status === 404) return null;
@@ -54,7 +61,13 @@
       } catch (e) { return { ok: false, error: "network" }; }
     },
     loggedIn: r => !!readSess(r === "admin" ? "admin" : "view"),
-    logout(r) { try { store(r).removeItem(KEY[r]); } catch (e) {} },
+    logout(r) { try { store(r).removeItem(KEY[r]); } catch (e) {} forgetIfOut(); },
+    forget,
+    // drop kept images that no post uses any more (text = the current projects.json)
+    async prune(text) {
+      const c = await imgCache(); if (!c) return;
+      for (const k of await c.keys()) { const p = decodeURIComponent(new URL(k.url).pathname.split('/c/')[1] || ''); if (p && !text.includes(p)) c.delete(k); }
+    },
     authHeader: () => "Bearer " + tokenFor(),
     contentURL: url,
     async getJSON(p, fallback) { const t = await getText(p); if (t == null) return fallback; try { return JSON.parse(t); } catch (e) { return fallback; } },
@@ -73,7 +86,16 @@
     // object URL for an uploaded (private) image
     async imageURL(p) {
       if (blobs.has(p)) return blobs.get(p);
-      const pr = fetch(url(p) + '?ref=main', { headers: hdr('application/vnd.github.raw') }).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
+      const pr = (async () => {
+        const c = await imgCache(), key = url(p);
+        const hit = c && await c.match(key).catch(() => null);
+        if (hit) return URL.createObjectURL(await hit.blob());
+        const r = await fetch(key + '?ref=main', { cache: 'no-store', headers: hdr('application/vnd.github.raw') });
+        if (!r.ok) { expired(r); throw new Error(r.status); }
+        const b = await r.blob();
+        if (c && (readSess('view') || readSess('admin'))) c.put(key, new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } })).catch(() => {});
+        return URL.createObjectURL(b);
+      })();
       blobs.set(p, pr); pr.catch(() => blobs.delete(p)); // a failed load is not remembered, so it can be tried again
       return pr;
     },
