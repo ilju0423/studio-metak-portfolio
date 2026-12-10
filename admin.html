@@ -85,7 +85,12 @@ a{color:var(--blue)}
 .sheet{width:min(860px,100%);background:#fff;border-radius:14px;padding:24px}
 .sheet h2{margin:0 0 16px;font-size:20px}
 .sheet .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17171a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:90}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17171a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:90;white-space:pre-line;max-width:min(560px,calc(100vw - 32px));text-align:center}
+.toast.err{background:#e5383b;border-radius:14px}
+.armed,.btn.armed,.mod .ops button.armed,.gops button.armed{background:#e5383b!important;color:#fff!important;border-color:#e5383b!important;animation:armp .25s}
+.armed svg{display:block;margin:auto}.btn.armed svg{display:inline-block;vertical-align:-2px;margin:0 4px 0 0}
+@keyframes armp{50%{transform:scale(1.08)}}
+.slot .yti{display:flex;gap:6px;width:100%}.slot .yti input{flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px}
 .lock{position:fixed;inset:0;z-index:80;background:#111;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
 .lock input{height:52px;width:200px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:#fff;text-align:center;font-size:24px;letter-spacing:.4em}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
@@ -300,7 +305,15 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 const CATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+const toast=(m,ms=2600,err)=>{const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
+/* two-step buttons instead of confirm(): the first click turns the button red (trash icon or a warning),
+   a second click within 4 seconds does it, clicking anywhere else cancels */
+const TRASH='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm2.5 0v8H14v-8h-1.5z"/></svg>';
+let ARMED=null;
+const disarm=()=>{const b=ARMED;if(!b)return;ARMED=null;clearTimeout(b._t);b.classList.remove('armed');b.innerHTML=b._h;if(b._l==null)b.removeAttribute('aria-label');else b.setAttribute('aria-label',b._l)};
+const armed=(b,label)=>{if(ARMED===b&&b.isConnected){disarm();return true}disarm();ARMED=b;b._h=b.innerHTML;b._l=b.getAttribute('aria-label');b.classList.add('armed');b.innerHTML=label||TRASH;b.setAttribute('aria-label','한 번 더 누르면 실행됩니다');b._t=setTimeout(disarm,4000);return false};
+document.addEventListener('click',e=>{if(ARMED&&!ARMED.contains(e.target))disarm()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ARMED&&ARMED.id!=='edCancel')disarm()},true);
 const sha=s=>window.mkSha256(s);
 const yid=s=>(String(s).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
 const busy=(on,msg)=>{$('prog').hidden=!on;if(msg)$('prog').textContent=msg};
@@ -359,7 +372,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(a==='down'&&i<P.length-1)flip(()=>{[P[i+1],P[i]]=[P[i],P[i+1]];draw()});
  if(a==='edit')openEd(i);
  if(a==='hide'){if(P[i].hide)delete P[i].hide;else P[i].hide=1;draw();toast(P[i].hide?'숨김 처리했습니다. ‘저장하고 게시’를 누르면 메인에서 사라집니다':'다시 보이게 했습니다. ‘저장하고 게시’를 누르면 메인에 나타납니다')}
- if(a==='del'&&confirm(`"${P[i].t}" 게시글을 삭제할까요?\n'저장하고 게시'를 누르기 전에는 '변경 취소'로 되돌릴 수 있습니다.`)){P.splice(i,1);draw()}
+ if(a==='del'&&armed(b,TRASH+'삭제')){const t=P[i].t;P.splice(i,1);draw();toast('“'+t+'” 삭제 · ‘저장하고 게시’ 전에는 ‘변경 취소’로 되돌릴 수 있습니다',3600)}
 });
 /* rows glide to their new place after a reorder */
 function flip(change){const before=new Map([...$('list').children].map(r=>[r.dataset.id,r.getBoundingClientRect().top]));change();
@@ -383,7 +396,7 @@ function flip(change){const before=new Map([...$('list').children].map(r=>[r.dat
  window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;begin()}place()});
  window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)end(false)})}
-$('revert').onclick=()=>{if(!confirm('게시하지 않은 변경을 모두 취소할까요?'))return;P=JSON.parse(orig);if(ordPending){$('ordSel').value=(settings&&settings.sort)||'';ordPending=false}staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
+$('revert').onclick=()=>{if(!armed($('revert'),'정말 모두 취소'))return;P=JSON.parse(orig);if(ordPending){$('ordSel').value=(settings&&settings.sort)||'';ordPending=false}staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
 window.addEventListener('beforeunload',e=>{if(dirty()||(E&&edDirty)){e.preventDefault();e.returnValue=''}});
 
 /* ---------- images ---------- */
@@ -435,7 +448,7 @@ const EN=[['t','eT'],['desc','eDesc'],['cl','eCl'],['vol','eVol'],['ch','eCh'],[
 const fillEn=()=>{const en=E.en||{};EN.forEach(([k,id])=>$(id).value=en[k]||'')};
 const closeEd=()=>{$('ed').hidden=true;document.body.style.overflow='';E=null;edDirty=false};
 let edDirty=false;
-const askClose=()=>{if(edDirty&&!confirm('작성 중인 내용이 아직 적용되지 않았습니다.\n닫으면 이번에 고친 내용이 사라집니다. 닫을까요?'))return;closeEd()};
+const askClose=()=>{const c=$('edCancel');if(edDirty&&!armed(c,'고친 내용 버리고 닫기')){c.scrollIntoView({block:'nearest'});c.focus();return}disarm();closeEd()};
 $('edForm').addEventListener('input',()=>{edDirty=true;enStat()});$('edForm').addEventListener('change',()=>{edDirty=true});
 // Enter in a one-line box must not apply the whole form
 $('edForm').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();if(e.target.id==='ytUrl')$('addYt').click()});
@@ -479,8 +492,9 @@ $('mods').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(
  if(a==='gadd'){slotTarget={i,k,a};$('gridFile').click();return}
  if(a==='gl'&&k>0)[m[1][k-1],m[1][k]]=[m[1][k],m[1][k-1]];
  if(a==='gr'&&k<m[1].length-1)[m[1][k+1],m[1][k]]=[m[1][k],m[1][k+1]];
- if(a==='gdel'){if(m[1].length===1){if(!confirm('마지막 사진입니다. 이 묶음 블록을 통째로 지울까요?'))return;E.m.splice(i,1)}else m[1].splice(k,1)}
- if(a==='yt'){const u=prompt('유튜브 주소를 붙여 넣으세요');if(!u)return;const id=yid(u);if(!id){$('edErr').textContent='유튜브 주소를 확인해 주세요';return}m[1][k]=['y',id,560,315]}
+ if(a==='gdel'){if(!armed(b))return;if(m[1].length===1)E.m.splice(i,1);else m[1].splice(k,1)}
+ if(a==='yt'){const s=b.closest('.slot');s.innerHTML='<div class="yti"><input type="url" placeholder="유튜브 주소를 붙여 넣으세요" aria-label="유튜브 주소"><button class="btn sm pri" type="button" data-sl="ytok" data-r="'+i+':'+k+'">넣기</button></div>';const f=s.querySelector('input');f.focus();f.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();s.querySelector('[data-sl=ytok]').click()}if(ev.key==='Escape'){ev.stopPropagation();drawMods()}});return}
+ if(a==='ytok'){const u=b.closest('.yti').querySelector('input').value;if(!u.trim()){drawMods();return}const id=yid(u);if(!id){$('edErr').textContent='유튜브 주소를 확인해 주세요';return}$('edErr').textContent='';m[1][k]=['y',id,560,315]}
  if(a==='txt'){m[1][k]=['t','<div></div>','left']}
  if(a==='clr')m[1][k]=null;
  if(a==='cclr')m[k]='';
@@ -511,7 +525,7 @@ $('mods').addEventListener('click',e=>{const b=e.target.closest('button[data-o]'
  const mv=(a,b2)=>{[E.m[a],E.m[b2]]=[E.m[b2],E.m[a]];if(ins!=null){if(ins===a+1)ins=b2+1;else if(ins===b2+1)ins=a+1}};
  if(o==='up'&&i>0)mv(i,i-1);
  if(o==='down'&&i<E.m.length-1)mv(i,i+1);
- if(o==='del'){if(!confirm('이 블록을 지울까요?'))return;E.m.splice(i,1);if(ins!=null&&ins>i)ins--}
+ if(o==='del'){if(!armed(b))return;E.m.splice(i,1);if(ins!=null&&ins>i)ins--}
  drawMods()});
 $('mods').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.tt){const m=E.m[+t.dataset.tt];m[0]=t.value;if(t.value==='h'||t.value==='q')m[2]=m[2]||'center';drawMods()}
@@ -549,10 +563,10 @@ $('edPub').onclick=()=>{if(applyEd())$('publish').onclick()};
 $('addNew').onclick=()=>openEd(-1);
 $('enAuto').onclick=async()=>{const b=$('enAuto');readForm();
  const has=EN.some(([k,id])=>$(id).value.trim())||E.m.some(m=>m[0]==='t'&&m[3]&&m[3]!=='-');
- if(has&&!confirm('지금 있는 영어 내용을 자동 번역으로 덮어쓸까요?'))return;
+ if(has&&!armed(b,'영어 내용 덮어쓰기'))return;disarm();
  b.disabled=true;b.textContent='번역 중…';
  try{await mkTr.post(E);fillEn();drawMods();toast('영어로 번역했습니다. 확인하고 고친 뒤 적용해 주세요')}
- catch(e){alert('자동 번역을 지금은 쓸 수 없습니다.\n구글 번역이 요청이 많을 때 잠시 막는 경우가 있어요. 몇 분~몇 시간 뒤 다시 누르거나, 영어 칸에 직접 입력해 주세요.\n('+e.message+')')}
+ catch(e){toast('자동 번역을 지금은 쓸 수 없습니다. 몇 분~몇 시간 뒤 다시 누르거나 영어 칸에 직접 입력해 주세요.\n('+e.message+')',7000,1)}
  b.disabled=false;b.textContent='영어 자동 번역'};
 
 /* ---------- preview: the real portfolio page in a frame, showing the post being edited ---------- */
@@ -597,12 +611,12 @@ $('publish').onclick=async()=>{
   busy(true,'게시글 저장 중…');
   let res;await MK.updateJSON('projects.json',cur=>(res=mergeWorks(JSON.parse(orig),P,cur)).list,'Update portfolio');
   const others=JSON.stringify(res.list)!==JSON.stringify(P);P=res.list;
-  if(res.conflicts.length)alert('다른 사람이 같은 게시글을 동시에 고쳤습니다. 지금 저장한 내용으로 반영했습니다:\n· '+res.conflicts.join('\n· '));
+  if(res.conflicts.length)setTimeout(()=>toast('다른 사람이 같은 게시글을 동시에 고쳤습니다. 지금 저장한 내용으로 반영했습니다:\n· '+res.conflicts.join('\n· '),8000),2600);
   else if(others)setTimeout(()=>toast('다른 사람이 올린 변경도 함께 반영했습니다'),2600);
   if(ordPending){settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};delete s.sort;return s},'Main page order: manual');ordPending=false}
   staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();orig=JSON.stringify(P);draw();
   busy(false);toast('게시했습니다. 포트폴리오를 새로 열면 바로 보입니다');
- }catch(e){busy(false);alert('저장에 실패했습니다.\n'+e.message)}
+ }catch(e){busy(false);toast('저장에 실패했습니다. 다시 눌러 주세요.\n'+e.message,8000,1)}
 };
 
 /* ---------- PIN change ---------- */
