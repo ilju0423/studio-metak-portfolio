@@ -545,7 +545,7 @@ const kst=ms=>new Date(ms+9*3600e3);
 // sort by when production ended: the last date in the period ("2024.12 – 2025.01" → 2025.01)
 const dkey=p=>{if(p.wip){const t=kst(Date.now());return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()}const ms=[...(p.per||'').matchAll(/(\d{4})(?:\.\s*(\d{1,2}))?(?:\.\s*(\d{1,2}))?/g)];const m=ms[ms.length-1];if(m)return +m[1]*10000+(+m[2]||0)*100+(+m[3]||0);const t=kst((p.d||0)*1000);return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
 let SORT='';
-const sorted=list=>{const s=SORT;if(!s)return list;const a=[...list];
+const sorted=(list,force)=>{const s=force||SORT;if(!s)return list;const a=[...list];
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
 const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="ks">${cats(p).map(k=>`<span class="k">${esc(kn(k))}</span>`).join('')}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'cl'))}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
@@ -556,7 +556,8 @@ const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,
 let LOADING=false;
 const drawGrid=()=>{if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
- const list=sorted(cur==='♥'?liked():P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
+ // the heart tab is always newest first, whatever order the main page uses
+ const list=cur==='♥'?sorted(liked(),'new'):sorted(P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
