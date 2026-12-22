@@ -634,7 +634,7 @@ const exT=x=>tx(x,'t'), exP=x=>tx(x,'pl');
 // "2025.09.26 – 2025.09.27" is shown as "2025.09.26 – 09.27"
 const exD=x=>dash(x.per).replace(/^(\d{4}\.)(.*? – )\1/,'$1$2');
 let EXSORT='';
-const exCard=x=>`<a class="ex" href="#e-${esc(x.id)}"><div class="ph">${x.c?`<img ${MK.src(x.c)} alt="" loading="lazy"${x.cp!=null?` style="object-position:50% ${+x.cp}%"`:''}>`:`<div class="np">${esc(exP(x)||exT(x))}</div>`}</div><h3>${esc(exT(x))}</h3><p><span>${esc(exD(x))}</span><span>${esc(exP(x))}</span></p></a>`;
+const exCard=x=>`<a class="ex" href="#e-${esc(x.id)}"><div class="ph">${x.c?`<img ${MK.src(x.c)} alt="" loading="lazy"${x.cp!=null?` style="object-position:${+x.cp}% ${+x.cp}%"`:''}>`:`<div class="np">${esc(exP(x)||exT(x))}</div>`}</div><h3>${esc(exT(x))}</h3><p><span>${esc(exD(x))}</span><span>${esc(exP(x))}</span></p></a>`;
 const lk=u=>u?`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${en()?'Article':'기사'}</a>`:'<i></i>';
 const rowOf={
  mou:x=>`<b>${esc(x.n)}${x.c!=='한국'?`<small>${esc(x.c)}</small>`:''}</b><span>${esc(x.w)}</span><i></i>${lk(x.url)}`,

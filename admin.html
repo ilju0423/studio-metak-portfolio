@@ -216,7 +216,7 @@ a{color:var(--blue)}
 #list .row.shift{transition:transform .2s cubic-bezier(.2,.7,.3,1)}
 body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 .sheet.isx [data-w],.sheet:not(.isx) [data-x]{display:none!important}
-.f .cpw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.f .cpw input{width:130px;height:auto;padding:0;accent-color:var(--blue)}
+.f .cpw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.sheet.isx .thumb img{aspect-ratio:16/9}.f .cpw[hidden]{display:none}.f .cpw input{width:130px;height:auto;padding:0;accent-color:var(--blue)}
 @media(max-width:760px){.top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:6px 10px}.top img,.top .view{flex:none}.top .sp{display:none}.top nav{order:3;flex:1 0 100%;margin:0;gap:0;justify-content:space-between}.top nav button{white-space:nowrap;padding:8px 9px}}
 /* phone editor: each block's buttons get their own line above its content; the bottom buttons share the width */
 @media(max-width:760px){
@@ -317,9 +317,8 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
         <p class="hint" style="margin:6px 0 0">본문 글의 영어는 아래 ‘상세 페이지 내용’의 각 글 밑에 있습니다.</p></details>
       <div class="w" id="staleW" hidden style="margin-top:-8px"><label class="stale"><input type="checkbox" id="staleOn" checked><span id="staleT"></span></label></div>
       <label class="w chk" data-w><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
-      <div class="w"><b class="lb">관련 링크 <span class="hint">기사 · 보도자료 · 공식 페이지 등</span></b><div id="links"></div><button class="btn sm" type="button" id="addLink">+ 링크 추가</button><datalist id="lnList"><option value="관련 기사"><option value="관련 보도"><option value="보도자료"><option value="공식 홈페이지"><option value="유튜브"><option value="인스타그램"><option value="비하인드"></datalist></div>
       <div class="w"><b style="font-size:13px">썸네일</b>
-        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><button class="btn sm" type="button" id="fThumbNone" data-x>썸네일 비우기 (장소 이름 카드)</button><label class="cpw" id="cpW" data-x>보이는 위치 <span>위</span><input type="range" id="fCp" min="0" max="100" step="5" value="50" aria-label="썸네일에서 보이는 위치"><span>아래</span></label><span class="hint">처음 넣은 유튜브나 이미지가 자동으로 쓰입니다 · 가로형 권장</span></div></div>
+        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><button class="btn sm" type="button" id="fThumbNone" data-x>썸네일 비우기 (장소 이름 카드)</button><label class="cpw" id="cpW" data-x hidden>보이는 위치 <span id="cpA">위</span><input type="range" id="fCp" min="0" max="100" step="5" value="50" aria-label="썸네일에서 보이는 위치"><span id="cpB">아래</span></label><span class="hint" id="cpN" data-x></span><span class="hint">처음 넣은 유튜브나 이미지가 자동으로 쓰입니다 · 가로형 권장</span></div></div>
       </div>
       <div class="w"><b style="font-size:13px">상세 페이지 내용</b> <span class="hint">위에서부터 순서대로 보입니다</span>
         <div class="mods" id="mods"></div>
@@ -342,6 +341,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
           <input type="file" id="slotFile" accept="image/*" hidden><input type="file" id="gridFile" accept="image/*" multiple hidden>
         </div>
       </div>
+      <div class="w"><b class="lb">관련 링크 <span class="hint">기사 · 보도자료 · 공식 페이지 등</span></b><div id="links"></div><button class="btn sm" type="button" id="addLink">+ 링크 추가</button><datalist id="lnList"><option value="관련 기사"><option value="관련 보도"><option value="보도자료"><option value="공식 홈페이지"><option value="유튜브"><option value="인스타그램"><option value="비하인드"></datalist></div>
     </div>
     <div class="foot"><button class="btn" type="button" id="edPreview">미리보기</button><span class="err" id="edErr" role="alert"></span><button class="btn" type="button" id="edCancel">취소</button><button class="btn" type="submit" title="목록에만 반영합니다. 나중에 ‘저장하고 게시’로 한꺼번에 올립니다">적용</button><button class="btn pri" type="button" id="edPub">적용하고 게시</button></div>
   </form>
@@ -422,7 +422,7 @@ const draw=()=>{
  const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='hide'?!!p.hide:(qf==='sec')===!!p.sec))).filter(({p})=>!q||[p.t,p.cl,...catsOf(p),p.ch,p.desc,p.pl,p.full,p.host,p.org,p.what,p.etc].join(' ').toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}${p.hide?' hid':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
-  <img ${p.c?imgSrc(p.c):'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"'}${p.cp!=null?` style="object-position:50% ${+p.cp}%"`:''} alt="" loading="lazy" draggable="false" title="클릭해서 수정">
+  <img ${p.c?imgSrc(p.c):'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"'}${p.cp!=null?` style="object-position:${+p.cp}% ${+p.cp}%"`:''} alt="" loading="lazy" draggable="false" title="클릭해서 수정">
   <div><div class="t">${p.hide?'<span class="hidb">숨김</span>':''}${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}${p.pl?' · '+esc(p.pl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}${p.wip?'<span class="wipb">제작중</span>':''}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm" type="button" data-a="hide" title="메인 목록에서 숨기거나 다시 보이게 합니다">${p.hide?'보이기':'숨김'}</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
@@ -533,7 +533,7 @@ const openEd=i=>{
  XF.forEach(([k,id])=>$(id).value=E[k]||'');$('fCp').value=E.cp!=null?E.cp:50;
  $('fSec').checked=!!E.sec;
  drawLinks(E.links||[]);ins=null;
- $('edErr').textContent='';drawThumb();drawMods();$('enBox').open=false;enStat();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();edDirty=false;
+ $('edErr').textContent='';TC=null;$('fThumb').removeAttribute('src');drawThumb();drawMods();$('enBox').open=false;enStat();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();edDirty=false;
 };
 /* English that no longer matches: its Korean was changed here but the English was not. Unless kept, it is cleared
    on apply, and the automatic translation fills it again after publishing. */
@@ -567,7 +567,14 @@ const linkRow=(n,u)=>'<div class="lk"><input class="ln" list="lnList" placeholde
 const drawLinks=ls=>{$('links').innerHTML=ls.map(l=>linkRow(l[0],l[1])).join('')};
 $('addLink').onclick=()=>{$('links').insertAdjacentHTML('beforeend',linkRow());$('links').lastElementChild.querySelector('.ln').focus();edDirty=true};
 $('links').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.closest('.lk').remove();edDirty=true}});
-const drawThumb=()=>{const im=$('fThumb');im.style.objectPosition=isX()&&E.cp!=null?'50% '+E.cp+'%':'';if(!E.c){im.removeAttribute('src');return}if(staged.has(E.c))im.src=staged.get(E.c).url;else if(MK.isPrivate(E.c))MK.imageURL(E.c).then(u=>im.src=u);else im.src=E.c};
+/* the card is 16:9. Only a photo of another shape is cropped, and only one way: a tall one top/bottom, a wide one left/right.
+   object-position gets the same % for both ways, since the way that isn't cropped ignores it. */
+let TC=null; // the thumbnail last drawn: a different one starts from the middle again
+const placeThumb=()=>{$('fThumb').style.objectPosition=isX()&&E&&E.cp!=null?E.cp+'% '+E.cp+'%':''};
+const cpShow=()=>{const im=$('fThumb'),r=im.naturalWidth/im.naturalHeight/(16/9),on=!!(E&&E.c)&&r>0,crop=on&&Math.abs(r-1)>.03;
+ $('cpW').hidden=!crop;$('cpA').textContent=r>1?'왼쪽':'위';$('cpB').textContent=r>1?'오른쪽':'아래';$('cpN').textContent=on&&!crop?'사진 전체가 보여서 위치를 조절할 필요가 없습니다':''};
+$('fThumb').addEventListener('load',cpShow);
+const drawThumb=()=>{const im=$('fThumb'),c=E.c;if(TC!==null&&TC!==c){delete E.cp;$('fCp').value=50}TC=c;placeThumb();$('cpW').hidden=true;$('cpN').textContent='';if(!c){im.removeAttribute('src');return}if(staged.has(c))im.src=staged.get(c).url;else if(MK.isPrivate(c))MK.imageURL(c).then(u=>{if(E&&E.c===c)im.src=u}).catch(()=>{});else im.src=c;if(im.complete&&im.naturalWidth)cpShow()};
 const TB=$('tb');let ins=null; // where the next block goes (null = at the end)
 const placeTB=()=>{const L=$('mods'),at=ins==null||ins>=E.m.length?null:ins;
  if(at==null){L.after(TB);ins=null}else L.insertBefore(TB,L.children[at]||null);
@@ -646,7 +653,7 @@ $('addGrid').onchange=async e=>{const items=[];for(const f of e.target.files){tr
 $('fThumbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const s=await stage(f,1200);E.c=s.path;drawThumb()}catch(err){$('edErr').textContent=err.message}e.target.value=''};
 $('fThumbYt').onclick=()=>{const y=E.m.find(m=>m[0]==='y');if(!y){$('edErr').textContent='먼저 유튜브 영상을 추가해 주세요';return}E.c=`https://i.ytimg.com/vi/${y[1]}/maxresdefault.jpg`;drawThumb()};
 $('fThumbNone').onclick=()=>{E.c='';delete E.cp;$('fCp').value=50;drawThumb();edDirty=true};
-$('fCp').oninput=()=>{const v=+$('fCp').value;if(v===50)delete E.cp;else E.cp=v;drawThumb()};
+$('fCp').oninput=()=>{const v=+$('fCp').value;if(v===50)delete E.cp;else E.cp=v;placeThumb()};
 $('edCancel').onclick=askClose;
 $('ed').addEventListener('click',e=>{if(e.target===$('ed'))askClose()});
 const readForm=()=>{
