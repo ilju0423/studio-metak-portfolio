@@ -216,7 +216,7 @@ a{color:var(--blue)}
 #list .row.shift{transition:transform .2s cubic-bezier(.2,.7,.3,1)}
 body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 .sheet.isx [data-w],.sheet:not(.isx) [data-x]{display:none!important}
-.f .cpw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.sheet.isx .thumb img{aspect-ratio:16/9}.f .cpw[hidden]{display:none}.f .cpw input{width:130px;height:auto;padding:0;accent-color:var(--blue)}
+.f .cpw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.thumb img{aspect-ratio:16/9}.sheet.isx label:has(#fEtc),.sheet.isx label:has(#xFull){grid-column:1/-1}.f .cpw[hidden]{display:none}.f .cpw input{width:130px;height:auto;padding:0;accent-color:var(--blue)}
 @media(max-width:760px){.top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:6px 10px}.top img,.top .view{flex:none}.top .sp{display:none}.top nav{order:3;flex:1 0 100%;margin:0;gap:0;justify-content:space-between}.top nav button{white-space:nowrap;padding:8px 9px}}
 /* phone editor: each block's buttons get their own line above its content; the bottom buttons share the width */
 @media(max-width:760px){
@@ -301,7 +301,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <div class="w"><b class="lb"><span data-lb="분야|구분">분야</span> <span class="hint" data-w>여러 개 고를 수 있습니다 · 처음 고른 것이 대표 분야</span></b><div class="cats" id="fK"></div></div>
       <label class="w"><span data-lb="프로젝트 설명|전시 설명">프로젝트 설명</span><textarea id="fDesc" rows="3" maxlength="1200" placeholder="짧게 적어 주세요. 줄을 바꾸면 문단이 나뉩니다"></textarea></label>
       <label data-x>장소<input id="xPl" maxlength="80" placeholder="예: 서울 코엑스"></label>
-      <label data-x>행사 공식 이름<input id="xFull" maxlength="160" placeholder="제목과 같으면 비워 두세요"></label>
+      <label data-x>행사명 (공식 이름)<input id="xFull" maxlength="160" placeholder="제목과 같으면 비워 두세요"></label>
       <label data-x>주최<input id="xHost" maxlength="120"></label>
       <label data-x>주관<input id="xOrg" maxlength="160"></label>
       <label class="w" data-x>전시 내용<input id="xWhat" maxlength="200" placeholder="예: AI 버추얼 아티스트 그룹 '시즌'"></label>
@@ -313,7 +313,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <label data-w>수상<input id="fAw" maxlength="80"></label>
       <label><span data-lb="기타|특이사항">기타</span><input id="fEtc" maxlength="120"></label>
       <details class="w enbox" id="enBox"><summary><b>English</b><span class="hint" id="enStat"></span><span class="more">열기</span></summary><div class="enhd"><span class="hint">한글만 쓰고 게시하면, 비어 있는 영어 칸은 1분 안에 자동 번역됩니다. 여기서 직접 고친 내용은 그대로 유지됩니다.</span><button class="btn sm" type="button" id="enAuto">지금 번역해 보기</button></div>
-        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label data-x>Place (장소)<input id="ePl" maxlength="120"></label><label data-x>Event name (행사 공식 이름)<input id="eFull" maxlength="200"></label><label data-x>Host (주최)<input id="eHost" maxlength="200"></label><label data-x>Organizer (주관)<input id="eOrg" maxlength="240"></label><label class="w" data-x>Shown (전시 내용)<input id="eWhat" maxlength="260"></label><label data-w>Client<input id="eCl" maxlength="80"></label><label data-w>Length (분량)<input id="eVol" maxlength="80"></label><label data-w>Channel (채널)<input id="eCh" maxlength="100"></label><label data-w>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
+        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label data-x>Place (장소)<input id="ePl" maxlength="120"></label><label data-x>Event name (행사 공식 이름)<input id="eFull" maxlength="200"></label><label class="w" data-x>Shown (전시 내용)<input id="eWhat" maxlength="260"></label><label data-x>Host (주최)<input id="eHost" maxlength="200"></label><label data-x>Organizer (주관)<input id="eOrg" maxlength="240"></label><label data-w>Client<input id="eCl" maxlength="80"></label><label data-w>Length (분량)<input id="eVol" maxlength="80"></label><label data-w>Channel (채널)<input id="eCh" maxlength="100"></label><label data-w>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
         <p class="hint" style="margin:6px 0 0">본문 글의 영어는 아래 ‘상세 페이지 내용’의 각 글 밑에 있습니다.</p></details>
       <div class="w" id="staleW" hidden style="margin-top:-8px"><label class="stale"><input type="checkbox" id="staleOn" checked><span id="staleT"></span></label></div>
       <label class="w chk" data-w><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
@@ -341,7 +341,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
           <input type="file" id="slotFile" accept="image/*" hidden><input type="file" id="gridFile" accept="image/*" multiple hidden>
         </div>
       </div>
-      <div class="w"><b class="lb">관련 링크 <span class="hint">기사 · 보도자료 · 공식 페이지 등</span></b><div id="links"></div><button class="btn sm" type="button" id="addLink">+ 링크 추가</button><datalist id="lnList"><option value="관련 기사"><option value="관련 보도"><option value="보도자료"><option value="공식 홈페이지"><option value="유튜브"><option value="인스타그램"><option value="비하인드"></datalist></div>
+      <div class="w"><b class="lb"><span data-lb="관련 링크|관련 보도자료">관련 링크</span> <span class="hint">기사 · 보도자료 · 공식 페이지 등</span></b><div id="links"></div><button class="btn sm" type="button" id="addLink">+ 링크 추가</button><datalist id="lnList"><option value="관련 기사"><option value="관련 보도"><option value="보도자료"><option value="공식 홈페이지"><option value="유튜브"><option value="인스타그램"><option value="비하인드"></datalist></div>
     </div>
     <div class="foot"><button class="btn" type="button" id="edPreview">미리보기</button><span class="err" id="edErr" role="alert"></span><button class="btn" type="button" id="edCancel">취소</button><button class="btn" type="submit" title="목록에만 반영합니다. 나중에 ‘저장하고 게시’로 한꺼번에 올립니다">적용</button><button class="btn pri" type="button" id="edPub">적용하고 게시</button></div>
   </form>
@@ -379,9 +379,14 @@ const savedSort=()=>(settings&&settings[DB[KIND].sort])||'';
 const stash=()=>Object.assign(DB[KIND],{P,orig,ord:ordPending,sel:$('ordSel').value});
 const other=()=>DB[isX()?'works':'ex'];
 const otherDirty=()=>{const o=other();return JSON.stringify(o.P)!==o.orig||o.ord};
-const labels=()=>{const x=isX();$('edForm').classList.toggle('isx',x);document.querySelectorAll('[data-lb]').forEach(e=>e.textContent=e.dataset.lb.split('|')[+x]);
+const labels=()=>{const x=isX();formOrder();$('edForm').classList.toggle('isx',x);document.querySelectorAll('[data-lb]').forEach(e=>e.textContent=e.dataset.lb.split('|')[+x]);
  $('addNew').textContent=x?'+ 새 전시':'+ 새 게시글';$('ordLb').textContent=x?'전시 정렬':'메인 정렬';$('q').placeholder=x?'제목 · 장소 · 주최 검색':'제목 · 클라이언트 검색';
  [...$('qf').options].forEach(o=>{if(/^(sec|pub)$/.test(o.value))o.hidden=o.disabled=x})};
+/* the form follows the page it makes. Exhibition page: title, dates, place, text, contents, then the details list and press links.
+   Work page: the details list and links come in the order written in the form above */
+const FORM=document.querySelector('#edForm .f'),FW=[...FORM.children];
+const formOrder=()=>{const of=id=>FW.find(e=>e.contains($(id)));FW.forEach(e=>FORM.appendChild(e));
+ if(isX())['fT','fK','airA','xPl','fDesc','fThumb','mods','xFull','xWhat','xHost','xOrg','fEtc','enBox','staleW','links'].forEach(id=>FORM.appendChild(of(id)))};
 const setKind=k=>{if(k===KIND)return;stash();KIND=k;const d=DB[k];P=d.P;orig=d.orig;ordPending=d.ord;$('ordSel').value=d.sel;$('q').value='';$('qf').value='';closeTrash();labels();draw();if(!dirty())load()};
 const staged=new Map(); // repo path -> {b64,url}
 const imgSrc=p=>staged.has(p)?`src="${staged.get(p).url}"`:MK.src(p);
