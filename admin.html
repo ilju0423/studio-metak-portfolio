@@ -383,10 +383,11 @@ const labels=()=>{const x=isX();formOrder();$('edForm').classList.toggle('isx',x
  $('addNew').textContent=x?'+ 새 전시':'+ 새 게시글';$('ordLb').textContent=x?'전시 정렬':'메인 정렬';$('q').placeholder=x?'제목 · 장소 · 주최 검색':'제목 · 클라이언트 검색';
  [...$('qf').options].forEach(o=>{if(/^(sec|pub)$/.test(o.value))o.hidden=o.disabled=x})};
 /* the form follows the page it makes. Exhibition page: title, dates, place, text, contents, then the details list and press links.
-   Work page: the details list and links come in the order written in the form above */
+   Work page: title, contents, then the details list and links */
 const FORM=document.querySelector('#edForm .f'),FW=[...FORM.children];
 const formOrder=()=>{const of=id=>FW.find(e=>e.contains($(id)));FW.forEach(e=>FORM.appendChild(e));
- if(isX())['fT','fK','airA','xPl','fDesc','fThumb','mods','xFull','xWhat','xHost','xOrg','fEtc','enBox','staleW','links'].forEach(id=>FORM.appendChild(of(id)))};
+ (isX()?['fT','fK','airA','xPl','fDesc','fThumb','mods','xFull','xWhat','xHost','xOrg','fEtc','enBox','staleW','links']
+  :['fT','fK','fSec','fThumb','mods','fDesc','fCl','fVol','perA','fCh','airA','fAw','fEtc','enBox','staleW','links']).forEach(id=>FORM.appendChild(of(id)))};
 const setKind=k=>{if(k===KIND)return;stash();KIND=k;const d=DB[k];P=d.P;orig=d.orig;ordPending=d.ord;$('ordSel').value=d.sel;$('q').value='';$('qf').value='';closeTrash();labels();draw();if(!dirty())load()};
 const staged=new Map(); // repo path -> {b64,url}
 const imgSrc=p=>staged.has(p)?`src="${staged.get(p).url}"`:MK.src(p);
