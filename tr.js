@@ -33,10 +33,13 @@
   // fill p.en = {t,desc,cl,vol,ch,award,etc,ln, and for exhibitions pl,full,host,org,what} and English for text blocks (m[3]); '-' hides a Korean block whose English twin follows it
   async function post(p) {
     const f = ['t', 'desc', 'cl', 'vol', 'ch', 'award', 'etc', 'pl', 'full', 'host', 'org', 'what'], links = (p.links || []).map(l => l[0] || '');
-    const tr = await lines([...f.map(k => p[k] || ''), ...links]);
+    // a field with several lines (the description) is translated line by line, so its paragraphs stay
+    const src = f.map(k => String(p[k] || '').split('\n')), flat = src.flat();
+    const tr = await lines([...flat, ...links]);
     const en = {};
-    f.forEach((k, i) => { if (hasKo(p[k])) en[k] = tr[i]; });
-    if (links.some(hasKo)) en.ln = tr.slice(f.length);
+    let at = 0;
+    f.forEach((k, i) => { const v = tr.slice(at, at += src[i].length).join('\n'); if (hasKo(p[k])) en[k] = v; });
+    if (links.some(hasKo)) en.ln = tr.slice(flat.length);
     p.en = en;
     const mods = p.m || [];
     for (let i = 0; i < mods.length; i++) {

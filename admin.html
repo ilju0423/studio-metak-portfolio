@@ -62,13 +62,13 @@ a{color:var(--blue)}
 .days .d{flex:1;height:100%;display:flex;align-items:flex-end;cursor:default}.days .d i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:0}
 .days .d:hover i{background:#0040bd}.days .d.z i{background:transparent}
 .dax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px}.dmax{position:absolute;top:-2px;left:0;font-size:11px;color:var(--mute)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 28px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:8px 28px}
 .bl{list-style:none;margin:0;padding:0}.bl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 0;font-size:13px}
 .bl .bar{grid-column:1/-1;height:6px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}.bl .v{color:var(--mute);font-variant-numeric:tabular-nums}.bl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt{width:100%;border-collapse:collapse;font-size:13px}.rt th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
 .rt td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.rt td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sttip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;white-space:pre;z-index:99;display:none}
-@media(max-width:760px){.rt .hm{display:none}}
+@media(max-width:760px){.rt .hm{display:none}.panel{padding:20px 16px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px}.tile b{font-size:21px}}
 .panel p.d{margin:0 0 16px;color:var(--mute)}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .f label{display:grid;gap:6px;font-weight:700;font-size:13px}
@@ -104,7 +104,8 @@ a{color:var(--blue)}
 .sheet h2{margin:0 0 16px;font-size:20px}
 .sheet .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17171a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:90;white-space:pre-line;max-width:min(560px,calc(100vw - 32px));text-align:center}
-.toast.err{background:#e5383b;border-radius:14px}
+#ed:not([hidden])~.toast{bottom:auto;top:20px}
+.toast.err{background:#c9252b;color:#fff;font-size:14px;margin:0;border-radius:14px}
 .armed,.btn.armed,.mod .ops button.armed,.gops button.armed{background:#e5383b!important;color:#fff!important;border-color:#e5383b!important;animation:armp .25s}
 .armed svg{display:block;margin:auto}.btn.armed svg{display:inline-block;vertical-align:-2px;margin:0 4px 0 0}
 @keyframes armp{50%{transform:scale(1.08)}}
@@ -121,7 +122,7 @@ a{color:var(--blue)}
 .bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff}
 .f .chk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff5f5;border:1px solid #fbd0d0;border-radius:8px;padding:10px 12px}
 .f .chk input{width:18px;height:18px;padding:0;accent-color:#e5383b}
-.pvw{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;padding:12px 12px 0}
+.pvw{position:fixed;inset:0;z-index:85;background:#2a2b30;display:flex;flex-direction:column;align-items:center;padding:12px 12px 0}
 .pvw .pb{display:flex;align-items:center;gap:8px;color:#fff;width:100%;max-width:1400px;margin-bottom:10px}
 .pvw .pb b{flex:1}
 .pvw .pb .btn{height:32px;color:var(--ink)}
@@ -132,7 +133,9 @@ a{color:var(--blue)}
 .ordw select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font:inherit;font-weight:600;color:var(--ink)}
 /* English */
 .enbox{border:1px solid #d9e3ff;background:#f6f8ff;border-radius:10px;padding:12px 14px}
-.enhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.enhd b{font-size:14px}.enhd .btn{margin-left:auto}
+.enhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.enhd b{font-size:14px}.enb{display:flex;gap:6px;flex-wrap:wrap}
+.f2 label{position:relative}.enre{position:absolute;right:0;top:-5px;width:30px;height:24px;border:0;background:none;color:#4f6bed;font-size:16px;line-height:1;cursor:pointer;border-radius:6px}.enre:hover{background:#e3eaff}.enre:disabled{opacity:.35;cursor:default}
+@media(max-width:760px){.f2{grid-template-columns:minmax(0,1fr)!important}.enre{width:40px;height:30px;top:-8px}}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.f2 .w{grid-column:1/-1}
 .f2 label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
 .f2 input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:14px;color:var(--ink)}
@@ -312,9 +315,9 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <div><b class="lb"><span data-lb="공개일|전시 기간">공개일</span> <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>–</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
       <label data-w>수상<input id="fAw" maxlength="80"></label>
       <label><span data-lb="기타|특이사항">기타</span><input id="fEtc" maxlength="120"></label>
-      <details class="w enbox" id="enBox"><summary><b>English</b><span class="hint" id="enStat"></span><span class="more">열기</span></summary><div class="enhd"><span class="hint">한글만 쓰고 게시하면, 비어 있는 영어 칸은 1분 안에 자동 번역됩니다. 여기서 직접 고친 내용은 그대로 유지됩니다.</span><button class="btn sm" type="button" id="enAuto">지금 번역해 보기</button></div>
-        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label data-x>Place (장소)<input id="ePl" maxlength="120"></label><label data-x>Event name (행사 공식 이름)<input id="eFull" maxlength="200"></label><label class="w" data-x>Shown (전시 내용)<input id="eWhat" maxlength="260"></label><label data-x>Host (주최)<input id="eHost" maxlength="200"></label><label data-x>Organizer (주관)<input id="eOrg" maxlength="240"></label><label data-w>Client<input id="eCl" maxlength="80"></label><label data-w>Length (분량)<input id="eVol" maxlength="80"></label><label data-w>Channel (채널)<input id="eCh" maxlength="100"></label><label data-w>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
-        <p class="hint" style="margin:6px 0 0">본문 글의 영어는 아래 ‘상세 페이지 내용’의 각 글 밑에 있습니다.</p></details>
+      <details class="w enbox" id="enBox"><summary><b>English</b><span class="hint" id="enStat"></span><span class="more">열기</span></summary><div class="enhd"><span class="hint">한글만 쓰고 게시하면, 비어 있는 영어 칸은 1분 안에 자동 번역됩니다. 여기서 직접 고친 내용은 그대로 유지됩니다. 한 칸만 다시 번역하려면 그 칸의 ↻를 누르세요.</span><span class="enb"><button class="btn sm" type="button" id="enAuto">전체 새로 번역</button><button class="btn sm" type="button" id="enClear">영어 모두 지우기</button><button class="btn sm" type="button" id="enUndo" hidden>이전 영어로 되돌리기</button></span></div>
+        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label data-x>Place (장소)<input id="ePl" maxlength="120"></label><label data-x>Event name (행사명)<input id="eFull" maxlength="200"></label><label class="w" data-x>Shown (전시 내용)<input id="eWhat" maxlength="260"></label><label data-x>Host (주최)<input id="eHost" maxlength="200"></label><label data-x>Organizer (주관)<input id="eOrg" maxlength="240"></label><label data-w>Client<input id="eCl" maxlength="80"></label><label data-w>Length (분량)<input id="eVol" maxlength="80"></label><label data-w>Channel (채널)<input id="eCh" maxlength="100"></label><label data-w>Awards<input id="eAw" maxlength="100"></label><label class="w"><span data-lb="Notes (기타)|Notes (특이사항)">Notes (기타)</span><input id="eEtc" maxlength="160"></label></div>
+        <p class="hint">본문 글의 영어는 ‘상세 페이지 내용’의 각 글 바로 밑에 있습니다.</p></details>
       <div class="w" id="staleW" hidden style="margin-top:-8px"><label class="stale"><input type="checkbox" id="staleOn" checked><span id="staleT"></span></label></div>
       <label class="w chk" data-w><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
       <div class="w"><b style="font-size:13px">썸네일</b>
@@ -350,7 +353,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <div class="pvw" id="pvw" hidden><div class="pb"><b>미리보기 · 아직 게시되지 않았습니다</b><button class="btn" type="button" id="pvPc" aria-pressed="true">PC</button><button class="btn" type="button" id="pvMo" aria-pressed="false">모바일</button><button class="btn" type="button" id="pvX">닫기</button></div><iframe id="pvf" title="미리보기"></iframe></div>
 
 <!-- bump ?v= when config.js / sha.js / store.js / tr.js change -->
-<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261222"></script><script src="tr.js?v=20261222"></script>
+<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261222"></script><script src="tr.js?v=20261222b"></script>
 <script>
 {
 const WCATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'], XCATS=['해외','국내'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
@@ -531,7 +534,7 @@ const readRng=(a,b,old,sep,name)=>{const x=getYmd(a),y=getYmd(b);if(x===false||y
  return fmt(x)+(y&&fmt(y)!==fmt(x)?sep+fmt(y):'')};
 const openEd=i=>{
  EI=i;E=i<0?isX()?{id:'x'+Date.now().toString(36),t:'',k:'',per:'',pl:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:{id:'n'+Date.now().toString(36),t:'',k:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
- E0=i<0?null:JSON.parse(JSON.stringify(P[i]));$('staleOn').checked=true;
+ E0=i<0?null:JSON.parse(JSON.stringify(P[i]));$('staleOn').checked=true;enReset();
  $('edTitle').textContent=isX()?(i<0?'새 전시':'전시 수정'):i<0?'새 게시글':'게시글 수정';
  fillEn();
  $('fT').value=E.t;kSel=catsOf(E);drawCats();$('fDesc').value=E.desc||'';$('fCl').value=E.cl||'';$('fVol').value=E.vol||'';$('fCh').value=E.ch||'';$('fAw').value=E.award||'';$('fEtc').value=E.etc||'';
@@ -687,13 +690,33 @@ const applyEd=()=>{if(!readForm())return false;
 $('edForm').addEventListener('submit',e=>{e.preventDefault();if(applyEd())toast('적용했습니다. "저장하고 게시"를 눌러야 사이트에 반영됩니다')});
 $('edPub').onclick=()=>{if(applyEd())$('publish').onclick()};
 $('addNew').onclick=()=>openEd(-1);
-$('enAuto').onclick=async()=>{const b=$('enAuto');readForm();
- const has=EN.some(([k,id])=>$(id).value.trim())||E.m.some(m=>m[0]==='t'&&m[3]&&m[3]!=='-');
- if(has&&!armed(b,'영어 내용 덮어쓰기'))return;disarm();
- b.disabled=true;b.textContent='번역 중…';
- try{await mkTr.post(E);fillEn();drawMods();enStat();toast('영어로 번역했습니다. 확인하고 고친 뒤 적용해 주세요')}
- catch(e){toast('자동 번역을 지금은 쓸 수 없습니다. 몇 분~몇 시간 뒤 다시 누르거나 영어 칸에 직접 입력해 주세요.\n('+e.message+')',7000,1)}
- b.disabled=false;b.textContent='영어 자동 번역'};
+/* ---------- English: translate again, clear, undo. Body texts keep their English in x[3]. ---------- */
+let enOld=null; // the English before the last of these buttons, for 되돌리기
+const enSnap=()=>({f:EN.map(([k,id])=>$(id).value),ln:E.en&&E.en.ln,x:texts(E).map(x=>[plain(x[1]),x.slice(2)])});
+const enShow=()=>{drawMods();enStat();edDirty=true;$('enUndo').hidden=!enOld};
+const enReset=()=>{enOld=null;$('enUndo').hidden=true};
+const setLn=ln=>{const en={...(E.en||{})};if(ln)en.ln=ln;else delete en.ln;if(Object.keys(en).length)E.en=en;else delete E.en};
+// what the boxes say right now, on a copy (works even before the required boxes are filled in)
+const koNow=()=>{const c=JSON.parse(JSON.stringify(E));EN.forEach(([k])=>c[k]=$(KO[k]).value.trim());c.links=[...$('links').querySelectorAll('.lk')].map(r=>[r.querySelector('.ln').value.trim(),r.querySelector('.lu').value.trim()]).filter(l=>l[0]||l[1]).map(l=>[l[0]||'바로가기',l[1]]);return c};
+const enAny=()=>EN.some(([k,id])=>$(id).value.trim())||texts(E).some(x=>x[3]&&x[3]!=='-');
+const enBusy=on=>{['enAuto','enClear','enUndo'].forEach(id=>$(id).disabled=on);document.querySelectorAll('.enre').forEach(b=>b.disabled=on);if(!on&&E)enStat()};
+const enFail=e=>toast(/fetch|429|403/.test(e.message)?'무료 번역 서비스가 잠시 막혀 있습니다. 지금 영어는 그대로 있습니다.\n기다리지 않으려면 ‘영어 모두 지우기’를 누르고 게시하세요. 막힘이 풀리면 자동으로 채워집니다.':'번역하지 못했습니다. 지금 영어는 그대로 있습니다.\n('+e.message+')',9000,1);
+$('enAuto').onclick=async()=>{const b=$('enAuto');if(enAny()&&!armed(b,'지금 영어를 지우고 번역'))return;disarm();
+ const me=E,was=enSnap(),c=koNow();enBusy(true);b.textContent='번역 중…';
+ try{await mkTr.post(c);if(E!==me)return;
+  enOld=was;EN.forEach(([k,id])=>$(id).value=(c.en||{})[k]||'');setLn(c.en&&c.en.ln);
+  const cx=texts(c);texts(E).forEach((x,i)=>{const y=cx[i];if(!y||plain(y[1])!==plain(x[1]))return;x.length=Math.min(x.length,3);if(y[3]){if(x.length<3)x[2]='center';x[3]=y[3]}});
+  enShow();toast('새로 번역했습니다. 확인한 뒤 적용해 주세요')}
+ catch(e){enFail(e)}finally{b.textContent='전체 새로 번역';enBusy(false)}};
+$('enClear').onclick=()=>{if(!enAny()){toast('지울 영어가 없습니다');return}if(!armed($('enClear'),'정말 모두 지우기'))return;
+ enOld=enSnap();EN.forEach(([k,id])=>$(id).value='');setLn(null);texts(E).forEach(x=>{x.length=Math.min(x.length,3)});enShow();toast('영어를 모두 지웠습니다. 게시하면 1분 안에 자동으로 다시 번역됩니다',4000)};
+$('enUndo').onclick=()=>{const o=enOld;if(!o)return;EN.forEach(([k,id],i)=>$(id).value=o.f[i]);setLn(o.ln);
+ const left=[...o.x];texts(E).forEach(x=>{const i=left.findIndex(y=>y[0]===plain(x[1]));if(i>=0){const [y]=left.splice(i,1);x.splice(2,x.length,...y[1])}});
+ enOld=null;enShow();toast('이전 영어로 되돌렸습니다')};
+// one box: ↻ next to its name
+EN.forEach(([k,id])=>{const l=$(id).closest('label'),b=document.createElement('button');b.type='button';b.className='enre';b.textContent='↻';b.title='이 칸만 다시 번역';b.setAttribute('aria-label',KON[k]+' 영어만 다시 번역');l.appendChild(b);
+ b.onclick=async e=>{e.preventDefault();const me=E,ko=$(KO[k]).value.trim();if(!mkTr.hasKo(ko)){toast('번역할 한글이 없는 칸입니다');return}const was=enSnap();enBusy(true);
+  try{const v=(await mkTr.lines(ko.split('\n'))).join('\n');if(E!==me)return;enOld=was;$(id).value=v;enShow()}catch(x){enFail(x)}finally{enBusy(false)}}});
 
 /* ---------- preview: the real portfolio page in a frame, showing the post being edited ---------- */
 const local=p=>staged.has(p)?staged.get(p).url:p;

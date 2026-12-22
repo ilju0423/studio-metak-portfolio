@@ -81,6 +81,7 @@ button{font:inherit;cursor:pointer}
 .pv .hd p{margin:2px 0 0;font-size:13px;color:#bbb}
 .pv .x{position:fixed;top:16px;right:20px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:28px;line-height:1;z-index:3}
 .pv .x:hover{background:rgba(255,255,255,.12)}
+.xv .x{background:rgba(17,17,17,.6)}.xv .x:hover{background:rgba(70,70,70,.9)}
 .cnv{background:#fff;color:#191919}
 .cnv>*{display:block}
 .m-i{margin:0 auto;padding:0}
@@ -494,7 +495,7 @@ const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
 const applyLang=()=>{document.documentElement.lang=L;drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
- const q=$('sq');if(q){const w=L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
+ const q=$('sq');if(q){const w=L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=innerWidth<=760?(L==='en'?'Search':'검색'):w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ss={set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -664,9 +665,9 @@ const showEx=id=>{if(!CO)return;const all=(CO.exhibitions||[]).filter(x=>!x.hide
  if(!again||html!==exHtml){$('xvIn').innerHTML=html;exHtml=html}if(again)return;
  $('xv').hidden=false;$('xv').scrollTop=0;document.body.style.overflow='hidden';document.title=exT(x)+' · Studio Meta-K';$('xvClose').focus({preventScroll:true})};
 let exHtml='';
-const closeEx=()=>{if(!ex)return;if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}ex=null;exHtml='';MK.track.end();$('xv').hidden=true;$('xvIn').innerHTML='';document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(exFrom&&exFrom.isConnected)exFrom.focus({preventScroll:true});if(/^#e-/.test(location.hash))history.pushState('',document.title,SEC==='works'?base():'#exhibitions')};
+const closeEx=()=>{if(!ex)return;if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}ex=null;exHtml='';MK.track.end();$('xv').hidden=true;$('xvIn').innerHTML='';document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(exFrom&&exFrom.isConnected)exFrom.focus({preventScroll:true});if(/^#e-/.test(location.hash))history.replaceState('',document.title,SEC==='works'?base():'#exhibitions')};
 $('xvClose').onclick=()=>closeEx();
-$('xvIn').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+$('xvIn').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)swap(b.dataset.go)});
 $('xv').addEventListener('click',e=>{if(e.target===$('xv'))closeEx()});
 document.addEventListener('keydown',e=>{if(!ex||!gate.hidden)return;if(e.key==='Escape')closeEx();const d={ArrowLeft:0,ArrowRight:1}[e.key];if(d!==undefined)$('xvIn').querySelectorAll('[data-go]')[d].click()});
 // exhibitions live in the private repo behind the PIN (exhibitions.json, edited in admin.html "전시 관리")
@@ -725,8 +726,10 @@ const show=id=>{
  $('pv').hidden=false;document.body.style.overflow='hidden';if(!again)$('pv').scrollTop=0;
  document.title=tx(p,'t')+' · Studio Meta-K';
 };
-const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,SEC==='works'?base():'#'+SEC)};
-const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);location.hash='p-'+P[(i+d+P.length)%P.length].id};
+const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.replaceState('',document.title,SEC==='works'?base():'#'+SEC)};
+// previous / next replaces the open post, so the browser's Back always returns to the list
+const swap=h=>{history.replaceState('',document.title,'#'+h.replace(/^#/,''));route()};
+const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);swap('p-'+P[(i+d+P.length)%P.length].id)};
 const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m){if(ex)closeEx();if(!sq())setSec('works');show(m[1]);return}if(open)close(true);
  const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x){if(!sq())setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
