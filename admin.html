@@ -667,7 +667,9 @@ $('publish').onclick=async()=>{
  const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>mapPaths(m,x=>(used.add(x),x)))});
  const todo=[...staged.keys()].filter(k=>used.has(k));
  try{
-  let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await MK.putBase64(p,staged.get(p).b64,'Upload image');}
+  let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);const st=staged.get(p);if(st.up)continue;
+   // 422 = this image is already there (an earlier try got that far): names are random, so it is the same picture
+   try{await MK.putBase64(p,st.b64,'Upload image')}catch(e){if(e.status!==422)throw e}st.up=true}
   busy(true,'게시글 저장 중…');
   let res;await MK.updateJSON(D.file,cur=>(res=mergeWorks(JSON.parse(orig),P,cur)).list,isX()?'Update exhibitions':'Update portfolio');
   const others=JSON.stringify(res.list)!==JSON.stringify(P);P=res.list;
