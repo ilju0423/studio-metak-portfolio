@@ -369,7 +369,8 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 .ex h3{margin:12px 0 2px;font-size:16px;line-height:1.4;font-weight:700;word-break:keep-all}
 .ex:hover h3{text-decoration:underline;text-underline-offset:3px}
 .ex p{margin:0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 12px}
-#grid.exs{gap:36px 20px}
+#grid.exs,.grid.exs{gap:36px 20px}
+.sgrp{grid-column:1/-1}.sgrp+.sgrp{margin-top:20px}.sgrp h2{margin:0 0 14px;font-size:15px;font-weight:800}.sgrp h2 small{margin-left:6px;font-weight:600;color:var(--mute)}
 /* MOU, awards, patents: one row each, grouped by year */
 #grid.rows{display:block}
 .yrs{display:grid;grid-template-columns:140px minmax(0,1fr);border-top:1px solid var(--line)}
@@ -403,7 +404,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 @media(max-width:860px){.xv .wrap{padding:calc(env(safe-area-inset-top) + 10px) 16px 48px}.xi{margin:28px -16px 0}.xi .np{aspect-ratio:16/9}
  .yrs{grid-template-columns:minmax(0,1fr)}.yrs h2{font-size:22px;padding:16px 0 2px}
  .rw{grid-template-columns:minmax(0,1fr) auto;padding:11px 0}.rw>*{grid-column:1}.rw .th{grid-column:2;grid-row:1/span 3;width:84px;height:48px}.rw .lk{padding:2px 0;justify-self:start}.rw>i{display:none}}
-@media(max-width:600px){#grid.exs{gap:20px 10px}.ex .ph{border-radius:8px}.ex h3{font-size:13px;margin-top:8px}.ex p{font-size:11px;display:block}.ex p span{display:block}.ex .np{font-size:14px;padding:10px}.rw b{font-size:14px}.rw span{font-size:13px}.xv .ds{font-size:14px}.xv .dp{font-size:13px}}
+@media(max-width:600px){#grid.exs,.grid.exs{gap:20px 10px}.ex .ph{border-radius:8px}.ex h3{font-size:13px;margin-top:8px}.ex p{font-size:11px;display:block}.ex p span{display:block}.ex .np{font-size:14px;padding:10px}.rw b{font-size:14px}.rw span{font-size:13px}.xv .ds{font-size:14px}.xv .dp{font-size:13px}}
 </style>
 </head>
 <body>
@@ -493,7 +494,7 @@ const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
 const applyLang=()=>{document.documentElement.lang=L;drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
- const q=$('sq');if(q){const w=SEC==='works'?I('search'):L==='en'?'Search':'검색';q.placeholder=w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
+ const q=$('sq');if(q){const w=L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ss={set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -620,7 +621,13 @@ const en=()=>L==='en';
 const SUBS={mou:['국내','해외','대학 · 연구'],awards:['영화제','AI 공모전','기업 · 기술'],patents:['특허','상표'],exhibitions:['해외','국내']};
 const SUBEN={'국내':'Korea','해외':'Overseas','대학 · 연구':'Universities','영화제':'Film festivals','AI 공모전':'AI contests','기업 · 기술':'Business · Tech','특허':'Patents','상표':'Trademarks'};
 const secList=()=>{const a=(CO&&CO[SEC]||[]).filter(x=>!x.hide);return SEC==='exhibitions'&&EXSORT?sorted(a,EXSORT):a};
-const secHit=()=>{const q=sq();return secList().filter(x=>q?norm([...Object.values(x),...Object.values(x.en||{})].filter(v=>typeof v==='string').join(' ')).includes(q):sub==='전체'||x.k===sub)};
+const secTxt=x=>norm([...Object.values(x),...Object.values(x.en||{})].filter(v=>typeof v==='string').join(' '));
+const secHit=()=>{const q=sq();return secList().filter(x=>q?secTxt(x).includes(q):sub==='전체'||x.k===sub)};
+// a search looks through works and exhibitions together, whichever tab it starts from (that tab's results come first)
+const exFind=q=>{const a=(CO&&CO.exhibitions||[]).filter(x=>!x.hide&&secTxt(x).includes(q));return EXSORT?sorted(a,EXSORT):a};
+const drawSearch=q=>{const w=sorted(P.filter(p=>hit(p,q))),x=exFind(q),grp=(k,l,c,f)=>l.length?`<section class="sgrp"><h2>${k}<small>${l.length}</small></h2><div class="grid ${c}">${l.map(f).join('')}</div></section>`:'';
+ const a=[grp('WORKS',w,'',card),grp('EXHIBITIONS',x,'exs',exCard)];if(SEC!=='works')a.reverse();
+ $('grid').className='grid';$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),w.length+x.length)}</p>`+(a.join('')||`<p class="empty">${I('none')}</p>`)};
 const drawSecs=()=>{$('secs').innerHTML=SECS.map(([k,ko,e])=>`<a href="#${k}"${k===SEC?' aria-current="page"':''}>${en()?e:ko}</a>`).join('')};
 const drawSecTabs=()=>{$('tabs').innerHTML=['전체',...SUBS[SEC]].map(c=>`<button role="tab" type="button" aria-selected="${c===sub}" data-c="${c}">${c==='전체'?I('all'):en()?SUBEN[c]:c}<small>${c==='전체'?secList().length:secList().filter(x=>x.k===c).length}</small></button>`).join('')};
 const exT=x=>tx(x,'t'), exP=x=>tx(x,'pl');
@@ -633,7 +640,7 @@ const rowOf={
  mou:x=>`<b>${esc(x.n)}${x.c!=='한국'?`<small>${esc(x.c)}</small>`:''}</b><span>${esc(x.w)}</span><i></i>${lk(x.url)}`,
  awards:x=>{const p=x.p&&P.find(p=>p.id===x.p);return `<b>${esc(x.a)}${x.film?`<small>${esc(x.film)}</small>`:''}</b><span>${esc(x.ev)}${x.by?' · '+esc(x.by):''}</span>${p?`<a class="th" href="#p-${esc(p.id)}" aria-label="${esc(tx(p,'t'))}"><img ${MK.src(p.c)} alt="" loading="lazy"></a>`:'<i></i>'}${lk(x.url)}`},
  patents:x=>`<b>${esc(x.t)}</b><span>${esc(x.k==='상표'?(en()?'Trademark':'상표 등록 '+x.n+'건'):(en()?(x.s==='기술이전'?'Licensed patent':'Registered patent'):(x.s==='기술이전'?'기술이전 특허':'등록 특허')))}${x.no?' · '+esc(x.no):''}</span><i></i><i></i>`};
-const drawSec=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);let h='';const g=$('grid');
+const drawSec=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);if(q&&SEC==='exhibitions'){secHtml='';return drawSearch(q)}let h='';const g=$('grid');
  if(!CO)h=SEC==='exhibitions'?'<div class="pc sk" aria-hidden="true"></div>'.repeat(6):'';
  else{const a=secHit();h=q?`<p class="sres">${I('res')(esc($('sq').value.trim()),a.length)}</p>`:'';
   if(!a.length)h+=`<p class="empty">${I('none')}</p>`;
@@ -643,7 +650,7 @@ const drawSec=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);let 
    if(SEC==='patents'&&!q&&sub!=='상표'&&CO.pending)h+=`<p class="pend">${en()?CO.pending+' more patent applications pending':'이 밖에 특허 '+CO.pending+'건을 출원 중입니다.'}</p>`}}
  g.className='grid '+(SEC==='exhibitions'?'exs':'rows');if(h!==secHtml||!g.innerHTML){g.innerHTML=h;secHtml=h}};
 const setSec=k=>{if(SEC===k)return;SEC=k;sub='전체';secHtml='';if($('sq').value){$('sq').value='';$('sX').hidden=true}applyLang();drawTabs();drawGrid();scrollTo(0,0)};
-const showEx=id=>{if(!CO)return;const all=(CO.exhibitions||[]).filter(x=>!x.hide);let l=secHit();if(!l.some(x=>x.id===id))l=all;const i=l.findIndex(x=>x.id===id);if(i<0)return closeEx();
+const showEx=id=>{if(!CO)return;const all=(CO.exhibitions||[]).filter(x=>!x.hide);let l=sq()?exFind(sq()):SEC==='exhibitions'?secHit():all;if(!l.some(x=>x.id===id))l=all;const i=l.findIndex(x=>x.id===id);if(i<0)return closeEx();
  const x=l[i],e=en();const again=!!ex&&ex.id===id;if(!ex)exFrom=document.activeElement;ex=x;if(!again&&!PREVIEW)MK.track.view(id);const go=d=>'e-'+l[(i+d+l.length)%l.length].id;
  const ar=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
  const rows=[[e?'Event':'행사명',tx(x,'full')!==exT(x)?tx(x,'full'):''],[e?'Shown':'전시 내용',tx(x,'what')],[e?'Host':'주최',tx(x,'host')],[e?'Organizer':'주관',tx(x,'org')],[e?'Notes':'특이사항',tx(x,'etc')]].filter(r=>r[1]);
@@ -657,19 +664,19 @@ const showEx=id=>{if(!CO)return;const all=(CO.exhibitions||[]).filter(x=>!x.hide
  if(!again||html!==exHtml){$('xvIn').innerHTML=html;exHtml=html}if(again)return;
  $('xv').hidden=false;$('xv').scrollTop=0;document.body.style.overflow='hidden';document.title=exT(x)+' · Studio Meta-K';$('xvClose').focus({preventScroll:true})};
 let exHtml='';
-const closeEx=()=>{if(!ex)return;if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}ex=null;exHtml='';MK.track.end();$('xv').hidden=true;$('xvIn').innerHTML='';document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(exFrom&&exFrom.isConnected)exFrom.focus({preventScroll:true});if(/^#e-/.test(location.hash))history.pushState('',document.title,'#exhibitions')};
+const closeEx=()=>{if(!ex)return;if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}ex=null;exHtml='';MK.track.end();$('xv').hidden=true;$('xvIn').innerHTML='';document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(exFrom&&exFrom.isConnected)exFrom.focus({preventScroll:true});if(/^#e-/.test(location.hash))history.pushState('',document.title,SEC==='works'?base():'#exhibitions')};
 $('xvClose').onclick=()=>closeEx();
 $('xvIn').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 $('xv').addEventListener('click',e=>{if(e.target===$('xv'))closeEx()});
 document.addEventListener('keydown',e=>{if(!ex||!gate.hidden)return;if(e.key==='Escape')closeEx();const d={ArrowLeft:0,ArrowRight:1}[e.key];if(d!==undefined)$('xvIn').querySelectorAll('[data-go]')[d].click()});
 // exhibitions live in the private repo behind the PIN (exhibitions.json, edited in admin.html "전시 관리")
-const setCO=l=>{CO={exhibitions:l};if(SEC!=='works'){drawTabs();drawGrid()}if(ex||/^#e-/.test(location.hash))route()};
+const setCO=l=>{CO={exhibitions:l};if(SEC!=='works'){drawTabs();drawGrid()}else if(sq())drawGrid();if(ex||/^#e-/.test(location.hash))route()};
 const loadCompany=async()=>{const pc=pcache(),c=pc.ex;if(pc.exSort)EXSORT=pc.exSort;let seen='';if(!CO&&Array.isArray(c)){seen=JSON.stringify(c);setCO(c)}
  try{const l=await MK.getJSON('exhibitions.json',[]),t=JSON.stringify(l);psave('ex',l);pruneWith('ex',t);if(t!==seen||!CO)setCO(l)}catch(e){console.warn('exhibitions',e)}};
 // images kept on this device are dropped once neither list uses them, so wait until both lists are in
 const listText={};const pruneWith=(k,t)=>{listText[k]=t;if(listText.works!=null&&listText.ex!=null)MK.prune(listText.works+listText.ex)};
 const drawGrid=()=>{if(SEC!=='works')return drawSec();secHtml='';$('grid').className='grid';if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
- if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
+ if(q)return drawSearch(q);
  // the heart tab is always newest first, whatever order the main page uses
  const list=cur==='♥'?sorted(liked(),'new'):sorted(P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(SEC!=='works'){sub=b.dataset.c;drawSecTabs();drawSec();return}picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
@@ -718,10 +725,10 @@ const show=id=>{
  $('pv').hidden=false;document.body.style.overflow='hidden';if(!again)$('pv').scrollTop=0;
  document.title=tx(p,'t')+' · Studio Meta-K';
 };
-const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
+const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,SEC==='works'?base():'#'+SEC)};
 const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);location.hash='p-'+P[(i+d+P.length)%P.length].id};
-const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m){if(ex)closeEx();setSec('works');show(m[1]);return}if(open)close(true);
- const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x){setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
+const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m){if(ex)closeEx();if(!sq())setSec('works');show(m[1]);return}if(open)close(true);
+ const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x){if(!sq())setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 $('pvClose').onclick=()=>close();
 $('pvPrev').onclick=()=>step(-1);$('pvNext').onclick=()=>step(1);
