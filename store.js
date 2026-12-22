@@ -105,7 +105,7 @@
     // lazy list-card covers (.pc) are fetched only when they come near the screen.
     hydrate(root) {
       (root || document).querySelectorAll('img[data-priv]').forEach(im => {
-        if (lazy && im.loading === 'lazy' && im.closest('.pc')) { if (!im.__mkq) { im.__mkq = 1; lazy.observe(im); } return; }
+        if (lazy && im.loading === 'lazy' && im.closest('.pc,.ex')) { if (!im.__mkq) { im.__mkq = 1; lazy.observe(im); } return; }
         loadPriv(im);
       });
     },

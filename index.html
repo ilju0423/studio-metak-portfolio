@@ -351,6 +351,59 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
  .srch input{height:34px;font-size:16px;padding:0 30px 0 32px}
  .srch svg{left:10px;width:15px;height:15px}
 }
+/* company sections: WORKS | MOU | AWARDS | 특허 | EXHIBITIONS */
+.secs{display:flex;align-self:flex-end;margin:0 0 5px 12px}
+.secs a{position:relative;padding:4px 15px;font-weight:700;font-size:14px;letter-spacing:.01em;color:var(--mute);text-decoration:none;white-space:nowrap}
+.secs a+a::before{content:'';position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-left:1.5px solid #cfcfcf}
+.secs a:hover,.secs a[aria-current]{color:var(--ink)}
+.secs a[aria-current]::after{content:'';position:absolute;left:15px;right:15px;bottom:-1px;height:2px;background:var(--ink)}
+@media(max-width:960px){.side{flex-wrap:wrap}.secs{order:9;flex:1 0 100%;margin:0 0 -6px -15px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.secs::-webkit-scrollbar{display:none}}
+@media(max-width:600px){.side{row-gap:4px}.secs{margin:2px -16px 0;padding:0 1px}.secs a{font-size:13px;padding:8px 13px}.secs a[aria-current]::after{left:13px;right:13px;bottom:4px}}
+/* exhibitions: photo, title, date / place */
+.ex{display:block;color:var(--ink);text-decoration:none}
+.ex .ph{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#15161a}
+.ex .ph img,.ex .np{width:100%;height:100%}
+.ex .ph img{display:block;object-fit:cover;transition:transform .6s}
+.ex:hover .ph img,.ex:focus-visible .ph img{transform:scale(1.04)}
+.np{display:flex;align-items:flex-end;padding:18px;color:#fff;font-size:clamp(17px,1.7vw,24px);font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
+.ex h3{margin:12px 0 2px;font-size:16px;line-height:1.4;font-weight:700;word-break:keep-all}
+.ex:hover h3{text-decoration:underline;text-underline-offset:3px}
+.ex p{margin:0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 12px}
+#grid.exs{gap:36px 20px}
+/* MOU, awards, patents: one row each, grouped by year */
+#grid.rows{display:block}
+.yrs{display:grid;grid-template-columns:140px minmax(0,1fr);border-top:1px solid var(--line)}
+.yrs:first-child{border-top:0}
+.yrs h2{margin:0;padding:18px 0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.yrs ul{list-style:none;margin:0;padding:6px 0}
+.rw{display:grid;grid-template-columns:56px minmax(0,5fr) minmax(0,6fr) 92px 44px;gap:2px 20px;align-items:center;padding:12px 0;min-height:62px}
+.rw+.rw{border-top:1px solid #f0f0f0}
+.rw time{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.rw b{font-size:16px;line-height:1.4;word-break:keep-all}.rw b small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
+.rw span{color:#4d4d4d;line-height:1.45;word-break:keep-all}
+.rw .lk{color:var(--blue);font-weight:600;font-size:13px;text-decoration:none}.rw .lk:hover{text-decoration:underline}
+.rw .th{display:block;height:44px;border-radius:5px;overflow:hidden;background:#eee}.rw .th img{width:100%;height:100%;object-fit:cover;display:block}
+.pend{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
+/* exhibition page */
+.xv .wrap{padding-top:26px}
+.xn{display:flex;align-items:center;gap:6px;color:#fff;margin-left:-12px;font-size:15px;font-variant-numeric:tabular-nums}
+.xn button{width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}.xn button:hover{background:rgba(255,255,255,.12)}
+.xv h2{margin:14px 0 0;color:#fff;font-size:clamp(24px,2.7vw,38px);line-height:1.25;font-weight:600;letter-spacing:-.015em;word-break:keep-all}
+.xv .dp{margin:10px 0 0;color:#aaa;font-size:15px;display:flex;flex-wrap:wrap;gap:0 16px}
+.xv .ds{margin:26px 0 0;color:#e6e6e6;font-size:16px;line-height:1.7;max-width:44em;word-break:keep-all}
+.xv .ds+.ds{margin-top:10px}
+.xv .cnv.xc{background:none;color:#e6e6e6;margin-top:44px;display:grid;gap:14px}
+.xc .m-i{width:100%}.xc .m-i.nb{padding:0}.xc .m-t{padding:14px 0;font-size:16px;max-width:none}.xc .m-t.ttl{padding:22px 0 0;font-size:20px;color:#fff}.xc .m-t.m-q{padding:36px 8%;color:#fff}.xc .m-t a{color:#8fb4ff}.xc .m-s{margin:14px 0;border-color:#333}.xc .m-sp{height:36px}.xc .m-i img{max-height:90vh;object-fit:contain}
+.xi{margin:44px 0 0;display:grid;gap:14px;justify-items:center}
+.xi img{display:block;max-width:100%;width:auto;height:auto;max-height:86vh}.xi img.w{width:100%;max-height:none}
+.xi .np{width:100%;aspect-ratio:16/7;background:#1c1e24;font-size:clamp(24px,4vw,56px);padding:clamp(20px,3vw,44px)}
+.xv .dl{margin-top:36px;padding-top:24px;border-top:1px solid #333}
+.xv .prs{margin-top:30px;padding-top:24px;border-top:1px solid #333;color:#fff}.prs h3{margin:0 0 8px;font-size:16px}.prs ul{list-style:none;margin:0;padding:0}.prs a{display:inline-block;padding:6px 0;color:#8fb4ff;text-decoration:none}.prs a:hover{text-decoration:underline}
+.xv :focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:860px){.xv .wrap{padding:calc(env(safe-area-inset-top) + 10px) 16px 48px}.xi{margin:28px -16px 0}.xi .np{aspect-ratio:16/9}
+ .yrs{grid-template-columns:minmax(0,1fr)}.yrs h2{font-size:22px;padding:16px 0 2px}
+ .rw{grid-template-columns:minmax(0,1fr) auto;padding:11px 0}.rw>*{grid-column:1}.rw .th{grid-column:2;grid-row:1/span 3;width:84px;height:48px}.rw .lk{padding:2px 0;justify-self:start}.rw>i{display:none}}
+@media(max-width:600px){#grid.exs{gap:20px 10px}.ex .ph{border-radius:8px}.ex h3{font-size:13px;margin-top:8px}.ex p{font-size:11px;display:block}.ex p span{display:block}.ex .np{font-size:14px;padding:10px}.rw b{font-size:14px}.rw span{font-size:13px}.xv .ds{font-size:14px}.xv .dp{font-size:13px}}
 </style>
 </head>
 <body>
@@ -376,6 +429,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   <div class="side">
     <img class="av" src="avatar.png" alt="Studio Meta-K 홈" id="homeLogo" role="button" tabindex="0" style="cursor:pointer">
     <h1>Studio Meta-K</h1>
+    <nav class="secs" id="secs" aria-label="메뉴"></nav>
     <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="sq" placeholder="작업 검색" aria-label="작업 검색" enterkeyhint="search" autocomplete="off"><button type="button" id="sX" aria-label="검색어 지우기" hidden>×</button></label>
     <div class="lang" role="group" aria-label="Language"><button type="button" data-l="ko">KO</button><button type="button" data-l="en">EN</button></div>
   </div>
@@ -402,8 +456,13 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   </div>
 </div>
 
+<div class="pv xv" id="xv" hidden role="dialog" aria-modal="true" aria-labelledby="xvT">
+  <button class="x" id="xvClose" type="button" aria-label="닫기">×</button>
+  <div class="wrap" id="xvIn"></div>
+</div>
+
 <!-- bump ?v= when config.js / sha.js / store.js change -->
-<script src="config.js?v=20261214"></script><script src="sha.js?v=20261214"></script><script src="store.js?v=20261214"></script>
+<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261222"></script>
 <script>
 {
 let P=[], ALL=P;
@@ -433,8 +492,8 @@ const cats=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||
 const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
-const applyLang=()=>{document.documentElement.lang=L;document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
- const q=$('sq');if(q){q.placeholder=I('search');q.setAttribute('aria-label',I('search'))}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
+const applyLang=()=>{document.documentElement.lang=L;drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ const q=$('sq');if(q){const w=SEC==='works'?I('search'):L==='en'?'Search':'검색';q.placeholder=w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ss={set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -549,21 +608,76 @@ const sorted=(list,force)=>{const s=force||SORT;if(!s)return list;const a=[...li
  if(s==='new')a.sort((x,y)=>dkey(y)-dkey(x));else if(s==='old')a.sort((x,y)=>dkey(x)-dkey(y));else if(s==='name')a.sort((x,y)=>tx(x,'t').replace(/^[\[(<'"‘]+/,'').localeCompare(tx(y,'t').replace(/^[\[(<'"‘]+/,''),L));return a};
 const card=p=>`<a class="pc" href="#p-${esc(p.id)}" data-id="${esc(p.id)}"><img ${MK.src(p.c)} alt="" loading="lazy"><span class="y">${p.sec?'<b class="cf">CONFIDENTIAL</b>':''}${yr(p)}</span>${hb(p)}<div class="cap"><span class="ks">${cats(p).map(k=>`<span class="k">${esc(kn(k))}</span>`).join('')}</span><h3>${esc(tx(p,'t'))}</h3><div class="g">${esc(tx(p,'cl'))}</div></div></a>`;
 const liked=()=>P.filter(p=>mine(p.id));
-const drawTabs=()=>{$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?I('all'):c==='♥'?I('liked'):kn(c)}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>cats(p).includes(c)).length}</small></button>`).join('')};
+const drawTabs=()=>{if(SEC!=='works')return drawSecTabs();$('tabs').innerHTML=CATS.map(c=>`<button role="tab" type="button" aria-selected="${c===cur}" data-c="${c}">${c==='전체'?I('all'):c==='♥'?I('liked'):kn(c)}<small>${c==='전체'?P.length:c==='♥'?liked().length:P.filter(p=>cats(p).includes(c)).length}</small></button>`).join('')};
 const norm=v=>String(v||'').toLowerCase().replace(/\s+/g,'');
 const sq=()=>norm($('sq').value);
 const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,p.vol,p.ch,p.per,p.air,p.award,p.etc,...Object.values(p.en||{}).flat()].join(' ')).includes(q);
 let LOADING=false;
-const drawGrid=()=>{if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
+/* ---------- company sections (MOU, awards, patents, exhibitions) ---------- */
+let SEC='works',sub='전체',CO=null,secHtml='',ex=null,exFrom=null;
+const SECS=[['works','WORKS','WORKS'],['mou','MOU','MOU'],['awards','AWARDS','AWARDS'],['patents','특허','PATENTS'],['exhibitions','EXHIBITIONS','EXHIBITIONS']].filter(s=>['works','exhibitions'].includes(s[0])); // MOU, AWARDS and 특허 are built but hidden for now: add their keys here to show them
+const en=()=>L==='en';
+const SUBS={mou:['국내','해외','대학 · 연구'],awards:['영화제','AI 공모전','기업 · 기술'],patents:['특허','상표'],exhibitions:['해외','국내']};
+const SUBEN={'국내':'Korea','해외':'Overseas','대학 · 연구':'Universities','영화제':'Film festivals','AI 공모전':'AI contests','기업 · 기술':'Business · Tech','특허':'Patents','상표':'Trademarks'};
+const secList=()=>{const a=(CO&&CO[SEC]||[]).filter(x=>!x.hide);return SEC==='exhibitions'&&EXSORT?sorted(a,EXSORT):a};
+const secHit=()=>{const q=sq();return secList().filter(x=>q?norm([...Object.values(x),...Object.values(x.en||{})].filter(v=>typeof v==='string').join(' ')).includes(q):sub==='전체'||x.k===sub)};
+const drawSecs=()=>{$('secs').innerHTML=SECS.map(([k,ko,e])=>`<a href="#${k}"${k===SEC?' aria-current="page"':''}>${en()?e:ko}</a>`).join('')};
+const drawSecTabs=()=>{$('tabs').innerHTML=['전체',...SUBS[SEC]].map(c=>`<button role="tab" type="button" aria-selected="${c===sub}" data-c="${c}">${c==='전체'?I('all'):en()?SUBEN[c]:c}<small>${c==='전체'?secList().length:secList().filter(x=>x.k===c).length}</small></button>`).join('')};
+const exT=x=>tx(x,'t'), exP=x=>tx(x,'pl');
+// "2025.09.26 – 2025.09.27" is shown as "2025.09.26 – 09.27"
+const exD=x=>dash(x.per).replace(/^(\d{4}\.)(.*? – )\1/,'$1$2');
+let EXSORT='';
+const exCard=x=>`<a class="ex" href="#e-${esc(x.id)}"><div class="ph">${x.c?`<img ${MK.src(x.c)} alt="" loading="lazy"${x.cp!=null?` style="object-position:50% ${+x.cp}%"`:''}>`:`<div class="np">${esc(exP(x)||exT(x))}</div>`}</div><h3>${esc(exT(x))}</h3><p><span>${esc(exD(x))}</span><span>${esc(exP(x))}</span></p></a>`;
+const lk=u=>u?`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${en()?'Article':'기사'}</a>`:'<i></i>';
+const rowOf={
+ mou:x=>`<b>${esc(x.n)}${x.c!=='한국'?`<small>${esc(x.c)}</small>`:''}</b><span>${esc(x.w)}</span><i></i>${lk(x.url)}`,
+ awards:x=>{const p=x.p&&P.find(p=>p.id===x.p);return `<b>${esc(x.a)}${x.film?`<small>${esc(x.film)}</small>`:''}</b><span>${esc(x.ev)}${x.by?' · '+esc(x.by):''}</span>${p?`<a class="th" href="#p-${esc(p.id)}" aria-label="${esc(tx(p,'t'))}"><img ${MK.src(p.c)} alt="" loading="lazy"></a>`:'<i></i>'}${lk(x.url)}`},
+ patents:x=>`<b>${esc(x.t)}</b><span>${esc(x.k==='상표'?(en()?'Trademark':'상표 등록 '+x.n+'건'):(en()?(x.s==='기술이전'?'Licensed patent':'Registered patent'):(x.s==='기술이전'?'기술이전 특허':'등록 특허')))}${x.no?' · '+esc(x.no):''}</span><i></i><i></i>`};
+const drawSec=()=>{const q=sq();$('tabs').classList.toggle('searching',!!q);let h='';const g=$('grid');
+ if(!CO)h=SEC==='exhibitions'?'<div class="pc sk" aria-hidden="true"></div>'.repeat(6):'';
+ else{const a=secHit();h=q?`<p class="sres">${I('res')(esc($('sq').value.trim()),a.length)}</p>`:'';
+  if(!a.length)h+=`<p class="empty">${I('none')}</p>`;
+  else if(SEC==='exhibitions')h+=a.map(exCard).join('');
+  else{const by=new Map();a.forEach(x=>{const y=x.d.slice(0,4);by.set(y,[...(by.get(y)||[]),x])});
+   h+=[...by].map(([y,l])=>`<section class="yrs"><h2>${y}</h2><ul>${l.map(x=>`<li class="rw"><time datetime="${x.d}">${x.d.slice(5).replace('-','.')}</time>${rowOf[SEC](x)}</li>`).join('')}</ul></section>`).join('');
+   if(SEC==='patents'&&!q&&sub!=='상표'&&CO.pending)h+=`<p class="pend">${en()?CO.pending+' more patent applications pending':'이 밖에 특허 '+CO.pending+'건을 출원 중입니다.'}</p>`}}
+ g.className='grid '+(SEC==='exhibitions'?'exs':'rows');if(h!==secHtml||!g.innerHTML){g.innerHTML=h;secHtml=h}};
+const setSec=k=>{if(SEC===k)return;SEC=k;sub='전체';secHtml='';if($('sq').value){$('sq').value='';$('sX').hidden=true}applyLang();drawTabs();drawGrid();scrollTo(0,0)};
+const showEx=id=>{if(!CO)return;const all=(CO.exhibitions||[]).filter(x=>!x.hide);let l=secHit();if(!l.some(x=>x.id===id))l=all;const i=l.findIndex(x=>x.id===id);if(i<0)return closeEx();
+ const x=l[i],e=en();const again=!!ex&&ex.id===id;if(!ex)exFrom=document.activeElement;ex=x;if(!again&&!PREVIEW)MK.track.view(id);const go=d=>'e-'+l[(i+d+l.length)%l.length].id;
+ const ar=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const rows=[[e?'Event':'행사명',tx(x,'full')!==exT(x)?tx(x,'full'):''],[e?'Shown':'전시 내용',tx(x,'what')],[e?'Host':'주최',tx(x,'host')],[e?'Organizer':'주관',tx(x,'org')],[e?'Notes':'특이사항',tx(x,'etc')]].filter(r=>r[1]);
+ const ms=x.m||[],body=ms.map((m,k)=>mod(m,x,k)).join('')||(x.c?mod(['i',x.c,0,0,0],{t:'',m:[]},0):`<div class="np">${esc(exP(x)||exT(x))}</div>`);
+ const html=`<div class="xn"><button type="button" data-go="${go(-1)}" aria-label="${e?'Previous':'이전 전시'}">${ar('m15 5-7 7 7 7')}</button><span>${i+1} / ${l.length}</span><button type="button" data-go="${go(1)}" aria-label="${e?'Next':'다음 전시'}">${ar('m9 5 7 7-7 7')}</button></div>
+  <h2 id="xvT">${esc(exT(x))}</h2><p class="dp"><span>${esc(exD(x))}</span><span>${esc(exP(x))}</span></p>${tx(x,'desc').split('\n').filter(Boolean).map(t=>`<p class="ds">${esc(t)}</p>`).join('')}
+  <div class="${body.startsWith('<div class="np"')?'xi':'cnv xc'}">${body}</div>
+  ${rows.length?`<dl class="dl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:''}
+  ${(l=>l.length?`<div class="prs"><h3>${e?'Press':'관련 보도자료'}</h3><ul>${l.map((k,i)=>`<li><a href="${esc(k[1])}" target="_blank" rel="noopener">${esc(e&&(x.en&&x.en.ln&&x.en.ln[i]||LNK[k[0]])||k[0])} ↗</a></li>`).join('')}</ul></div>`:'')(x.links||[])}`;
+ // a refresh of the list must not rebuild an open post: that would restart its videos
+ if(!again||html!==exHtml){$('xvIn').innerHTML=html;exHtml=html}if(again)return;
+ $('xv').hidden=false;$('xv').scrollTop=0;document.body.style.overflow='hidden';document.title=exT(x)+' · Studio Meta-K';$('xvClose').focus({preventScroll:true})};
+let exHtml='';
+const closeEx=()=>{if(!ex)return;if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}ex=null;exHtml='';MK.track.end();$('xv').hidden=true;$('xvIn').innerHTML='';document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(exFrom&&exFrom.isConnected)exFrom.focus({preventScroll:true});if(/^#e-/.test(location.hash))history.pushState('',document.title,'#exhibitions')};
+$('xvClose').onclick=()=>closeEx();
+$('xvIn').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+$('xv').addEventListener('click',e=>{if(e.target===$('xv'))closeEx()});
+document.addEventListener('keydown',e=>{if(!ex||!gate.hidden)return;if(e.key==='Escape')closeEx();const d={ArrowLeft:0,ArrowRight:1}[e.key];if(d!==undefined)$('xvIn').querySelectorAll('[data-go]')[d].click()});
+// exhibitions live in the private repo behind the PIN (exhibitions.json, edited in admin.html "전시 관리")
+const setCO=l=>{CO={exhibitions:l};if(SEC!=='works'){drawTabs();drawGrid()}if(ex||/^#e-/.test(location.hash))route()};
+const loadCompany=async()=>{const pc=pcache(),c=pc.ex;if(pc.exSort)EXSORT=pc.exSort;let seen='';if(!CO&&Array.isArray(c)){seen=JSON.stringify(c);setCO(c)}
+ try{const l=await MK.getJSON('exhibitions.json',[]),t=JSON.stringify(l);psave('ex',l);pruneWith('ex',t);if(t!==seen||!CO)setCO(l)}catch(e){console.warn('exhibitions',e)}};
+// images kept on this device are dropped once neither list uses them, so wait until both lists are in
+const listText={};const pruneWith=(k,t)=>{listText[k]=t;if(listText.works!=null&&listText.ex!=null)MK.prune(listText.works+listText.ex)};
+const drawGrid=()=>{if(SEC!=='works')return drawSec();secHtml='';$('grid').className='grid';if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q){const list=sorted(P.filter(p=>hit(p,q)));$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),list.length)}</p>`+(list.length?list.map(card).join(''):`<p class="empty">${I('none')}</p>`);return}
  // the heart tab is always newest first, whatever order the main page uses
  const list=cur==='♥'?sorted(liked(),'new'):sorted(P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(SEC!=='works'){sub=b.dataset.c;drawSecTabs();drawSec();return}picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
 $('sX').onclick=()=>{$('sq').value='';$('sX').hidden=true;drawGrid();$('sq').focus()};
 applyLang();
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(L===b.dataset.l)return;L=b.dataset.l;try{localStorage.setItem('mk_lang',L)}catch(e){}applyLang();drawTabs();drawGrid();if(open)show(open.id)});
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(L===b.dataset.l)return;L=b.dataset.l;try{localStorage.setItem('mk_lang',L)}catch(e){}applyLang();drawTabs();drawGrid();if(open)show(open.id);if(ex)showEx(ex.id)});
 autoTab();drawTabs();drawGrid();
 
 /* ---------- project view ---------- */
@@ -606,12 +720,13 @@ const show=id=>{
 };
 const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}$('pv').hidden=true;document.body.classList.remove('pv-open');$('cnv').innerHTML='';cnvHtml='';MK.track.end();open=null;document.body.style.overflow='';document.title='Studio Meta-K Portfolio';if(!silent&&location.hash)history.pushState('',document.title,base())};
 const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);location.hash='p-'+P[(i+d+P.length)%P.length].id};
-const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m)show(m[1]);else if(open)close(true)};
-window.addEventListener('hashchange',route);
+const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m){if(ex)closeEx();setSec('works');show(m[1]);return}if(open)close(true);
+ const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x){setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
+window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 $('pvClose').onclick=()=>close();
 $('pvPrev').onclick=()=>step(-1);$('pvNext').onclick=()=>step(1);
 // Meta-K logos go home: close the project, clear search, back to the top of the list
-const goHome=()=>{if(open)close();if($('sq').value){$('sq').value='';$('sX').hidden=true;drawGrid()}scrollTo({top:0,behavior:'smooth'})};
+const goHome=()=>{if(open)close();if(SEC!=='works'){history.pushState('',document.title,base());route()}if($('sq').value){$('sq').value='';$('sX').hidden=true;drawGrid()}scrollTo({top:0,behavior:'smooth'})};
 ['pvTop','pvHome','homeLogo'].forEach(id=>{const el=$(id);el.addEventListener('click',goHome);el.addEventListener('keydown',e=>{if(e.key==='Enter')goHome()})});
 $('pvHeart').onclick=()=>{if(open)toggleHeart(open.id)};
 $('pv').addEventListener('click',e=>{if(e.target===$('pv')||e.target.classList.contains('wrap'))close()});
@@ -630,14 +745,14 @@ const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();d
 const PCK='mk_pcache';
 const pcache=()=>{try{return JSON.parse(localStorage.getItem(PCK)||'null')||{}}catch(e){return {}}};
 const psave=(k,v)=>{try{const c=pcache();c[k]=v;localStorage.setItem(PCK,JSON.stringify(c))}catch(e){}};
-const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}}}catch(e){console.warn('settings',e)}};
-const loadProjects=async()=>{MK.track.visit();let seen='';const c=pcache();
+const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}const x=st.exSort||'';psave('exSort',x);if(x!==EXSORT){EXSORT=x;drawGrid()}}}catch(e){console.warn('settings',e)}};
+const loadProjects=async()=>{MK.track.visit();loadCompany();let seen='';const c=pcache();
  if(!ALL.length&&Array.isArray(c.list)&&c.list.length){if(c.sort)SORT=c.sort;ALL=c.list;seen=JSON.stringify(c.list);redraw();if(!open)route()}
- LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){const t=JSON.stringify(list);psave('list',list);MK.prune(t);if(t!==seen){ALL=list;redraw();if(!open)route()}}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
-window.addEventListener('mk-logout',()=>{try{localStorage.removeItem(PCK)}catch(e){}if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];redraw();showGate(1)});
+ LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){const t=JSON.stringify(list);psave('list',list);pruneWith('works',t);if(t!==seen){ALL=list;redraw();if(!open)route()}}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
+window.addEventListener('mk-logout',()=>{try{localStorage.removeItem(PCK)}catch(e){}if(PREVIEW||!pin)return;pin='';code='';ALL=P=[];CO=null;closeEx();redraw();showGate(1)});
 /* start: ask for the PIN once per device */
 (async()=>{
- if(PREVIEW){document.body.classList.add('preview');ALL=P=[PREVIEW];show(PREVIEW.id);return}
+ if(PREVIEW){document.body.classList.add('preview');if(PREVIEW._x){CO={exhibitions:[PREVIEW]};SEC='exhibitions';showEx(PREVIEW.id);return}ALL=P=[PREVIEW];show(PREVIEW.id);return}
  if(!pin){showGate(1);return}
  unlockCode();loadSettings();loadHearts();loadProjects()
 })();

@@ -215,6 +215,9 @@ a{color:var(--blue)}
 #list .row.drag{position:relative;z-index:5;cursor:grabbing;box-shadow:0 12px 32px rgba(0,0,0,.2);border-radius:8px}
 #list .row.shift{transition:transform .2s cubic-bezier(.2,.7,.3,1)}
 body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
+.sheet.isx [data-w],.sheet:not(.isx) [data-x]{display:none!important}
+.f .cpw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.f .cpw input{width:130px;height:auto;padding:0;accent-color:var(--blue)}
+@media(max-width:760px){.top{flex-wrap:wrap;height:auto;padding:8px 12px;gap:6px 10px}.top img,.top .view{flex:none}.top .sp{display:none}.top nav{order:3;flex:1 0 100%;margin:0;gap:0;justify-content:space-between}.top nav button{white-space:nowrap;padding:8px 9px}}
 </style>
 </head>
 <body>
@@ -232,7 +235,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
   <a class="view" href="./">← 포트폴리오 보기</a>
-  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">게시글 관리</button><button type="button" data-v="stats" aria-selected="false">방문 통계</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
+  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">WORK 관리</button><button type="button" data-v="ex" aria-selected="false">전시 관리</button><button type="button" data-v="stats" aria-selected="false">방문 통계</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
 </header>
 
@@ -241,7 +244,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <button class="btn pri" id="addNew" type="button">+ 새 게시글</button>
     <input type="search" id="q" placeholder="제목 · 클라이언트 검색" aria-label="검색">
     <select id="qf" aria-label="보기"><option value="">전체 게시글</option><option value="sec">🔒 대외비만</option><option value="pub">일반만</option><option value="hide">숨김만</option></select>
-    <label class="ordw" title="포트폴리오 메인에 보이는 순서">메인 정렬 <select id="ordSel" aria-label="메인 정렬"><option value="">직접 정한 순서</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label>
+    <label class="ordw" title="사이트에 보이는 순서"><span id="ordLb">메인 정렬</span> <select id="ordSel" aria-label="메인 정렬"><option value="">직접 정한 순서</option><option value="new">최신순</option><option value="old">오래된순</option><option value="name">이름순</option></select></label>
   </div>
   <div class="bar bar2">
     <span class="status" id="count">불러오는 중…</span>
@@ -280,22 +283,27 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
     <h2 id="edTitle">게시글 수정</h2>
     <div class="f">
       <label class="w">제목<input id="fT" required maxlength="120"></label>
-      <div class="w"><b class="lb">분야 <span class="hint">여러 개 고를 수 있습니다 · 처음 고른 것이 대표 분야</span></b><div class="cats" id="fK"></div></div>
-      <label class="w">프로젝트 설명<textarea id="fDesc" rows="3" maxlength="600" placeholder="어떤 작업인지 짧게 적어 주세요"></textarea></label>
-      <label>클라이언트<input id="fCl" maxlength="60"></label>
-      <label>분량<input id="fVol" maxlength="60" placeholder="예: 30초 × 3편 · 러닝타임 12분"></label>
-      <div class="w"><b class="lb">제작 기간 <span class="hint">시작 – 끝 (한 달짜리면 끝은 비워 두세요)</span></b><div class="rng"><span id="perA"></span><i>–</i><span id="perB"></span><label class="wipc"><input type="checkbox" id="perWip"> 제작중</label></div><span class="hint old" id="perOld"></span></div>
-      <label>채널<input id="fCh" maxlength="80" list="chList" placeholder="예: KBS · 유튜브"><datalist id="chList"></datalist></label>
-      <div><b class="lb">공개일 <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>–</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
-      <label>수상<input id="fAw" maxlength="80"></label>
-      <label>기타<input id="fEtc" maxlength="120"></label>
+      <div class="w"><b class="lb"><span data-lb="분야|구분">분야</span> <span class="hint" data-w>여러 개 고를 수 있습니다 · 처음 고른 것이 대표 분야</span></b><div class="cats" id="fK"></div></div>
+      <label class="w"><span data-lb="프로젝트 설명|전시 설명">프로젝트 설명</span><textarea id="fDesc" rows="3" maxlength="1200" placeholder="짧게 적어 주세요. 줄을 바꾸면 문단이 나뉩니다"></textarea></label>
+      <label data-x>장소<input id="xPl" maxlength="80" placeholder="예: 서울 코엑스"></label>
+      <label data-x>행사 공식 이름<input id="xFull" maxlength="160" placeholder="제목과 같으면 비워 두세요"></label>
+      <label data-x>주최<input id="xHost" maxlength="120"></label>
+      <label data-x>주관<input id="xOrg" maxlength="160"></label>
+      <label class="w" data-x>전시 내용<input id="xWhat" maxlength="200" placeholder="예: AI 버추얼 아티스트 그룹 '시즌'"></label>
+      <label data-w>클라이언트<input id="fCl" maxlength="60"></label>
+      <label data-w>분량<input id="fVol" maxlength="60" placeholder="예: 30초 × 3편 · 러닝타임 12분"></label>
+      <div class="w" data-w><b class="lb">제작 기간 <span class="hint">시작 – 끝 (한 달짜리면 끝은 비워 두세요)</span></b><div class="rng"><span id="perA"></span><i>–</i><span id="perB"></span><label class="wipc"><input type="checkbox" id="perWip"> 제작중</label></div><span class="hint old" id="perOld"></span></div>
+      <label data-w>채널<input id="fCh" maxlength="80" list="chList" placeholder="예: KBS · 유튜브"><datalist id="chList"></datalist></label>
+      <div><b class="lb"><span data-lb="공개일|전시 기간">공개일</span> <span class="hint">기간이면 끝 날짜도</span></b><div class="rng"><span id="airA"></span><i>–</i><span id="airB"></span></div><span class="hint old" id="airOld"></span></div>
+      <label data-w>수상<input id="fAw" maxlength="80"></label>
+      <label><span data-lb="기타|특이사항">기타</span><input id="fEtc" maxlength="120"></label>
       <details class="w enbox" id="enBox"><summary><b>English</b><span class="hint" id="enStat"></span><span class="more">열기</span></summary><div class="enhd"><span class="hint">한글만 쓰고 게시하면, 비어 있는 영어 칸은 1분 안에 자동 번역됩니다. 여기서 직접 고친 내용은 그대로 유지됩니다.</span><button class="btn sm" type="button" id="enAuto">지금 번역해 보기</button></div>
-        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (프로젝트 설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label>Client<input id="eCl" maxlength="80"></label><label>Length (분량)<input id="eVol" maxlength="80"></label><label>Channel (채널)<input id="eCh" maxlength="100"></label><label>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
+        <div class="f2"><label class="w">Title<input id="eT" maxlength="160"></label><label class="w">About (설명)<textarea id="eDesc" rows="3" maxlength="900"></textarea></label><label data-x>Place (장소)<input id="ePl" maxlength="120"></label><label data-x>Event name (행사 공식 이름)<input id="eFull" maxlength="200"></label><label data-x>Host (주최)<input id="eHost" maxlength="200"></label><label data-x>Organizer (주관)<input id="eOrg" maxlength="240"></label><label class="w" data-x>Shown (전시 내용)<input id="eWhat" maxlength="260"></label><label data-w>Client<input id="eCl" maxlength="80"></label><label data-w>Length (분량)<input id="eVol" maxlength="80"></label><label data-w>Channel (채널)<input id="eCh" maxlength="100"></label><label data-w>Awards<input id="eAw" maxlength="100"></label><label class="w">Notes (기타)<input id="eEtc" maxlength="160"></label></div>
         <p class="hint" style="margin:6px 0 0">본문 글의 영어는 아래 ‘상세 페이지 내용’의 각 글 밑에 있습니다.</p></details>
-      <label class="w chk"><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
+      <label class="w chk" data-w><input type="checkbox" id="fSec"> <span>🔒 대외비</span><span class="hint">체크하면 카드 왼쪽 위에 작은 “CONFIDENTIAL” 표시가 붙습니다</span></label>
       <div class="w"><b class="lb">관련 링크 <span class="hint">기사 · 보도자료 · 공식 페이지 등</span></b><div id="links"></div><button class="btn sm" type="button" id="addLink">+ 링크 추가</button><datalist id="lnList"><option value="관련 기사"><option value="관련 보도"><option value="보도자료"><option value="공식 홈페이지"><option value="유튜브"><option value="인스타그램"><option value="비하인드"></datalist></div>
       <div class="w"><b style="font-size:13px">썸네일</b>
-        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><span class="hint">처음 넣은 유튜브나 이미지가 자동으로 쓰입니다 · 가로형 권장</span></div></div>
+        <div class="thumb"><img id="fThumb" alt=""><div style="display:grid;gap:8px"><label class="btn sm" style="cursor:pointer">이미지 올리기<input type="file" id="fThumbFile" accept="image/*" hidden></label><button class="btn sm" type="button" id="fThumbYt">첫 유튜브 영상 썸네일 쓰기</button><button class="btn sm" type="button" id="fThumbNone" data-x>썸네일 비우기 (장소 이름 카드)</button><label class="cpw" id="cpW" data-x>보이는 위치 <span>위</span><input type="range" id="fCp" min="0" max="100" step="5" value="50" aria-label="썸네일에서 보이는 위치"><span>아래</span></label><span class="hint">처음 넣은 유튜브나 이미지가 자동으로 쓰입니다 · 가로형 권장</span></div></div>
       </div>
       <div class="w"><b style="font-size:13px">상세 페이지 내용</b> <span class="hint">위에서부터 순서대로 보입니다</span>
         <div class="mods" id="mods"></div>
@@ -326,10 +334,10 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <div class="pvw" id="pvw" hidden><div class="pb"><b>미리보기 · 아직 게시되지 않았습니다</b><button class="btn" type="button" id="pvPc" aria-pressed="true">PC</button><button class="btn" type="button" id="pvMo" aria-pressed="false">모바일</button><button class="btn" type="button" id="pvX">닫기</button></div><iframe id="pvf" title="미리보기"></iframe></div>
 
 <!-- bump ?v= when config.js / sha.js / store.js / tr.js change -->
-<script src="config.js?v=20261214"></script><script src="sha.js?v=20261214"></script><script src="store.js?v=20261214"></script><script src="tr.js?v=20261214"></script>
+<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261222"></script><script src="tr.js?v=20261222"></script>
 <script>
 {
-const CATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
+const WCATS=['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타'], XCATS=['해외','국내'];const KOLD={'IP · 드라마 · 영화':'IP','방송 · OTT':'방송 · 영화','뮤직비디오':'MV'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,ms=2600,err)=>{const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)};
@@ -345,7 +353,20 @@ const sha=s=>window.mkSha256(s);
 const yid=s=>(String(s).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
 const busy=(on,msg)=>{$('prog').hidden=!on;if(msg)$('prog').textContent=msg};
 
-let P=[], orig='[]', settings=null;
+/* WORK and exhibitions share the list and the editor below; each keeps its own data and unsaved changes.
+   P / orig / ordPending always belong to the one on screen (KIND); the other waits in DB. */
+let P=[], orig='[]', settings=null, KIND='works';
+const DB={works:{file:'projects.json',sort:'sort',P:[],orig:'[]',ord:false,sel:''},ex:{file:'exhibitions.json',sort:'exSort',P:[],orig:'[]',ord:false,sel:''}};
+const isX=()=>KIND==='ex';
+const cats=()=>isX()?XCATS:WCATS;
+const savedSort=()=>(settings&&settings[DB[KIND].sort])||'';
+const stash=()=>Object.assign(DB[KIND],{P,orig,ord:ordPending,sel:$('ordSel').value});
+const other=()=>DB[isX()?'works':'ex'];
+const otherDirty=()=>{const o=other();return JSON.stringify(o.P)!==o.orig||o.ord};
+const labels=()=>{const x=isX();$('edForm').classList.toggle('isx',x);document.querySelectorAll('[data-lb]').forEach(e=>e.textContent=e.dataset.lb.split('|')[+x]);
+ $('addNew').textContent=x?'+ 새 전시':'+ 새 게시글';$('ordLb').textContent=x?'전시 정렬':'메인 정렬';$('q').placeholder=x?'제목 · 장소 · 주최 검색':'제목 · 클라이언트 검색';
+ [...$('qf').options].forEach(o=>{if(/^(sec|pub)$/.test(o.value))o.hidden=o.disabled=x})};
+const setKind=k=>{if(k===KIND)return;stash();KIND=k;const d=DB[k];P=d.P;orig=d.orig;ordPending=d.ord;$('ordSel').value=d.sel;$('q').value='';$('qf').value='';labels();draw();if(!dirty())load()};
 const staged=new Map(); // repo path -> {b64,url}
 const imgSrc=p=>staged.has(p)?`src="${staged.get(p).url}"`:MK.src(p);
 const thumbTag=p=>/.mp4$/i.test(p)?`<video ${imgSrc(p)} muted loop autoplay playsinline></video>`:`<img ${imgSrc(p)} alt="">`;
@@ -355,7 +376,7 @@ const start=async()=>{
  if(!MK.ready){$('count').textContent='저장소 연결 정보를 찾을 수 없습니다';return}
  if(MK.loggedIn('admin'))enter();else{$('lock').hidden=false;$('lockPin').focus()}
 };
-const enter=async()=>{$('lock').hidden=true;try{settings=await MK.getJSON('settings.json',{})}catch(e){settings={}}load()};
+const enter=async()=>{$('lock').hidden=true;try{settings=await MK.getJSON('settings.json',{})}catch(e){settings={}}load();loadOther()};
 // the API stopped accepting this session (12 hours passed, or the admin PIN was changed)
 window.addEventListener('mk-logout',()=>{$('lock').hidden=false;$('lockErr').textContent='다시 로그인해 주세요';$('lockPin').value='';$('lockPin').focus()});
 $('lockForm').addEventListener('submit',e=>e.preventDefault());
@@ -375,22 +396,25 @@ const ordered=rows=>{const v=$('ordSel').value;if(!v)return rows;const a=[...row
 // touching the order (drag / arrows) turns the sorted view into a hand-made order; saved with 저장하고 게시
 let ordPending=false;
 const toManual=()=>{if(!$('ordSel').value)return;P=ordered(P);$('ordSel').value='';ordPending=true;draw();toast('직접 정한 순서로 바뀌었습니다. ‘저장하고 게시’를 누르면 메인에 반영됩니다')};
-const load=async()=>{try{$('ordSel').value=(settings&&settings.sort)||'';P=await MK.getJSON('projects.json',[]);orig=JSON.stringify(P);draw()}catch(e){$('count').textContent='불러오기 실패: '+e.message}};
+const load=async()=>{const k=KIND;try{const l=await MK.getJSON(DB[k].file,[]);
+ if(k!==KIND||dirty())return; // switched tabs or started editing while it was loading
+ $('ordSel').value=savedSort();P=l;orig=JSON.stringify(P);draw()}catch(e){if(k===KIND)$('count').textContent='불러오기 실패: '+e.message}};
+const loadOther=async()=>{const o=DB.ex;if(KIND==='ex')return;try{const l=await MK.getJSON(o.file,[]);if(KIND==='ex'||JSON.stringify(o.P)!==o.orig)return;o.P=l;o.orig=JSON.stringify(l);o.sel=(settings&&settings[o.sort])||''}catch(e){}};
 const dirty=()=>JSON.stringify(P)!==orig||ordPending;
 const draw=()=>{
  const q=$('q').value.trim().toLowerCase(),qf=$('qf').value, om=Object.fromEntries(JSON.parse(orig).map(p=>[p.id,JSON.stringify(p)]));
- const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='hide'?!!p.hide:(qf==='sec')===!!p.sec))).filter(({p})=>!q||(p.t+' '+(p.cl||'')+' '+catsOf(p).join(' ')+' '+(p.ch||'')+' '+(p.desc||'')).toLowerCase().includes(q));
+ const rows=ordered(P.map((p,i)=>({p,i}))).filter(({p})=>(!qf||(qf==='hide'?!!p.hide:(qf==='sec')===!!p.sec))).filter(({p})=>!q||[p.t,p.cl,...catsOf(p),p.ch,p.desc,p.pl,p.full,p.host,p.org,p.what,p.etc].join(' ').toLowerCase().includes(q));
  $('list').innerHTML=rows.map(({p,i})=>`<div class="row${om[p.id]!==JSON.stringify(p)?' chg':''}${p.sec?' sec':''}${p.hide?' hid':''}" data-i="${i}" data-id="${esc(p.id)}">
   <div class="mv"><span class="grip" title="잡고 끌어서 순서 바꾸기" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/><circle cx="8" cy="14" r="1.6"/></svg></span><div class="ar"><button type="button" data-a="up" aria-label="위로">▲</button><button type="button" data-a="down" aria-label="아래로">▼</button></div></div>
-  <img ${imgSrc(p.c)} alt="" loading="lazy" draggable="false" title="클릭해서 수정">
-  <div><div class="t">${p.hide?'<span class="hidb">숨김</span>':''}${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}</div></div>
+  <img ${p.c?imgSrc(p.c):'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"'}${p.cp!=null?` style="object-position:50% ${+p.cp}%"`:''} alt="" loading="lazy" draggable="false" title="클릭해서 수정">
+  <div><div class="t">${p.hide?'<span class="hidb">숨김</span>':''}${p.sec?'<span class="secb">🔒 대외비</span>':''}${esc(p.t)}</div><div class="s">${esc(catsOf(p).join(' / '))}${p.cl?' · '+esc(p.cl):''}${p.pl?' · '+esc(p.pl):''}</div></div>
   <div class="s c3">${esc(p.per||'')}${p.wip?'<span class="wipb">제작중</span>':''}</div>
   <div class="acts"><button class="btn sm" type="button" data-a="edit">수정</button><button class="btn sm" type="button" data-a="hide" title="메인 목록에서 숨기거나 다시 보이게 합니다">${p.hide?'보이기':'숨김'}</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`).join('')||'<div style="padding:24px;color:var(--mute)">게시글이 없습니다.</div>';
- $('count').textContent=`총 ${P.length}개 · 대외비 ${P.filter(p=>p.sec).length}개 · 숨김 ${P.filter(p=>p.hide).length}개`;
- const d=dirty();$('publish').disabled=!d;$('revert').setAttribute('aria-hidden',!d);$('revert').tabIndex=d?0:-1;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':'';
+ $('count').textContent=`총 ${P.length}개${isX()?'':' · 대외비 '+P.filter(p=>p.sec).length+'개'} · 숨김 ${P.filter(p=>p.hide).length}개`;
+ const d=dirty();$('publish').disabled=!d;$('revert').setAttribute('aria-hidden',!d);$('revert').tabIndex=d?0:-1;$('pend').textContent=d?'게시하지 않은 변경이 있습니다':otherDirty()?(isX()?'WORK':'전시')+' 쪽에 게시하지 않은 변경이 있습니다':'';
 };
-$('ordSel').onchange=async()=>{const v=$('ordSel').value,prev=(settings&&settings.sort)||'';ordPending=false;draw();$('ordSel').disabled=true;
- try{settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.sort=v;else delete s.sort;return s},'Main page order: '+(v||'manual'));toast('메인 정렬을 바꿨습니다: '+ORD[v])}
+$('ordSel').onchange=async()=>{const v=$('ordSel').value,prev=savedSort(),sk=DB[KIND].sort;ordPending=false;draw();$('ordSel').disabled=true;
+ try{settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s[sk]=v;else delete s[sk];return s},(sk==='sort'?'Main page':'Exhibition')+' order: '+(v||'manual'));toast('정렬을 바꿨습니다: '+ORD[v])}
  catch(e){$('ordSel').value=prev;draw();toast('저장에 실패했습니다: '+e.message)}
  $('ordSel').disabled=false};
 $('q').oninput=draw;$('qf').onchange=draw;
@@ -423,8 +447,10 @@ function flip(change){const before=new Map([...$('list').children].map(r=>[r.dat
  window.addEventListener('pointermove',e=>{if(!D)return;D.y=e.clientY;if(!D.on){if(Math.abs(D.y-D.y0)<6)return;begin()}place()});
  window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)end(false)})}
-$('revert').onclick=()=>{if(!armed($('revert'),'정말 모두 취소'))return;P=JSON.parse(orig);if(ordPending){$('ordSel').value=(settings&&settings.sort)||'';ordPending=false}staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();draw()};
-window.addEventListener('beforeunload',e=>{if(dirty()||(E&&edDirty)){e.preventDefault();e.returnValue=''}});
+$('revert').onclick=()=>{if(!armed($('revert'),'정말 모두 취소'))return;P=JSON.parse(orig);if(ordPending){$('ordSel').value=savedSort();ordPending=false}dropStaged();draw()};
+// forget images picked for this list; ones the other list still waits to publish are kept
+function dropStaged(){const keep=JSON.stringify(other().P);for(const [k,u] of [...staged])if(!keep.includes(k)){URL.revokeObjectURL(u.url);staged.delete(k)}}
+window.addEventListener('beforeunload',e=>{if(dirty()||otherDirty()||(E&&edDirty)){e.preventDefault();e.returnValue=''}});
 
 /* ---------- images ---------- */
 const shrink=(file,max)=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('이미지 변환 실패')),'image/webp',.86)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없습니다'))};img.src=u});
@@ -440,8 +466,8 @@ const stage=async(file,max=1600)=>{const gif=file.type==='image/gif'||/\.gif$/i.
 let E=null, EI=-1;
 const catsOf=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||k))];
 let kSel=[];
-const drawCats=()=>{$('fK').innerHTML=CATS.map(c=>{const n=kSel.indexOf(c);return '<label class="'+(n>=0?'on':'')+'"><input type="checkbox" value="'+esc(c)+'"'+(n>=0?' checked':'')+'>'+esc(c)+(n===0&&kSel.length>1?'<em>대표</em>':'')+'</label>'}).join('')};
-$('fK').addEventListener('change',e=>{const v=e.target.value;kSel=e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
+const drawCats=()=>{$('fK').innerHTML=cats().map(c=>{const n=kSel.indexOf(c);return '<label class="'+(n>=0?'on':'')+'"><input type="checkbox" value="'+esc(c)+'"'+(n>=0?' checked':'')+'>'+esc(c)+(n===0&&kSel.length>1?'<em>대표</em>':'')+'</label>'}).join('')};
+$('fK').addEventListener('change',e=>{const v=e.target.value;kSel=isX()?[v]:e.target.checked?[...kSel.filter(x=>x!==v),v]:kSel.filter(x=>x!==v);drawCats()});
 $('chList').innerHTML=['KBS','MBC','SBS','EBS','JTBC','tvN','MBN','채널A','TV조선','ENA','유튜브','넷플릭스','티빙','웨이브','쿠팡플레이','디즈니+','왓챠','네이버 TV','인스타그램','틱톡','CGV','극장 개봉','오프라인 전시','행사 현장'].map(c=>'<option value="'+c+'">').join('');
 /* fixed date format: year / month / (day) pickers; stored as 2025.03 – 2025.07 and 2025.08.18 – 2025.08.20 */
 const YNOW=kst(Date.now()).getUTCFullYear();
@@ -462,16 +488,18 @@ const readRng=(a,b,old,sep,name)=>{const x=getYmd(a),y=getYmd(b);if(x===false||y
  if(!x&&y)throw name+': 시작을 먼저 골라 주세요';if(!x)return $(old).dataset.v||'';if(y&&num(y)<num(x))throw name+': 끝이 시작보다 빠릅니다';
  return fmt(x)+(y&&fmt(y)!==fmt(x)?sep+fmt(y):'')};
 const openEd=i=>{
- EI=i;E=i<0?{id:'n'+Date.now().toString(36),t:'',k:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
- $('edTitle').textContent=i<0?'새 게시글':'게시글 수정';
+ EI=i;E=i<0?isX()?{id:'x'+Date.now().toString(36),t:'',k:'',per:'',pl:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:{id:'n'+Date.now().toString(36),t:'',k:'',cl:'',per:'',air:'',award:'',links:[],c:'',d:Math.floor(Date.now()/1000),m:[]}:JSON.parse(JSON.stringify(P[i]));
+ $('edTitle').textContent=isX()?(i<0?'새 전시':'전시 수정'):i<0?'새 게시글':'게시글 수정';
  fillEn();
  $('fT').value=E.t;kSel=catsOf(E);drawCats();$('fDesc').value=E.desc||'';$('fCl').value=E.cl||'';$('fVol').value=E.vol||'';$('fCh').value=E.ch||'';$('fAw').value=E.award||'';$('fEtc').value=E.etc||'';
- fillRng('perA','perB','perOld',E.per||'');$('perWip').checked=!!E.wip;$('perWip').closest('.rng').classList.toggle('wip',!!E.wip);fillRng('airA','airB','airOld',E.air||'');
+ fillRng('perA','perB','perOld',E.per||'');$('perWip').checked=!!E.wip;$('perWip').closest('.rng').classList.toggle('wip',!!E.wip);fillRng('airA','airB','airOld',(isX()?E.per:E.air)||'');
+ XF.forEach(([k,id])=>$(id).value=E[k]||'');$('fCp').value=E.cp!=null?E.cp:50;
  $('fSec').checked=!!E.sec;
  drawLinks(E.links||[]);ins=null;
  $('edErr').textContent='';drawThumb();drawMods();$('enBox').open=false;enStat();$('ed').hidden=false;document.body.style.overflow='hidden';$('fT').focus();edDirty=false;
 };
-const EN=[['t','eT'],['desc','eDesc'],['cl','eCl'],['vol','eVol'],['ch','eCh'],['award','eAw'],['etc','eEtc']];
+const EN=[['t','eT'],['desc','eDesc'],['cl','eCl'],['vol','eVol'],['ch','eCh'],['award','eAw'],['etc','eEtc'],['pl','ePl'],['full','eFull'],['host','eHost'],['org','eOrg'],['what','eWhat']];
+const XF=[['pl','xPl'],['full','xFull'],['host','xHost'],['org','xOrg'],['what','xWhat']];
 const fillEn=()=>{const en=E.en||{};EN.forEach(([k,id])=>$(id).value=en[k]||'')};
 const closeEd=()=>{$('ed').hidden=true;document.body.style.overflow='';E=null;edDirty=false};
 let edDirty=false;
@@ -486,7 +514,7 @@ const linkRow=(n,u)=>'<div class="lk"><input class="ln" list="lnList" placeholde
 const drawLinks=ls=>{$('links').innerHTML=ls.map(l=>linkRow(l[0],l[1])).join('')};
 $('addLink').onclick=()=>{$('links').insertAdjacentHTML('beforeend',linkRow());$('links').lastElementChild.querySelector('.ln').focus();edDirty=true};
 $('links').addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.closest('.lk').remove();edDirty=true}});
-const drawThumb=()=>{const im=$('fThumb');if(!E.c){im.removeAttribute('src');return}if(staged.has(E.c))im.src=staged.get(E.c).url;else if(MK.isPrivate(E.c))MK.imageURL(E.c).then(u=>im.src=u);else im.src=E.c};
+const drawThumb=()=>{const im=$('fThumb');im.style.objectPosition=isX()&&E.cp!=null?'50% '+E.cp+'%':'';if(!E.c){im.removeAttribute('src');return}if(staged.has(E.c))im.src=staged.get(E.c).url;else if(MK.isPrivate(E.c))MK.imageURL(E.c).then(u=>im.src=u);else im.src=E.c};
 const TB=$('tb');let ins=null; // where the next block goes (null = at the end)
 const placeTB=()=>{const L=$('mods'),at=ins==null||ins>=E.m.length?null:ins;
  if(at==null){L.after(TB);ins=null}else L.insertBefore(TB,L.children[at]||null);
@@ -564,22 +592,26 @@ $('addImg').onchange=async e=>{const add=[];for(const f of e.target.files){try{c
 $('addGrid').onchange=async e=>{const items=[];for(const f of e.target.files){try{const s=await stage(f,1400);items.push([s.path,+(s.w/s.h*260).toFixed(2),+(s.h/s.w*100).toFixed(3)])}catch(err){$('edErr').textContent=err.message}}e.target.value='';if(!items.length)return;if(!E.c){E.c=items[0][0];drawThumb()}addMod(['g',items])};
 $('fThumbFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const s=await stage(f,1200);E.c=s.path;drawThumb()}catch(err){$('edErr').textContent=err.message}e.target.value=''};
 $('fThumbYt').onclick=()=>{const y=E.m.find(m=>m[0]==='y');if(!y){$('edErr').textContent='먼저 유튜브 영상을 추가해 주세요';return}E.c=`https://i.ytimg.com/vi/${y[1]}/maxresdefault.jpg`;drawThumb()};
+$('fThumbNone').onclick=()=>{E.c='';delete E.cp;$('fCp').value=50;drawThumb();edDirty=true};
+$('fCp').oninput=()=>{const v=+$('fCp').value;if(v===50)delete E.cp;else E.cp=v;drawThumb()};
 $('edCancel').onclick=askClose;
 $('ed').addEventListener('click',e=>{if(e.target===$('ed'))askClose()});
 const readForm=()=>{
  E.t=$('fT').value.trim();
- if(!kSel.length){$('edErr').textContent='분야를 하나 이상 골라 주세요';return false}
+ if(!kSel.length){$('edErr').textContent=isX()?'해외 / 국내를 골라 주세요':'분야를 하나 이상 골라 주세요';return false}
  E.k=kSel[0];if(kSel.length>1)E.ks=[...kSel];else delete E.ks;
  const tv=(k,id)=>{const v=$(id).value.trim();if(v)E[k]=v;else delete E[k]};
- tv('desc','fDesc');tv('vol','fVol');tv('ch','fCh');tv('etc','fEtc');E.cl=$('fCl').value.trim();{const aw=$('fAw').value.trim();if(aw||'award' in E)E.award=aw}
- try{const wip=$('perWip').checked;if(wip){setYmd('perB',null);if(!getYmd('perA')&&!$('perOld').dataset.v)throw '제작 기간: 제작중이면 시작 년·월을 골라 주세요'}E.per=readRng('perA','perB','perOld',' – ','제작 기간');if(wip)E.wip=true;else delete E.wip;E.air=readRng('airA','airB','airOld',' – ','공개일')}catch(err){$('edErr').textContent=err;return false}
+ tv('desc','fDesc');tv('etc','fEtc');
+ if(isX()){XF.forEach(([k,id])=>tv(k,id));try{E.per=readRng('airA','airB','airOld',' – ','전시 기간');if(!E.per)throw '전시 기간: 시작 날짜를 골라 주세요'}catch(err){$('edErr').textContent=err;return false}}
+ else{tv('vol','fVol');tv('ch','fCh');E.cl=$('fCl').value.trim();{const aw=$('fAw').value.trim();if(aw||'award' in E)E.award=aw}
+ try{const wip=$('perWip').checked;if(wip){setYmd('perB',null);if(!getYmd('perA')&&!$('perOld').dataset.v)throw '제작 기간: 제작중이면 시작 년·월을 골라 주세요'}E.per=readRng('perA','perB','perOld',' – ','제작 기간');if(wip)E.wip=true;else delete E.wip;E.air=readRng('airA','airB','airOld',' – ','공개일')}catch(err){$('edErr').textContent=err;return false}}
  const lk=[...$('links').querySelectorAll('.lk')].map(r=>[r.querySelector('.ln').value.trim(),r.querySelector('.lu').value.trim()]).filter(l=>l[0]||l[1]);
  if(lk.some(l=>!/^https?:\/\/\S+$/.test(l[1]))){$('edErr').textContent='링크 주소는 https:// 로 시작해야 합니다';return false}
  E.links=lk.map(l=>[l[0]||'바로가기',l[1]]);
  {const en={...(E.en||{})};EN.forEach(([k,id])=>{const v=$(id).value.trim();if(v)en[k]=v;else delete en[k]});if(Object.keys(en).length)E.en=en;else delete E.en}
  if($('fSec').checked)E.sec=1;else delete E.sec;
  if(!E.t){$('edErr').textContent='제목을 입력해 주세요';return false}
- if(!E.c){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return false}
+ if(!E.c&&!isX()){$('edErr').textContent='썸네일을 정해 주세요 (이미지 올리기 또는 유튜브 썸네일)';return false}
  $('edErr').textContent='';return true};
 const applyEd=()=>{if(!readForm())return false;
  E.m=cleanMods(E.m);
@@ -604,7 +636,7 @@ const txtEmpty=h=>!String(h||'').replace(/<[^>]+>/g,'').trim();
 const cleanMods=ms=>ms.filter(m=>!(/^[tqh]$/.test(m[0])&&txtEmpty(m[1]))).map(m=>m[0]==='r'?['r',m[1].map(x=>x&&x[0]==='t'&&txtEmpty(x[1])?null:x),...m.slice(2)]:m).filter(m=>!(m[0]==='r'&&!m[1].some(Boolean))&&!(m[0]==='c'&&!(m[1]&&m[2])));
 $('edPreview').onclick=()=>{if(!readForm())return;
  const p=JSON.parse(JSON.stringify(E));p.c=local(p.c);
- p.m=cleanMods(p.m).map(m=>mapPaths(m,local));
+ p.m=cleanMods(p.m).map(m=>mapPaths(m,local));if(isX())p._x=1;
  window.mkPreviewData=p;$('pvf').src='index.html?preview='+Date.now();$('pvw').hidden=false};
 const pvMode=mob=>{$('pvw').classList.toggle('mob',mob);$('pvPc').setAttribute('aria-pressed',!mob);$('pvMo').setAttribute('aria-pressed',mob)};
 $('pvPc').onclick=()=>pvMode(false);$('pvMo').onclick=()=>pvMode(true);
@@ -631,17 +663,18 @@ function mergeWorks(base,mine,cur){
 /* with no unsaved work, pick up other people's changes when coming back to this tab */
 window.addEventListener('focus',()=>{if(!dirty()&&!E&&!document.body.classList.contains('dragging'))load()});
 $('publish').onclick=async()=>{
+ const D=DB[KIND];
  const used=new Set();P.forEach(p=>{used.add(p.c);p.m.forEach(m=>mapPaths(m,x=>(used.add(x),x)))});
  const todo=[...staged.keys()].filter(k=>used.has(k));
  try{
   let n=0;for(const p of todo){busy(true,`이미지 올리는 중… (${++n}/${todo.length})`);await MK.putBase64(p,staged.get(p).b64,'Upload image');}
   busy(true,'게시글 저장 중…');
-  let res;await MK.updateJSON('projects.json',cur=>(res=mergeWorks(JSON.parse(orig),P,cur)).list,'Update portfolio');
+  let res;await MK.updateJSON(D.file,cur=>(res=mergeWorks(JSON.parse(orig),P,cur)).list,isX()?'Update exhibitions':'Update portfolio');
   const others=JSON.stringify(res.list)!==JSON.stringify(P);P=res.list;
   if(res.conflicts.length)setTimeout(()=>toast('다른 사람이 같은 게시글을 동시에 고쳤습니다. 지금 저장한 내용으로 반영했습니다:\n· '+res.conflicts.join('\n· '),8000),2600);
   else if(others)setTimeout(()=>toast('다른 사람이 올린 변경도 함께 반영했습니다'),2600);
-  if(ordPending){settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};delete s.sort;return s},'Main page order: manual');ordPending=false}
-  staged.forEach(u=>URL.revokeObjectURL(u.url));staged.clear();orig=JSON.stringify(P);draw();
+  if(ordPending){settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};delete s[D.sort];return s},(isX()?'Exhibition':'Main page')+' order: manual');ordPending=false}
+  dropStaged();orig=JSON.stringify(P);draw();
   busy(false);toast('게시했습니다. 포트폴리오를 새로 열면 바로 보입니다');
  }catch(e){busy(false);toast('저장에 실패했습니다. 다시 눌러 주세요.\n'+e.message,8000,1)}
 };
@@ -664,7 +697,7 @@ $('savePins').onclick=async()=>{
 const regionName=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}return c=>{if(!c||c==='?'||c==='XX'||c==='T1')return '알 수 없음';try{return dn?dn.of(c):c}catch(e){return c}}})();
 const DEV={mobile:'휴대폰',tablet:'태블릿',desktop:'PC'};
 const dur=s=>{s=Math.round(+s||0);if(!s)return '–';const m=Math.floor(s/60),r=s%60;return m?(m>=60?Math.floor(m/60)+'시간 '+(m%60)+'분':m+'분'+(r?' '+r+'초':'')):r+'초'};
-const ptitle=id=>{const p=(P||[]).find(p=>p.id===id);return p?p.t:'(지운 게시글) '+id};
+const ptitle=id=>{const p=[...P,...other().P].find(p=>p.id===id);return p?(/^x/.test(id)?'[전시] ':'')+p.t:'(지운 게시글) '+id};
 const blist=(rows,name,val)=>{if(!rows.length)return '<p class="d">아직 없습니다</p>';const mx=Math.max(...rows.map(r=>r.n))||1;
  return '<ul class="bl">'+rows.map(r=>`<li><span class="nm" title="${esc(name(r))}">${esc(name(r))}</span><span class="v">${val(r)}</span><span class="bar" style="width:${Math.max(1,r.n/mx*100)}%"></span></li>`).join('')+'</ul>'};
 const stTip=document.createElement('div');stTip.className='sttip';document.body.appendChild(stTip);
@@ -681,14 +714,14 @@ const loadStats=async()=>{const days=+$('stDays').value;$('stBody').innerHTML='<
   $('stBody').innerHTML=`<div class="tiles">
    <div class="tile"><b>${T.visits||0}</b><span>방문 (사이트를 연 횟수)</span></div>
    <div class="tile"><b>${T.visitors||0}</b><span>방문한 브라우저 수</span></div>
-   <div class="tile"><b>${T.views||0}</b><span>작품 조회</span></div>
+   <div class="tile"><b>${T.views||0}</b><span>작품 · 전시 조회</span></div>
    <div class="tile"><b>${dur(T.avgSecs)}</b><span>방문당 평균 머문 시간</span></div>
    <div class="tile"><b>${dur(T.viewSecs)}</b><span>작품당 평균 보는 시간</span></div></div>
   <div class="sttl">날짜별 방문 수</div>
   <div class="days"><span class="dmax">${mx}</span>${list.map(d=>`<div class="d${d.visits?'':' z'}" data-tip="${md(d.day)}\n방문 ${d.visits} · 브라우저 ${d.visitors} · 작품 조회 ${d.views}"><i style="height:${d.visits/mx*100}%"></i></div>`).join('')}</div>
   <div class="dax"><span>${md(list[0].day)}</span><span>${md(list[list.length-1].day)}</span></div>
   <div class="grid2">
-   <div><div class="sttl">많이 본 작품</div>${blist(s.posts,r=>ptitle(r.k),r=>`조회 ${r.n} · ${r.u}명 · ${dur(r.s)}`)}</div>
+   <div><div class="sttl">많이 본 작품 · 전시</div>${blist(s.posts,r=>ptitle(r.k),r=>`조회 ${r.n} · ${r.u}명 · ${dur(r.s)}`)}</div>
    <div><div class="sttl">지역 (도시)</div>${blist(s.city,r=>{const [c,ci]=String(r.k).split(' · ');return regionName(c)+(ci&&ci!=='?'?' · '+ci:'')},r=>`방문 ${r.n}`)}</div>
    <div><div class="sttl">기기</div>${blist(s.device,r=>DEV[r.k]||r.k,r=>`방문 ${r.n}`)}</div>
    <div><div class="sttl">운영체제 · 브라우저</div>${blist([...s.os.map(r=>({...r,k:r.k})),...s.browser.map(r=>({...r,k:'브라우저: '+r.k}))],r=>r.k,r=>`방문 ${r.n}`)}</div>
@@ -702,8 +735,8 @@ const loadStats=async()=>{const days=+$('stDays').value;$('stBody').innerHTML='<
 $('stDays').onchange=loadStats;
 
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$('vWorks').hidden=b.dataset.v!=='works';$('vPins').hidden=b.dataset.v!=='pins';$('vStats').hidden=b.dataset.v!=='stats';if(b.dataset.v==='stats')loadStats()});
-start();
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));const w=b.dataset.v==='works'||b.dataset.v==='ex';if(w)setKind(b.dataset.v);$('vWorks').hidden=!w;$('vPins').hidden=b.dataset.v!=='pins';$('vStats').hidden=b.dataset.v!=='stats';if(b.dataset.v==='stats')loadStats()});
+labels();start();
 }
 </script>
 </body>
