@@ -527,7 +527,8 @@ boxes.forEach((b,i)=>{
 });
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();tryPin()});
 $('gClose').onclick=()=>hideGate();
-$('secret').onclick=()=>showGate(1,'admin');
+// the admin page is for computers only: no way in from phones and tablets (admin.html checks this too)
+if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))$('secret').remove();else $('secret').onclick=()=>showGate(1,'admin');
 
 /* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
 // last hearts seen on this device, so the page can open on 하트 right away
