@@ -261,17 +261,20 @@ button{font:inherit;cursor:pointer}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
 /* client page: only the works this client may see (the API sends nothing else) */
 .cbar{display:none}
-/* a caution tape: the words run slowly from right to left between two hazard stripes */
-body.client .cbar{--tape:repeating-linear-gradient(-45deg,#ffd200 0 10px,#191919 10px 20px);display:flex;align-items:stretch;height:calc(env(safe-area-inset-top) + 50px);padding-top:env(safe-area-inset-top);background:#191919;color:#ffd200;overflow:hidden}
-.ctk{flex:1;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center}
-.ctk::before,.ctk::after{content:"";position:absolute;left:0;right:0;height:6px;background:var(--tape)}.ctk::before{top:0}.ctk::after{bottom:0}
-.ctr{display:flex;flex:none;animation:ctk 90s linear infinite;will-change:transform}
-.ctr span{flex:none;display:flex;align-items:center;gap:22px;padding-right:22px;font-size:15px;font-weight:800;white-space:nowrap}
-.ctr svg{width:17px;height:17px;flex:none}
+/* whose material this is and that it is not to be passed on, running slowly from right to left */
+body.client .cbar{display:flex;align-items:stretch;height:calc(env(safe-area-inset-top) + 44px);padding-top:env(safe-area-inset-top);background:#111;color:#fff;border-bottom:2px solid #e5383b;overflow:hidden}
+.ctk{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.ctr{display:flex;flex:none;animation:ctk 100s linear infinite;will-change:transform}
+.ctr>span{flex:none;display:flex;align-items:center;gap:18px;padding-right:56px;font-size:13px;font-weight:500;white-space:nowrap}
+.ctr b{font-weight:800;letter-spacing:.04em}
+.ctr em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:800;font-size:12px;letter-spacing:.06em;background:#e5383b;border-radius:4px;padding:3px 8px}
+.ctr svg{width:12px;height:12px;flex:none}
+.cnote{display:none}
+body.client .cnote{display:block;margin:18px 0 0;font-size:12px;line-height:1.6;color:#a5a5a5;word-break:keep-all;text-wrap:balance}
 .cbar:hover .ctr{animation-play-state:paused}
 @keyframes ctk{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ctr{animation:none}}
-.cbar button{flex:none;padding:0 16px;border:0;background:#191919;color:#fff;font-size:13px;font-weight:600}
+.cbar button{flex:none;padding:0 16px;border:0;background:#111;color:#fff;font-size:13px;font-weight:600}
 .cbar button:hover{background:#333}
 body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{display:none!important}
 /* ---------- phone layout ---------- */
@@ -442,7 +445,7 @@ body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{displ
 
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
 
-<div class="cbar"><div class="ctk" id="cbarT" role="img" aria-label="클라이언트 페이지"></div><button type="button" id="cbarOut">나가기</button></div>
+<div class="cbar"><div class="ctk" id="cbarT" role="img"></div><button type="button" id="cbarOut">나가기</button></div>
 <div class="banner" aria-hidden="true"></div>
 <div class="page">
   <div class="side">
@@ -470,7 +473,7 @@ body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{displ
   <div class="wrap">
     <div class="hd"><img src="avatar.png" alt="홈으로" id="pvHome" role="button" tabindex="0" style="cursor:pointer"><div><h2 id="pvTitle"></h2><p>Studio Meta-K<span class="cfb" id="pvSec" hidden>CONFIDENTIAL</span></p></div></div>
     <div class="cnv" id="cnv"></div>
-    <div class="info"><div><h3 id="pvT2"></h3><p id="pvDate"></p><dl class="dl" id="pvMeta"></dl></div></div>
+    <div class="info"><div><h3 id="pvT2"></h3><p id="pvDate"></p><dl class="dl" id="pvMeta"></dl><p class="cnote" id="cnote"></p></div></div>
     <div class="more"><h4 id="moreH">Studio Meta-K의 다른 작업</h4><div class="grid" id="more"></div></div>
   </div>
 </div>
@@ -498,7 +501,7 @@ const UI={
  all:['ALL','ALL'],liked:['♥ 하트','♥ Liked'],search:['작업 검색','Search work'],clear:['검색어 지우기','Clear search'],
  res:[(q,n)=>'‘'+q+'’ 검색 결과 '+n+'개',(q,n)=>n+' result'+(n===1?'':'s')+' for ‘'+q+'’'],
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
- expired:['볼 수 있는 기간이 끝난 암호입니다. 담당자에게 문의해 주세요','This code has expired. Please contact us.'],cpage:['클라이언트 페이지','Client Page'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
+ expired:['볼 수 있는 기간이 끝난 암호입니다. 담당자에게 문의해 주세요','This code has expired. Please contact us.'],secure:['보안 자료입니다. 무단 복제 및 외부 공유를 금합니다.','Confidential material. Do not copy or share.'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
  noCat:['이 분류의 작업은 곧 업데이트됩니다.','Projects in this category are coming soon.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
@@ -515,8 +518,9 @@ const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
 // two equal halves, so the loop has no visible seam; one half is wider than any screen
-const drawTape=()=>{const w='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',one='<span>'+w+I('cpage')+'</span>'+(L==='en'?'':'<span>'+w+'CLIENT PAGE</span>');
- $('cbarT').setAttribute('aria-label',I('cpage'));if($('cbarT').dataset.l!==L){$('cbarT').dataset.l=L;$('cbarT').innerHTML='<div class="ctr">'+one.repeat(L==='en'?48:24)+'</div>'}};
+const drawTape=()=>{const t=$('cbarT');if(t.dataset.l===L)return;t.dataset.l=L;
+ const one='<span><em><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>CONFIDENTIAL</em><b>© STUDIO META-K</b>'+I('secure')+'</span>';
+ t.setAttribute('aria-label','© Studio Meta-K. '+I('secure'));t.innerHTML='<div class="ctr">'+one.repeat(16)+'</div>';$('cnote').textContent='© STUDIO META-K. '+I('secure')};
 const applyLang=()=>{document.documentElement.lang=L;if(CLIENT){drawTape();$('cbarOut').textContent=I('leave')}drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
  const q=$('sq');if(q){const w=CLIENT?I('search'):L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=innerWidth<=760?(L==='en'?'Search':'검색'):w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
