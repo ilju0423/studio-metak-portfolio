@@ -261,9 +261,18 @@ button{font:inherit;cursor:pointer}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
 /* client page: only the works this client may see (the API sends nothing else) */
 .cbar{display:none}
-body.client .cbar{display:flex;align-items:center;justify-content:center;position:relative;min-height:40px;padding:calc(env(safe-area-inset-top) + 6px) 84px 6px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;text-align:center}
-.cbar button{position:absolute;right:12px;bottom:4px;height:32px;padding:0 10px;border:0;background:none;color:#c9c9c9;font-size:12px;font-weight:500}
-.cbar button:hover{color:#fff}
+/* a caution tape: the words run slowly from right to left between two hazard stripes */
+body.client .cbar{--tape:repeating-linear-gradient(-45deg,#ffd200 0 10px,#191919 10px 20px);display:flex;align-items:stretch;height:calc(env(safe-area-inset-top) + 50px);padding-top:env(safe-area-inset-top);background:#191919;color:#ffd200;overflow:hidden}
+.ctk{flex:1;min-width:0;position:relative;overflow:hidden;display:flex;align-items:center}
+.ctk::before,.ctk::after{content:"";position:absolute;left:0;right:0;height:6px;background:var(--tape)}.ctk::before{top:0}.ctk::after{bottom:0}
+.ctr{display:flex;flex:none;animation:ctk 90s linear infinite;will-change:transform}
+.ctr span{flex:none;display:flex;align-items:center;gap:22px;padding-right:22px;font-size:15px;font-weight:800;white-space:nowrap}
+.ctr svg{width:17px;height:17px;flex:none}
+.cbar:hover .ctr{animation-play-state:paused}
+@keyframes ctk{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ctr{animation:none}}
+.cbar button{flex:none;padding:0 16px;border:0;background:#191919;color:#fff;font-size:13px;font-weight:600}
+.cbar button:hover{background:#333}
 body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{display:none!important}
 /* ---------- phone layout ---------- */
 @media(max-width:600px){
@@ -433,7 +442,7 @@ body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{displ
 
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
 
-<div class="cbar"><span id="cbarT">클라이언트 페이지</span><button type="button" id="cbarOut">나가기</button></div>
+<div class="cbar"><div class="ctk" id="cbarT" role="img" aria-label="클라이언트 페이지"></div><button type="button" id="cbarOut">나가기</button></div>
 <div class="banner" aria-hidden="true"></div>
 <div class="page">
   <div class="side">
@@ -505,7 +514,10 @@ const cats=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||
 const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
-const applyLang=()=>{document.documentElement.lang=L;if(CLIENT){$('cbarT').textContent=I('cpage');$('cbarOut').textContent=I('leave')}drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+// two equal halves, so the loop has no visible seam; one half is wider than any screen
+const drawTape=()=>{const w='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>',one='<span>'+w+I('cpage')+'</span>'+(L==='en'?'':'<span>'+w+'CLIENT PAGE</span>');
+ $('cbarT').setAttribute('aria-label',I('cpage'));if($('cbarT').dataset.l!==L){$('cbarT').dataset.l=L;$('cbarT').innerHTML='<div class="ctr">'+one.repeat(L==='en'?48:24)+'</div>'}};
+const applyLang=()=>{document.documentElement.lang=L;if(CLIENT){drawTape();$('cbarOut').textContent=I('leave')}drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
  const q=$('sq');if(q){const w=CLIENT?I('search'):L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=innerWidth<=760?(L==='en'?'Search':'검색'):w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
