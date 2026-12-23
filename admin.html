@@ -209,12 +209,14 @@ a{color:var(--blue)}
 .ytw{display:inline-flex;gap:6px;flex:1;min-width:260px}
 .ytw input{flex:1;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:13px}
 .mod .ops{align-self:start}
-.mod .ops button.ins{width:auto;padding:0 8px;font-size:12px;color:#3b55d9}
+/* a line between blocks: press it to put a new block exactly there */
+.insl{display:flex;align-items:center;gap:10px;cursor:pointer}.insl[hidden]{display:none}.insl::before,.insl::after{content:"";flex:1;height:1px;background:#d9dcea}
+.insl button{border:0;background:none;padding:2px 6px;font-size:12px;font-weight:600;color:#6a74a8;border-radius:6px}
+.insl:hover::before,.insl:hover::after{background:#4f6bed}.insl:hover button{background:#4f6bed;color:#fff}
 .mod .ctl{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px;color:var(--mute)}
 .mod .ctl select{height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px}
 .mod.h textarea[data-t]{font-weight:700;font-size:15px;min-height:42px}
 .mod.q textarea[data-t]{font-weight:700;font-size:17px}
-.mod.cur{border-color:#4f6bed}
 .thumb .btn{justify-content:center;text-align:center;min-width:200px}
 .mod textarea::placeholder,.slot textarea::placeholder{color:#b3b3b8;font-weight:400}
 .mod.h textarea[data-t]{min-height:0;height:44px}
@@ -243,7 +245,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 .modal{padding:12px 8px}.sheet{padding:18px 14px}
 .sheet input:not([type=checkbox]):not([type=range]),.sheet select,.sheet textarea{font-size:16px!important}
 .mod{grid-template-columns:minmax(0,1fr) auto;gap:8px}.mod>div:nth-child(2){grid-row:2;grid-column:1/-1;min-width:0}.mod .ops{grid-row:1;grid-column:2;align-self:center}
-.mod .ops button,.mod .ops button.ins{height:36px}.mod .ops button{width:36px}.mod .ops button.ins{width:auto}
+.mod .ops button{height:36px;width:36px}
 .mod .ctl{flex-wrap:wrap}.mod .ctl select{height:36px}.mod>div>a{overflow-wrap:anywhere}
 .f .rng select{padding:0 2px}.lk{grid-template-columns:minmax(0,1fr) 36px}.lk .ln{grid-column:1/-1}.ytw{min-width:0;flex-basis:100%}
 .sheet .foot{flex-wrap:wrap;gap:8px 6px;margin:20px -14px -18px;padding:10px 14px;bottom:-12px}.sheet .foot .err{order:-1;flex:1 0 100%;margin:0}.sheet .foot .err:empty{display:none}.sheet .foot .btn{flex:1 1 auto;padding:0 8px;white-space:nowrap;justify-content:center;text-align:center}.toast{bottom:84px;width:max-content;max-width:calc(100vw - 32px)}
@@ -378,7 +380,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <div class="w"><b style="font-size:13px">상세 페이지 내용</b> <span class="hint">위에서부터 순서대로 보입니다</span>
         <div class="mods" id="mods"></div>
         <div class="tb" id="tb">
-          <div class="tbh"><b id="tbWhere">+ 맨 아래에 추가</b><button type="button" class="lnk" id="tbEnd" hidden>맨 아래로 돌아가기</button></div>
+          <div class="tbh"><b id="tbWhere">+ 맨 아래에 추가</b><button type="button" class="lnk" id="tbEnd" hidden>닫기</button></div>
           <div class="tg"><span>기본</span>
             <button class="btn sm" type="button" id="addTxt">¶ 글</button>
             <button class="btn sm" type="button" id="addH">H 소제목</button>
@@ -638,9 +640,12 @@ $('fThumb').addEventListener('load',cpShow);
 const drawThumb=()=>{const im=$('fThumb'),c=E.c;if(TC!==null&&TC!==c){delete E.cp;$('fCp').value=50}TC=c;placeThumb();$('cpW').hidden=true;$('cpN').textContent='';if(!c){im.removeAttribute('src');return}if(staged.has(c))im.src=staged.get(c).url;else if(MK.isPrivate(c))MK.imageURL(c).then(u=>{if(E&&E.c===c)im.src=u}).catch(()=>{});else im.src=c;if(im.complete&&im.naturalWidth)cpShow()};
 const TB=$('tb');let ins=null; // where the next block goes (null = at the end)
 const placeTB=()=>{const L=$('mods'),at=ins==null||ins>=E.m.length?null:ins;
- if(at==null){L.after(TB);ins=null}else L.insertBefore(TB,L.children[at]||null);
- $('tbWhere').textContent=at==null?'+ 맨 아래에 추가':'+ 여기에 추가 ('+(at)+'번째 블록 다음)';$('tbEnd').hidden=at==null;
- L.querySelectorAll('.mod').forEach(x=>x.classList.toggle('cur',at!=null&&+x.dataset.i===at-1))};
+ if(at==null){L.after(TB);ins=null}else L.insertBefore(TB,L.querySelector('.mod[data-i="'+at+'"]'));
+ // the toolbox takes the place of the "여기에 넣기" line that was pressed
+ L.querySelectorAll('.insl').forEach(x=>x.hidden=+x.dataset.at===at);
+ $('tbWhere').textContent=at==null?'+ 맨 아래에 추가':'＋ 여기에 넣을 것을 고르세요';$('tbEnd').hidden=at==null;
+};
+$('mods').addEventListener('click',e=>{const b=e.target.closest('.insl');if(!b)return;ins=+b.dataset.at;placeTB();TB.scrollIntoView({block:'nearest',behavior:'smooth'});$('addTxt').focus({preventScroll:true})});
 $('tbEnd').onclick=()=>{ins=null;placeTB()};
 const drawMods=()=>{TB.remove();edDirty=true;$('mods').innerHTML=E.m.map((m,i)=>{
  let body='';
@@ -652,7 +657,7 @@ const drawMods=()=>{TB.remove();edDirty=true;$('mods').innerHTML=E.m.map((m,i)=>
  if(m[0]==='s')body='<span class="sep">'+(m[1]==='line'?'――― 가는 구분선':'빈 여백')+'</span>';
  if(m[0]==='i')body='<div class="ctl">폭 <select data-ib="'+i+'"><option value="1"'+(m[4]?' selected':'')+'>화면에 꽉 차게</option><option value="0"'+(m[4]?'':' selected')+'>여백 두고 원래 크기</option></select><button class="btn sm" type="button" data-sl="rep" data-r="'+i+':0">사진 바꾸기</button></div>'+body;
  if(m[0]==='t'||m[0]==='q'||m[0]==='h'){const d=document.createElement('div');d.innerHTML=m[1].replace(/<\/div>\s*<div>/g,'\n').replace(/<br\s*\/?>/g,'\n');body=`<div class="ctl">종류 <select data-tt="${i}"><option value="t"${m[0]==='t'?' selected':''}>글</option><option value="h"${m[0]==='h'?' selected':''}>소제목</option><option value="q"${m[0]==='q'?' selected':''}>큰 문구</option></select> 정렬 <select data-ta="${i}"><option value="center"${m[2]!=='left'?' selected':''}>가운데</option><option value="left"${m[2]==='left'?' selected':''}>왼쪽</option></select></div><textarea data-t="${i}" placeholder="${m[0]==='h'?'소제목':m[0]==='q'?'강조할 한 문장':'내용'}">${esc(d.textContent.replace(/​/g,''))}</textarea>`;if(mkTr.hasKo(m[1])||m[3])body+=`<textarea class="en" data-te="${i}" placeholder="${m[3]==='-'?'영어 화면에서는 숨김 (바로 아래 영어 글이 있어서)':'English — 비워 두면 게시 후 자동 번역됩니다'}">${m[3]&&m[3]!=='-'?esc(mkTr.htmlLines(m[3]).join('\n')):''}</textarea>`}
- return `<div class="mod ${m[0]}" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글',h:'소제목',r:'2단',c:'전/후 비교',q:'큰 문구',s:m[1]==='line'?'구분선':'여백'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="ins" class="ins" title="이 블록 바로 아래에 새 블록 추가">＋ 아래에</button><button type="button" data-o="up" aria-label="위로">▲</button><button type="button" data-o="down" aria-label="아래로">▼</button><button type="button" data-o="del" aria-label="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>';placeTB()};
+ return `<div class="insl" data-at="${i}"><button type="button">＋ 여기에 넣기</button></div><div class="mod ${m[0]}" data-i="${i}"><span class="ty">${{y:'유튜브',i:'이미지',g:'이미지 격자',t:'글',h:'소제목',r:'2단',c:'전/후 비교',q:'큰 문구',s:m[1]==='line'?'구분선':'여백'}[m[0]]||m[0]}</span><div>${body}</div><div class="ops"><button type="button" data-o="up" aria-label="위로" title="위로 옮기기">▲</button><button type="button" data-o="down" aria-label="아래로" title="아래로 옮기기">▼</button><button type="button" data-o="del" aria-label="삭제" title="삭제">✕</button></div></div>`}).join('')||'<div class="hint">아직 내용이 없습니다. 아래 버튼으로 유튜브·글·이미지를 추가하세요.</div>';placeTB()};
 /* one cell of a 2-column row */
 const slotHtml=(x,i,k,name)=>{
  if(!x)return '<div class="slot empty"><b>'+name+'</b><button class="btn sm" type="button" data-sl="img" data-r="'+i+':'+k+'">이미지</button><button class="btn sm" type="button" data-sl="yt" data-r="'+i+':'+k+'">유튜브</button><button class="btn sm" type="button" data-sl="txt" data-r="'+i+':'+k+'">글</button></div>';
@@ -697,7 +702,6 @@ $('addSp').onclick=()=>addMod(['s','space']);
 const txtHtml=s=>s.split('\n').map(l=>'<div>'+esc(l)+'</div>').join('');
 $('mods').addEventListener('input',e=>{const t=e.target.closest('[data-t]');if(t)E.m[+t.dataset.t][1]=txtHtml(t.value);const te=e.target.closest('[data-te]');if(te){const m=E.m[+te.dataset.te];if(te.value.trim())m[3]=txtHtml(te.value);else if(m[3]!=='-')m.length=3}});
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!b.closest('.mod'))return;const i=+b.closest('.mod').dataset.i,o=b.dataset.o;
- if(o==='ins'){ins=i+1;placeTB();TB.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const mv=(a,b2)=>{[E.m[a],E.m[b2]]=[E.m[b2],E.m[a]];if(ins!=null){if(ins===a+1)ins=b2+1;else if(ins===b2+1)ins=a+1}};
  if(o==='up'&&i>0)mv(i,i-1);
  if(o==='down'&&i<E.m.length-1)mv(i,i+1);
