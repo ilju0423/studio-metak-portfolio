@@ -8,17 +8,21 @@
   const KEY = { view: "mk_sess", admin: "mk_asess" };
   const store = r => r === "admin" ? sessionStorage : localStorage;
   const readSess = r => { try { const s = JSON.parse(store(r).getItem(KEY[r]) || "null"); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } };
-  const tokenFor = () => (readSess("admin") || readSess("view") || {}).token || "";
+  // a client session (people outside the company) always wins on the portfolio page, so an admin session left in
+  // the same tab never widens what the client page shows. The admin page and its preview use the admin session.
+  const adminSide = /admin/.test(location.pathname) || /[?&]preview=/.test(location.search);
+  const roleNow = () => { const v = readSess("view"); return !adminSide && v && v.role === "client" ? "view" : readSess("admin") ? "admin" : "view"; };
+  const tokenFor = () => (readSess(roleNow()) || {}).token || "";
   const hdr = (accept) => ({ Accept: accept || "application/vnd.github+json", Authorization: "Bearer " + tokenFor() });
   const enc = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(bin); };
   const url = p => API + p.split('/').map(encodeURIComponent).join('/');
   // Copies of private data kept on this device: the last project list and loaded images.
   // They go as soon as no session is left (logout, expiry, PIN change), so a shared computer keeps nothing.
   const IMGC = 'mk-img', PCK = 'mk_pcache';
-  const forget = () => { try { localStorage.removeItem(PCK); } catch (e) {} try { if (window.caches) caches.delete(IMGC).catch(() => {}); } catch (e) {} };
+  const forget = () => { try { localStorage.removeItem(PCK); localStorage.removeItem('mk_hearts_cache'); } catch (e) {} try { if (window.caches) caches.delete(IMGC).catch(() => {}); } catch (e) {} };
   const forgetIfOut = () => { if (!readSess('view') && !readSess('admin')) forget(); };
   forgetIfOut();
-  const expired = r => { if (r.status === 401) { try { if (readSess('admin')) sessionStorage.removeItem(KEY.admin); else localStorage.removeItem(KEY.view); } catch (e) {} forgetIfOut(); window.dispatchEvent(new Event('mk-logout')); } };
+  const expired = r => { if (r.status === 401) { try { if (roleNow() === 'admin') sessionStorage.removeItem(KEY.admin); else localStorage.removeItem(KEY.view); } catch (e) {} forgetIfOut(); window.dispatchEvent(new Event('mk-logout')); } };
   const imgCache = () => window.caches ? caches.open(IMGC).catch(() => null) : Promise.resolve(null);
   async function getText(p) {
     const r = await fetch(url(p) + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: hdr('application/vnd.github.raw') });
@@ -56,10 +60,13 @@
         const r = await fetch(BASE + "/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin, role, dev: vid }) }); // dev: wrong tries are counted per device
         const j = await r.json().catch(() => ({}));
         if (!r.ok) return { ok: false, error: j.error || "server", left: j.left };
-        store(role).setItem(KEY[role], JSON.stringify({ token: j.token, exp: j.exp }));
+        // nothing from an earlier full login on this device may stay behind for a client
+        if (j.role === 'client') forget();
+        store(role).setItem(KEY[role], JSON.stringify({ token: j.token, exp: j.exp, role: j.role }));
         return { ok: true };
       } catch (e) { return { ok: false, error: "network" }; }
     },
+    isClient: () => !adminSide && (readSess("view") || {}).role === "client",
     loggedIn: r => !!readSess(r === "admin" ? "admin" : "view"),
     logout(r) { try { store(r).removeItem(KEY[r]); } catch (e) {} forgetIfOut(); },
     forget,

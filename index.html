@@ -259,6 +259,12 @@ button{font:inherit;cursor:pointer}
 .pc .y .cf{display:table;margin:0 0 4px}
 @media(max-width:600px){.pc .cf{font-size:9px;padding:0 5px}.pc .y .cf{margin-bottom:2px}}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
+/* client page: works with a heart only (the API sends nothing else) */
+.cbar{display:none}
+body.client .cbar{display:flex;align-items:center;justify-content:center;position:relative;min-height:40px;padding:calc(env(safe-area-inset-top) + 6px) 84px 6px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;text-align:center}
+.cbar button{position:absolute;right:12px;bottom:4px;height:32px;padding:0 10px;border:0;background:none;color:#c9c9c9;font-size:12px;font-weight:500}
+.cbar button:hover{color:#fff}
+body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{display:none!important}
 /* ---------- phone layout ---------- */
 @media(max-width:600px){
  .banner{display:none}
@@ -320,6 +326,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
  .sres{font-size:12px}
  .empty{font-size:13px}
 }
+@media(max-width:600px){body.client .side{padding-top:10px}}
 /* tab bar with sort */
 .tabbar{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .tabbar .tabs{flex:1;min-width:0;border-bottom:0;margin-bottom:0}
@@ -422,10 +429,11 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
   </div>
 </div>
 
-<script>try{localStorage.removeItem('mk_pin');const s=JSON.parse(localStorage.getItem('mk_sess')||'null');if(!(s&&s.exp>Date.now())&&!/[?&]preview=/.test(location.search)){document.getElementById('gate').hidden=false;document.body.style.overflow='hidden'}}catch(e){}</script>
+<script>try{localStorage.removeItem('mk_pin');const s=JSON.parse(localStorage.getItem('mk_sess')||'null');if(!(s&&s.exp>Date.now())&&!/[?&]preview=/.test(location.search)){document.getElementById('gate').hidden=false;document.body.style.overflow='hidden'}else if(s&&s.role==='client'&&!/[?&]preview=/.test(location.search))document.body.classList.add('client')}catch(e){}</script>
 
 <button class="secret" id="secret" type="button" aria-label="관리"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg></button>
 
+<div class="cbar"><span id="cbarT">클라이언트 페이지</span><button type="button" id="cbarOut">나가기</button></div>
 <div class="banner" aria-hidden="true"></div>
 <div class="page">
   <div class="side">
@@ -464,13 +472,15 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 </div>
 
 <!-- bump ?v= when config.js / sha.js / store.js change -->
-<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261222"></script>
+<script src="config.js?v=20261222"></script><script src="sha.js?v=20261222"></script><script src="store.js?v=20261223"></script>
 <script>
 {
 let P=[], ALL=P;
 // set only when this page is opened as a preview inside the admin page (same site)
 const PREVIEW=(()=>{try{return window.parent!==window&&/[?&]preview=/.test(location.search)&&window.parent.mkPreviewData||null}catch(e){return null}})();
-const vis=()=>{P=ALL.filter(p=>!p.hide)};
+// opened with the client PIN: only works with a heart arrive, newest first; no hearts, exhibitions or admin button
+const CLIENT=!PREVIEW&&MK.isClient();
+const vis=()=>{P=ALL.filter(p=>!p.hide);if(CLIENT)P=sorted(P,'new')};
 
 const $=id=>document.getElementById(id);
 /* ---------- language (KO default, EN optional; remembered per device) ---------- */
@@ -479,6 +489,7 @@ const UI={
  all:['ALL','ALL'],liked:['♥ 하트','♥ Liked'],search:['작업 검색','Search work'],clear:['검색어 지우기','Clear search'],
  res:[(q,n)=>'‘'+q+'’ 검색 결과 '+n+'개',(q,n)=>n+' result'+(n===1?'':'s')+' for ‘'+q+'’'],
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
+ cpage:['클라이언트 페이지','Client Page'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
  noCat:['이 분류의 작업은 곧 업데이트됩니다.','Projects in this category are coming soon.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
@@ -494,8 +505,8 @@ const cats=p=>[...new Set((p.ks&&p.ks.length?p.ks:p.k?[p.k]:[]).map(k=>KOLD[k]||
 const kns=p=>cats(p).map(kn).join(' / ');
 const CHEN={'유튜브':'YouTube','넷플릭스':'Netflix','티빙':'TVING','웨이브':'Wavve','쿠팡플레이':'Coupang Play','디즈니+':'Disney+','왓챠':'Watcha','네이버 TV':'Naver TV','인스타그램':'Instagram','틱톡':'TikTok','채널A':'Channel A','TV조선':'TV Chosun','극장 개봉':'Theatrical release','오프라인 전시':'On-site exhibition','행사 현장':'Live event'};
 const tx=(p,k)=>L==='en'&&p.en&&p.en[k]||p[k]||'';
-const applyLang=()=>{document.documentElement.lang=L;drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
- const q=$('sq');if(q){const w=L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=innerWidth<=760?(L==='en'?'Search':'검색'):w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
+const applyLang=()=>{document.documentElement.lang=L;if(CLIENT){$('cbarT').textContent=I('cpage');$('cbarOut').textContent=I('leave')}drawSecs();document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ const q=$('sq');if(q){const w=CLIENT?I('search'):L==='en'?'Search works · exhibitions':'작업 · 전시 검색';q.placeholder=innerWidth<=760?(L==='en'?'Search':'검색'):w;q.setAttribute('aria-label',w)}if($('sX'))$('sX').setAttribute('aria-label',I('clear'));if($('moreH'))$('moreH').textContent=I('more')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ss={set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -518,6 +529,8 @@ const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4||try
  const res=await MK.login(v,mode);trying=false;$('pin').classList.remove('busy');boxes.forEach(b=>b.disabled=false);pe.className='err';pe.textContent='';
  if(res.ok){
   if(mode==='admin'){location.href='admin.html';return}
+  // the page is set up for one kind of visitor when it opens, so start over when that changes
+  if(MK.isClient()!==CLIENT){location.reload();return}
   pin='1';$('pinErr').textContent='';unlockCode();hideGate();loadSettings();loadProjects()}
  else{$('pinErr').textContent=I(res.error==='locked'?'locked':res.error==='wrong'?'wrong':'netFail');const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
 boxes.forEach((b,i)=>{
@@ -528,7 +541,12 @@ boxes.forEach((b,i)=>{
 $('pinForm').addEventListener('submit',e=>{e.preventDefault();tryPin()});
 $('gClose').onclick=()=>hideGate();
 // the admin page is for computers only: no way in from phones and tablets (admin.html checks this too)
-if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))$('secret').remove();else $('secret').onclick=()=>showGate(1,'admin');
+if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||CLIENT)$('secret').remove();else $('secret').onclick=()=>showGate(1,'admin');
+
+if(CLIENT)document.body.classList.add('client');else document.querySelector('.cbar').remove();
+if(CLIENT)$('cbarOut').onclick=()=>{MK.logout('view');history.replaceState('',document.title,base());location.reload()};
+// another tab of this browser signed in as someone else
+window.addEventListener('storage',e=>{if(e.key==='mk_sess'&&e.newValue&&!PREVIEW&&MK.isClient()!==CLIENT)location.reload()});
 
 /* ---------- hearts (shared through a private GitHub repo, needs the share code on each device) ---------- */
 // last hearts seen on this device, so the page can open on 하트 right away
@@ -570,19 +588,20 @@ const ghSave=async()=>{
 const localH=()=>{try{return JSON.parse(ls.get(localKey)||'{}')}catch(e){return {}}};
 const drawNotice=()=>{$('notice').innerHTML=''};
 const loadHearts=async(force)=>{
- if(!pin)return;
+ if(!pin||CLIENT)return;
  drawNotice();
  if(!code){H=localH();paintHearts();return}
  try{if(saving)return;const g=await ghGet('',!force);if(!g||saving)return;H=withPend(g.h);keepCache();const loc=Object.keys(localH());if(loc.length){ls.del(localKey);for(const id of loc)if(!H[id]){H[id]=1;pend.set(id,true)}ghSave()}paintHearts()}catch(e){console.warn('hearts',e);if(/ 401| 403| 404/.test(e.message)){code='';drawNotice()}}
 };
 const toggleHeart=async id=>{
+ if(CLIENT)return;
  const on=!mine(id);
  if(on)H[id]=1;else delete H[id];
  paintHearts();
  if(!code){ls.set(localKey,JSON.stringify(H));return}
  pend.set(id,on);keepCache();clearTimeout(saveT);saveT=setTimeout(ghSave,1000)
 };
-const hb=p=>`<button type="button" class="hb${mine(p.id)?' on':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트">${HEART}</button>`;
+const hb=p=>CLIENT?'':`<button type="button" class="hb${mine(p.id)?' on':''}" data-h="${esc(p.id)}" aria-pressed="${mine(p.id)}" aria-label="하트">${HEART}</button>`;
 const paintHearts=()=>{
  document.querySelectorAll('[data-h]').forEach(b=>{const id=b.dataset.h;b.classList.toggle('on',mine(id));b.setAttribute('aria-pressed',mine(id))});
  const was=cur;autoTab();
@@ -595,10 +614,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ghSave();el
 setInterval(()=>{if(!document.hidden)loadHearts()},5000);
 
 /* ---------- list ---------- */
-let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타']]};mkCats();
+let CATS=[];const mkCats=()=>{CATS=['♥','전체',...['IP','티저','방송 · 영화','애니','MV','전시 · 행사','광고 · 홍보','VIRTUAL','PRV','기타']];if(CLIENT)CATS=CATS.filter(c=>c==='전체'||P.some(p=>cats(p).includes(c)))};mkCats();
 let cur='전체', picked=false;
 // until a tab is chosen, open on 하트 when there are hearts, otherwise on 작업
-const autoTab=()=>{if(!picked)cur=liked().length?'♥':'전체'};
+const autoTab=()=>{if(!picked)cur=!CLIENT&&liked().length?'♥':'전체'};
 const yr=p=>((p.per||'').match(/\d{4}/)||[kst((p.d||0)*1000).getUTCFullYear()])[0];
 // sort key: production start (YYYYMM); falls back to the upload date
 // dates are worked out in Korean time (UTC+9) whatever the visitor's computer is set to
@@ -618,7 +637,7 @@ const hit=(p,q)=>norm([p.t,p.cl,...cats(p),...cats(p).map(k=>KEN[k]||''),p.desc,
 let LOADING=false;
 /* ---------- company sections (MOU, awards, patents, exhibitions) ---------- */
 let SEC='works',sub='전체',CO=null,secHtml='',ex=null,exFrom=null;
-const SECS=[['works','WORKS','WORKS'],['mou','MOU','MOU'],['awards','AWARDS','AWARDS'],['patents','특허','PATENTS'],['exhibitions','EXHIBITIONS','EXHIBITIONS']].filter(s=>['works','exhibitions'].includes(s[0])); // MOU, AWARDS and 특허 are built but hidden for now: add their keys here to show them
+const SECS=[['works','WORKS','WORKS'],['mou','MOU','MOU'],['awards','AWARDS','AWARDS'],['patents','특허','PATENTS'],['exhibitions','EXHIBITIONS','EXHIBITIONS']].filter(s=>(CLIENT?['works']:['works','exhibitions']).includes(s[0])); // MOU, AWARDS and 특허 are built but hidden for now: add their keys here to show them
 const en=()=>L==='en';
 const SUBS={mou:['국내','해외','대학 · 연구'],awards:['영화제','AI 공모전','기업 · 기술'],patents:['특허','상표'],exhibitions:['해외','국내']};
 const SUBEN={'국내':'Korea','해외':'Overseas','대학 · 연구':'Universities','영화제':'Film festivals','AI 공모전':'AI contests','기업 · 기술':'Business · Tech','특허':'Patents','상표':'Trademarks'};
@@ -627,7 +646,7 @@ const secTxt=x=>norm([...Object.values(x),...Object.values(x.en||{})].filter(v=>
 const secHit=()=>{const q=sq();return secList().filter(x=>q?secTxt(x).includes(q):sub==='전체'||x.k===sub)};
 // a search looks through works and exhibitions together, whichever tab it starts from (that tab's results come first)
 const exFind=q=>{const a=(CO&&CO.exhibitions||[]).filter(x=>!x.hide&&secTxt(x).includes(q));return EXSORT?sorted(a,EXSORT):a};
-const drawSearch=q=>{const w=sorted(P.filter(p=>hit(p,q))),x=exFind(q),grp=(k,l,c,f)=>l.length?`<section class="sgrp"><h2>${k}<small>${l.length}</small></h2><div class="grid ${c}">${l.map(f).join('')}</div></section>`:'';
+const drawSearch=q=>{const w=sorted(P.filter(p=>hit(p,q)),CLIENT?'new':''),x=exFind(q),grp=(k,l,c,f)=>l.length?`<section class="sgrp"><h2>${k}<small>${l.length}</small></h2><div class="grid ${c}">${l.map(f).join('')}</div></section>`:'';
  const a=[grp('WORKS',w,'',card),grp('EXHIBITIONS',x,'exs',exCard)];if(SEC!=='works')a.reverse();
  $('grid').className='grid';$('grid').innerHTML=`<p class="sres">${I('res')(esc($('sq').value.trim()),w.length+x.length)}</p>`+(a.join('')||`<p class="empty">${I('none')}</p>`)};
 const drawSecs=()=>{$('secs').innerHTML=SECS.map(([k,ko,e])=>`<a href="#${k}"${k===SEC?' aria-current="page"':''}>${en()?e:ko}</a>`).join('')};
@@ -673,14 +692,14 @@ $('xv').addEventListener('click',e=>{if(e.target===$('xv'))closeEx()});
 document.addEventListener('keydown',e=>{if(!ex||!gate.hidden)return;if(e.key==='Escape')closeEx();const d={ArrowLeft:0,ArrowRight:1}[e.key];if(d!==undefined)$('xvIn').querySelectorAll('[data-go]')[d].click()});
 // exhibitions live in the private repo behind the PIN (exhibitions.json, edited in admin.html "전시 관리")
 const setCO=l=>{CO={exhibitions:l};if(SEC!=='works'){drawTabs();drawGrid()}else if(sq())drawGrid();if(ex||/^#e-/.test(location.hash))route()};
-const loadCompany=async()=>{const pc=pcache(),c=pc.ex;if(pc.exSort)EXSORT=pc.exSort;let seen='';if(!CO&&Array.isArray(c)){seen=JSON.stringify(c);setCO(c)}
+const loadCompany=async()=>{if(CLIENT){pruneWith('ex','');return}const pc=pcache(),c=pc.ex;if(pc.exSort)EXSORT=pc.exSort;let seen='';if(!CO&&Array.isArray(c)){seen=JSON.stringify(c);setCO(c)}
  try{const l=await MK.getJSON('exhibitions.json',[]),t=JSON.stringify(l);psave('ex',l);pruneWith('ex',t);if(t!==seen||!CO)setCO(l)}catch(e){console.warn('exhibitions',e)}};
 // images kept on this device are dropped once neither list uses them, so wait until both lists are in
 const listText={};const pruneWith=(k,t)=>{listText[k]=t;if(listText.works!=null&&listText.ex!=null)MK.prune(listText.works+listText.ex)};
 const drawGrid=()=>{if(SEC!=='works')return drawSec();secHtml='';$('grid').className='grid';if(LOADING&&!ALL.length){$('grid').innerHTML='<div class="pc sk" aria-hidden="true"></div>'.repeat(6);return}const q=sq();$('tabs').classList.toggle('searching',!!q);
  if(q)return drawSearch(q);
  // the heart tab is always newest first, whatever order the main page uses
- const list=cur==='♥'?sorted(liked(),'new'):sorted(P.filter(p=>cur==='전체'||cats(p).includes(cur)));$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(cur==='♥'?'noHeart':'noCat')}</p>`};
+ const list=cur==='♥'?sorted(liked(),'new'):sorted(P.filter(p=>cur==='전체'||cats(p).includes(cur)),CLIENT?'new':'');$('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${I(CLIENT?'noClient':cur==='♥'?'noHeart':'noCat')}</p>`};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(SEC!=='works'){sub=b.dataset.c;drawSecTabs();drawSec();return}picked=true;cur=b.dataset.c;if($('sq').value){$('sq').value='';$('sX').hidden=true}drawTabs();drawGrid()});
 $('sq').addEventListener('input',()=>{$('sX').hidden=!$('sq').value;drawGrid()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){e.target.value='';$('sX').hidden=true;drawGrid()}});
@@ -732,7 +751,7 @@ const close=(silent)=>{if(PREVIEW){try{parent.mkClosePreview()}catch(e){}return}
 const swap=h=>{history.replaceState('',document.title,'#'+h.replace(/^#/,''));route()};
 const step=d=>{if(!open)return;const i=P.findIndex(p=>p.id===open.id);swap('p-'+P[(i+d+P.length)%P.length].id)};
 const route=()=>{const m=location.hash.match(/^#p-([a-z0-9]+)$/);if(m){if(ex)closeEx();if(!sq())setSec('works');show(m[1]);return}if(open)close(true);
- const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x){if(!sq())setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
+ const x=location.hash.match(/^#e-([\w-]+)$/),k=location.hash.slice(1);if(x&&CLIENT){history.replaceState('',document.title,base());return}if(x){if(!sq())setSec('exhibitions');showEx(x[1]);return}closeEx();setSec(SECS.some(s=>s[0]===k)?k:'works')};
 window.addEventListener('hashchange',route);window.addEventListener('popstate',route);
 $('pvClose').onclick=()=>close();
 $('pvPrev').onclick=()=>step(-1);$('pvNext').onclick=()=>step(1);
@@ -756,7 +775,7 @@ const redraw=()=>{vis();mkCats();if(!CATS.includes(cur))cur='전체';autoTab();d
 const PCK='mk_pcache';
 const pcache=()=>{try{return JSON.parse(localStorage.getItem(PCK)||'null')||{}}catch(e){return {}}};
 const psave=(k,v)=>{try{const c=pcache();c[k]=v;localStorage.setItem(PCK,JSON.stringify(c))}catch(e){}};
-const loadSettings=async()=>{try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}const x=st.exSort||'';psave('exSort',x);if(x!==EXSORT){EXSORT=x;drawGrid()}}}catch(e){console.warn('settings',e)}};
+const loadSettings=async()=>{if(CLIENT)return;try{const st=await MK.getJSON('settings.json',null);if(st){const s=st.sort||'';psave('sort',s);if(s!==SORT){SORT=s;drawGrid()}const x=st.exSort||'';psave('exSort',x);if(x!==EXSORT){EXSORT=x;drawGrid()}}}catch(e){console.warn('settings',e)}};
 const loadProjects=async()=>{MK.track.visit();loadCompany();let seen='';const c=pcache();
  if(!ALL.length&&Array.isArray(c.list)&&c.list.length){if(c.sort)SORT=c.sort;ALL=c.list;seen=JSON.stringify(c.list);redraw();if(!open)route()}
  LOADING=true;if(!ALL.length)drawGrid();try{const list=await MK.getJSON('projects.json',null);if(Array.isArray(list)){const t=JSON.stringify(list);psave('list',list);pruneWith('works',t);if(t!==seen){ALL=list;redraw();if(!open)route()}}}catch(e){console.warn('projects',e)}finally{if(LOADING){LOADING=false;drawGrid()}}};
