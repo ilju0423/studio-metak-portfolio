@@ -53,6 +53,21 @@ a{color:var(--blue)}
 .row .mv button{border:0;background:none;color:var(--mute);padding:0;height:16px;line-height:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:16px;max-width:640px}
 .panel h2{margin:0 0 4px;font-size:18px}
+/* clients */
+.csent{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eef7f0;border:1px solid #bfe3c8;border-radius:10px;padding:12px 14px;margin-bottom:14px}.csent[hidden]{display:none}.csent b{display:block}.csent .d{font-size:13px;color:var(--mute)}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.cl:last-child{padding-bottom:0}
+.cl b{font-size:15px;overflow-wrap:anywhere}.cl p{margin:3px 0 0;font-size:13px;color:var(--mute)}.cl .acts{display:flex;gap:6px}.cl.over b{color:var(--mute)}
+.ctag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;background:#eceef1;color:#444;margin-left:6px;vertical-align:1px}.ctag.r{background:#e5383b;color:#fff}
+.cfil{display:flex;gap:12px;flex-wrap:wrap}.cfil select{max-width:200px}
+.cms{max-width:720px}.cpin{display:flex;gap:8px}.cpin input{flex:1;min-width:0;letter-spacing:.2em}.cpin .btn{height:40px}
+.f .sw{display:flex;align-items:center;gap:12px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.sw input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.sw i{flex:none;width:42px;height:24px;border-radius:12px;background:#b9bcc4;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+i{background:#e5383b}.sw input:checked+i::after{transform:translateX(18px)}.sw input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}.sw em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
+.f .cmode{display:grid;gap:6px;margin:8px 0}.f .cmode label{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14px}.f .cmode input,.f #cWorks input{width:16px;height:16px;padding:0;flex:none}
+.cpk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cpk input{flex:1;min-width:140px}
+#cWorks{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}#cWorks label{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:400;font-size:13px;cursor:pointer}#cWorks label:hover{background:#f6f7f9}#cWorks li.no span{color:var(--mute)}#cWorks .empty{padding:14px;color:var(--mute)}
+#cSum{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.lv{list-style:none;margin:0;padding:0}.lv li{display:flex;justify-content:space-between;gap:12px;padding:1px 0}.lv span{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 /* visit statistics */
 .panel.wide{max-width:1100px}
 .sthead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
@@ -256,7 +271,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 <header class="top">
   <img src="avatar.png" alt=""><b>포트폴리오 관리</b>
   <a class="view" href="./">← 포트폴리오 보기</a>
-  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">WORK 관리</button><button type="button" data-v="ex" aria-selected="false">전시 관리</button><button type="button" data-v="stats" aria-selected="false">방문 통계</button><button type="button" data-v="pins" aria-selected="false">암호 · 클라이언트</button></nav>
+  <nav role="tablist"><button type="button" data-v="works" aria-selected="true">WORK 관리</button><button type="button" data-v="ex" aria-selected="false">전시 관리</button><button type="button" data-v="stats" aria-selected="false">방문 통계</button><button type="button" data-v="clients" aria-selected="false">클라이언트</button><button type="button" data-v="pins" aria-selected="false">암호 변경</button></nav>
   <span class="sp"></span>
 </header>
 
@@ -281,7 +296,7 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 
 <div class="wrap" id="vStats" hidden>
   <div class="panel wide">
-    <div class="sthead"><div><h2>방문 통계</h2><p class="d">포트폴리오를 연 횟수와 본 작품. 관리자 접속은 빼고 셉니다. 누가 봤는지는 알 수 없고, 같은 브라우저의 재방문만 구분됩니다.</p></div>
+    <div class="sthead"><div><h2>방문 통계</h2><p class="d">포트폴리오를 연 횟수와 본 작품. 관리자 접속은 빼고, 클라이언트 접속은 함께 셉니다. 보기 암호로 들어온 사람은 누군지 알 수 없고, 같은 브라우저의 재방문만 구분됩니다.</p></div>
       <label class="stper">기간<select id="stDays"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select></label></div>
     <div id="stBody"><p class="d">불러오는 중…</p></div>
   </div>
@@ -294,19 +309,43 @@ body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
       <label>현재 관리 암호 (필수)<input id="pinCur" inputmode="numeric" maxlength="4" type="password" autocomplete="off" placeholder="지금 쓰는 관리 암호"></label><span></span>
       <label>보기 암호 (포트폴리오 입장)<input id="pinView" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>보기 암호 확인<input id="pinView2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
-      <label>클라이언트 암호 (외부 전달용)<input id="pinClient" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
-      <label>클라이언트 암호 확인<input id="pinClient2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
       <label>관리 암호 (이 페이지)<input id="pinAdmin" inputmode="numeric" maxlength="4" type="password" placeholder="새 암호"></label>
       <label>관리 암호 확인<input id="pinAdmin2" inputmode="numeric" maxlength="4" type="password" placeholder="한 번 더"></label>
     </div>
     <div class="adds"><button class="btn pri" id="savePins" type="button">암호 저장</button><span class="err" id="pinErr"></span></div>
   </div>
-  <div class="panel">
-    <h2>클라이언트 페이지</h2>
-    <p class="d">같은 주소에서 클라이언트 암호를 넣으면 하트를 누른 WORK만 보입니다. 전시, 하트 버튼, 관리자 버튼은 나오지 않습니다. 보기 암호로 들어온 사람이 하트를 누르거나 빼면 클라이언트 페이지에도 바로 반영됩니다.</p>
-    <label class="chk" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="cliSec" style="width:18px;height:18px"> <span>대외비(CONFIDENTIAL) 작업도 보여주기</span></label>
-    <p class="d" id="cliN" style="margin:10px 0 0" aria-live="polite"></p>
+</div>
+<div class="wrap" id="vClients" hidden>
+  <div class="panel wide">
+    <div class="sthead"><div><h2>클라이언트</h2><p class="d">같은 주소에서 클라이언트 암호를 넣으면 그 클라이언트에게 허락한 WORK만 보입니다. 전시, 하트 버튼, 관리자 버튼은 나오지 않습니다.</p></div>
+      <button class="btn pri" id="cAdd" type="button">+ 클라이언트 추가</button></div>
+    <div class="csent" id="cSent" hidden><div><b id="cSentT"></b><span class="d">암호는 저장한 뒤에는 다시 볼 수 없습니다. 지금 복사해 전달하세요.</span></div><button class="btn sm" id="cCopy" type="button">전달할 글 복사</button></div>
+    <div id="cList"><p class="d">불러오는 중…</p></div>
   </div>
+  <div class="panel wide">
+    <div class="sthead"><div><h2>본 기록</h2><p class="d">클라이언트가 언제 들어와 어떤 작업을 얼마나 봤는지 남습니다.</p></div>
+      <div class="cfil"><label class="stper">클라이언트<select id="lgC"><option value="">전체</option></select></label><label class="stper">기간<select id="lgDays"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="365">최근 1년</option></select></label></div></div>
+    <div id="lgBody"><p class="d">불러오는 중…</p></div>
+  </div>
+</div>
+
+<div class="modal" id="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmT">
+  <form class="sheet cms" id="cmF" autocomplete="off">
+    <h2 id="cmT">클라이언트 추가</h2>
+    <div class="f">
+      <label>이름 <input id="cName" maxlength="40" placeholder="예: 삼성전자 마케팅팀"></label>
+      <label>마지막 날 (비워 두면 계속)<input id="cUntil" type="date"></label>
+      <label><span id="cPinL">암호 (숫자 4자리)</span><span class="cpin"><input id="cPin" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn" id="cRand" type="button">무작위</button></span></label>
+      <label id="cCurW">현재 관리 암호 (확인용)<input id="cCur" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="지금 쓰는 관리 암호"></label>
+      <label class="w sw"><input type="checkbox" role="switch" id="cSec"><i></i><span>대외비(CONFIDENTIAL) 작업도 보여주기<em id="cSecN"></em></span></label>
+      <div class="w"><b class="lb">보여줄 작업</b>
+        <div class="cmode"><label><input type="radio" name="cMode" value="hearts" checked> 하트 누른 작업 (하트가 바뀌면 자동으로 바뀜)</label><label><input type="radio" name="cMode" value="pick"> 직접 고르기</label></div>
+        <div id="cPick" hidden><div class="cpk"><input type="search" id="cQ" placeholder="작업 검색" aria-label="작업 검색"><button class="btn sm" id="cFromH" type="button">하트 누른 작업 담기</button><button class="btn sm" id="cNone" type="button">모두 빼기</button></div><ul id="cWorks"></ul></div>
+        <p class="d" id="cSum" aria-live="polite"></p></div>
+    </div>
+    <div class="err" id="cErr" role="alert"></div>
+    <div class="foot"><button class="btn" id="cCancel" type="button">취소</button><button class="btn pri" id="cSave" type="submit">저장</button></div>
+  </form>
 </div>
 
 <div class="modal" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
@@ -787,25 +826,94 @@ $('publish').onclick=async()=>{
 
 /* ---------- PIN change ---------- */
 $('savePins').onclick=async()=>{
- const cp=$('pinCur').value,v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value,c=$('pinClient').value,c2=$('pinClient2').value;$('pinErr').className='err';
+ const cp=$('pinCur').value,v=$('pinView').value,v2=$('pinView2').value,a=$('pinAdmin').value,a2=$('pinAdmin2').value;$('pinErr').className='err';
  if(!/^\d{4}$/.test(cp)){$('pinErr').textContent='현재 관리 암호 4자리를 입력해 주세요';$('pinCur').focus();return}
- if(!v&&!a&&!c&&!v2&&!a2&&!c2){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
- if([v,a,c].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
- if(v!==v2||a!==a2||c!==c2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
+ if(!v&&!a&&!v2&&!a2){$('pinErr').textContent='바꿀 암호를 입력해 주세요';return}
+ if([v,a].some(p=>p&&!/^\d{4}$/.test(p))){$('pinErr').textContent='암호는 숫자 4자리여야 합니다';return}
+ if(v!==v2||a!==a2){$('pinErr').textContent='확인용 암호가 일치하지 않습니다';return}
  try{busy(true,'암호 저장 중…');
-  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);if(c)s.clientHash=sha('mk-portfolio:'+c);return s},'Change PIN',{currentPin:cp,dev:MK.deviceId()});
-  busy(false);['pinCur','pinView','pinView2','pinAdmin','pinAdmin2','pinClient','pinClient2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
+  settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(v)s.pinHash=sha('mk-portfolio:'+v);if(a)s.adminHash=sha('mk-portfolio:'+a);return s},'Change PIN',{currentPin:cp,dev:MK.deviceId()});
+  busy(false);['pinCur','pinView','pinView2','pinAdmin','pinAdmin2'].forEach(id=>$(id).value='');$('pinErr').className='err ok';$('pinErr').textContent='저장했습니다. 바로 적용됩니다';
  }catch(e){busy(false);$('pinCur').value='';
-  $('pinErr').textContent=e.code==='current'?'현재 관리 암호가 틀렸습니다'+(e.left!=null?` (남은 시도 ${e.left}번)`:''):e.code==='same'?'클라이언트 암호는 보기 암호, 관리 암호와 달라야 합니다':e.code==='locked'?'여러 번 틀려 15분 동안 잠겼습니다':'저장 실패: '+e.message}
+  $('pinErr').textContent=e.code==='current'?'현재 관리 암호가 틀렸습니다'+(e.left!=null?` (남은 시도 ${e.left}번)`:''):e.code==='same'?'이미 클라이언트가 쓰는 암호입니다. 다른 숫자로 정해 주세요':e.code==='locked'?'여러 번 틀려 15분 동안 잠겼습니다':'저장 실패: '+e.message}
 };
 
-/* ---------- client page ---------- */
-const drawClient=async()=>{const n=$('cliN');$('cliSec').checked=!!(settings&&settings.clientSec);n.textContent='';
- try{const [h,l,s]=await Promise.all([MK.getJSON('hearts.json',{}),MK.getJSON('projects.json',[]),MK.getJSON('settings.json',{})]);
-  settings=s;const a=l.filter(p=>h[p.id]&&!p.hide),sec=a.filter(p=>p.sec).length,on=!!s.clientSec;$('cliSec').checked=on;
-  n.textContent=(s.clientHash?'':'클라이언트 암호가 아직 없습니다. 위에서 정해 주세요. ')+'지금 클라이언트에게 보이는 작업: '+(on?a.length:a.length-sec)+'개'+(sec?' (하트 '+a.length+'개 중 대외비 '+sec+'개 '+(on?'포함':'제외')+')':'');
- }catch(e){n.textContent='현재 상태를 불러오지 못했습니다'}};
-$('cliSec').onchange=async e=>{const on=e.target.checked;try{busy(true,'저장 중…');settings=await MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};if(on)s.clientSec=true;else delete s.clientSec;return s},'Client page: confidential works '+(on?'shown':'hidden'));busy(false);toast(on?'대외비 작업도 클라이언트에게 보입니다':'대외비 작업을 클라이언트 페이지에서 뺐습니다')}catch(x){busy(false);toast('저장에 실패했습니다. 다시 눌러 주세요.\n'+x.message,8000,1)}drawClient()};
+/* ---------- clients ---------- */
+const HP='mk-portfolio:';
+let CW=[],CH={},CLOG=new Map(),cid=null,cSel=new Set(),cMsg='';
+// settings from before there were several clients held one client PIN (clientHash)
+const allCl=s=>s&&Array.isArray(s.clients)?s.clients:s&&s.clientHash?[{id:'c1',name:'공용',hash:s.clientHash,...(s.clientSec?{sec:true}:{})}]:[];
+const liveCl=()=>allCl(settings).filter(c=>!c.del);
+const saveCl=(fn,msg,extra)=>MK.updateJSON('settings.json',cur=>{const s={...(cur||{})};s.clients=fn(allCl(s).map(c=>({...c})));delete s.clientHash;delete s.clientSec;return s},msg,extra);
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const over=c=>!!c.until&&c.until<today();
+const seen=(works,sec)=>{const a=CW.filter(p=>!p.hide&&(works?works.includes(p.id):CH[p.id]));const s=a.filter(p=>p.sec).length;return {n:sec?a.length:a.length-s,sec:s}};
+const wdate=ts=>{const t=new Date(ts+9*36e5).toISOString();return +t.slice(5,7)+'/'+ +t.slice(8,10)+' '+t.slice(11,16)};
+const cname=id=>{const c=allCl(settings).find(c=>c.id===id);return c?c.name+(c.del?' (삭제됨)':''):'(알 수 없음)'};
+const wname=id=>{const p=CW.find(p=>p.id===id);return p?p.t:'(지운 작업) '+id};
+const drawCl=()=>{const l=liveCl();
+ $('cList').innerHTML=l.length?l.map(c=>{const v=seen(c.works,c.sec),g=CLOG.get(c.id);
+  return `<div class="cl${over(c)?' over':''}" data-c="${esc(c.id)}"><div><b>${esc(c.name)}</b>${over(c)?'<span class="ctag">기간 끝남</span>':''}<span class="ctag${c.sec?' r':''}">대외비 ${c.sec?'보임':'안 보임'}</span>
+   <p>보이는 작업 ${v.n}개 (${c.works?'직접 고름':'하트 누른 작업'}${!c.sec&&v.sec?', 대외비 '+v.sec+'개 제외':''}) · ${c.until?c.until.replace(/-/g,'.')+'까지':'기간 제한 없음'} · ${g?'마지막 접속 '+wdate(g.last):'최근 1년 접속 없음'}</p></div>
+   <div class="acts"><button class="btn sm" type="button" data-a="log">기록</button><button class="btn sm" type="button" data-a="edit">설정</button><button class="btn sm dan" type="button" data-a="del">삭제</button></div></div>`}).join(''):'<p class="d">아직 클라이언트가 없습니다. 추가하면 전용 암호가 생깁니다.</p>';
+ const k=$('lgC').value,o=allCl(settings).filter(c=>!c.del||CLOG.has(c.id));$('lgC').innerHTML='<option value="">전체</option>'+o.map(c=>'<option value="'+esc(c.id)+'">'+esc(cname(c.id))+'</option>').join('');$('lgC').value=o.some(c=>c.id===k)?k:''};
+const clog=async(days,c)=>{const r=await fetch(String(window.MK_API).replace(/\/$/,'')+'/stats/clients?days='+days+(c?'&c='+encodeURIComponent(c):''),{cache:'no-store',headers:{Authorization:MK.authHeader()}});
+ if(!r.ok)throw new Error(r.status===401?'다시 로그인해 주세요':'불러오기 실패 '+r.status);return r.json()};
+let clN=0;
+const loadClients=async()=>{const n=++clN;try{const [s,l,h,g]=await Promise.all([MK.getJSON('settings.json',{}),MK.getJSON('projects.json',[]),MK.getJSON('hearts.json',{}),clog(365).catch(()=>null)]);if(n!==clN)return;
+  settings=s;CW=[...l].sort((a,b)=>String(b.per||'').localeCompare(String(a.per||'')));CH=h;CLOG=new Map((g?g.clients:[]).map(x=>[x.c,x]));drawCl();loadLog()}
+ catch(e){if(n===clN)$('cList').innerHTML='<p class="d">'+esc(e.message)+'</p>'}};
+let lgN=0;
+const loadLog=async()=>{const n=++lgN,c=$('lgC').value;$('lgBody').innerHTML='<p class="d">불러오는 중…</p>';
+ try{const g=await clog(+$('lgDays').value,c);if(n!==lgN)return;const by=new Map();g.views.forEach(v=>by.set(v.vis,[...(by.get(v.vis)||[]),v]));
+  if(!g.visits.length&&!g.posts.length){$('lgBody').innerHTML='<p class="d">이 기간에 들어온 기록이 없습니다</p>';return}
+  const sum=g.clients.filter(x=>!c||x.c===c);
+  $('lgBody').innerHTML=`<table class="rt"><thead><tr><th>클라이언트</th><th>방문</th><th>브라우저</th><th>작업 조회</th><th>머문 시간</th><th>마지막</th></tr></thead><tbody>${sum.map(x=>`<tr><td>${esc(cname(x.c))}</td><td class="n">${x.visits}</td><td class="n">${x.browsers}</td><td class="n">${x.views}</td><td class="n">${dur(x.secs)}</td><td class="n">${wdate(x.last)}</td></tr>`).join('')}</tbody></table>
+  <div class="sttl">많이 본 작업</div>${blist(g.posts,r=>wname(r.k),r=>`${r.n}번 · 모두 ${dur(r.s)}`)}
+  <div class="sttl">방문 기록 (최근 100건)</div><table class="rt"><thead><tr><th>시간</th>${c?'':'<th>클라이언트</th>'}<th>지역 · 기기</th><th>머문 시간</th><th>본 작업</th></tr></thead><tbody>${g.visits.map(v=>{const a=by.get(v.id)||[];
+   return `<tr><td class="n">${wdate(v.ts)}</td>${c?'':'<td>'+esc(cname(v.c))+'</td>'}<td>${esc(regionName(v.country)+(v.city?' · '+v.city:''))}<br>${esc((DEV[v.device]||v.device||'')+' · '+(v.browser||''))}</td><td class="n">${dur(v.secs)}</td><td>${a.length?'<ul class="lv">'+a.map(x=>`<li>${esc(wname(x.pid))}<span>${dur(x.secs)}</span></li>`).join('')+'</ul>':'<span style="color:var(--mute)">목록만 봄</span>'}</td></tr>`}).join('')}</tbody></table>
+  <p class="d" style="margin-top:14px">시간은 한국 시간. 암호를 여러 사람이 함께 쓰면 누구인지는 구분되지 않고, 브라우저 수로만 짐작할 수 있습니다. 지역은 접속 위치로 추정한 값입니다.</p>`;
+ }catch(e){if(n===lgN)$('lgBody').innerHTML='<p class="d">'+esc(e.message)+'</p>'}};
+$('lgC').onchange=$('lgDays').onchange=()=>loadLog();
+/* add / edit */
+const cPicking=()=>document.querySelector('[name=cMode]:checked').value==='pick';
+const cSumm=()=>{const v=seen(cPicking()?[...cSel]:null,$('cSec').checked);$('cSecN').textContent=$('cSec').checked?'켜짐: 고른 작업 중 대외비 '+v.sec+'개가 이 클라이언트에게 보입니다':'꺼짐: 대외비는 하트가 있거나 직접 골라도 보이지 않습니다';
+ $('cSum').textContent='이 클라이언트에게 보이는 작업: '+v.n+'개'+(!$('cSec').checked&&v.sec?' (대외비 '+v.sec+'개 제외)':'')};
+const cDraw=()=>{const q=$('cQ').value.toLowerCase().replace(/\s/g,''),l=CW.filter(p=>!p.hide&&(!q||(p.t+(p.cl||'')).toLowerCase().replace(/\s/g,'').includes(q)));
+ $('cWorks').innerHTML=l.length?l.map(p=>`<li class="${p.sec&&!$('cSec').checked?'no':''}"><label><input type="checkbox" value="${esc(p.id)}"${cSel.has(p.id)?' checked':''}><span>${p.sec?'🔒 ':''}${CH[p.id]?'♥ ':''}${esc(p.t)}</span></label></li>`).join(''):'<li class="empty">찾는 작업이 없습니다</li>'};
+const cSync=()=>{$('cPick').hidden=!cPicking();cDraw();cSumm()};
+const cPinNeed=()=>{$('cCurW').style.visibility=!cid||$('cPin').value?'visible':'hidden'};
+let cFrom=null;
+const openCl=c=>{cid=c?c.id:null;cFrom=document.activeElement;$('cmT').textContent=c?'클라이언트 설정':'클라이언트 추가';$('cName').value=c?c.name:'';$('cUntil').value=c&&c.until||'';$('cPin').value='';$('cCur').value='';$('cPinL').textContent=c?'새 암호 (바꿀 때만)':'암호 (숫자 4자리)';$('cPin').placeholder=c?'그대로 두려면 비움':'예: 4821';
+ $('cSec').checked=!!(c&&c.sec);cSel=new Set(c&&c.works||[]);document.querySelector('[name=cMode][value='+(c&&c.works?'pick':'hearts')+']').checked=true;$('cQ').value='';$('cErr').textContent='';cPinNeed();cSync();$('cm').hidden=false;$('cm').scrollTop=0;document.body.style.overflow='hidden';$('cName').focus()};
+const closeCl=()=>{$('cm').hidden=true;document.body.style.overflow='';$('cPin').value=$('cCur').value='';if(cFrom&&cFrom.isConnected)cFrom.focus()};
+$('cAdd').onclick=()=>openCl(null);$('cCancel').onclick=closeCl;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cm').hidden&&$('prog').hidden)closeCl()});
+$('cSec').onchange=()=>{cDraw();cSumm()};document.querySelectorAll('[name=cMode]').forEach(x=>x.onchange=cSync);$('cQ').oninput=cDraw;$('cPin').oninput=cPinNeed;
+$('cQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('cWorks').onchange=e=>{const i=e.target;if(i.checked)cSel.add(i.value);else cSel.delete(i.value);cSumm()};
+$('cFromH').onclick=()=>{CW.forEach(p=>{if(CH[p.id]&&!p.hide)cSel.add(p.id)});cDraw();cSumm()};$('cNone').onclick=()=>{cSel.clear();cDraw();cSumm()};
+$('cRand').onclick=()=>{const used=new Set([settings.pinHash,settings.adminHash,...liveCl().map(c=>c.hash)]);let p;do{p=String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}while(/^(.)\1{3}$/.test(p)||used.has(sha(HP+p)));$('cPin').value=p;cPinNeed()};
+$('cmF').onsubmit=async e=>{e.preventDefault();const er=(m,f)=>{$('cErr').textContent=m;if(f)$(f).focus()},name=$('cName').value.trim(),pin=$('cPin').value.trim(),until=$('cUntil').value,sec=$('cSec').checked,works=cPicking()?[...cSel]:null;
+ if(!name)return er('이름을 입력해 주세요','cName');if(liveCl().some(c=>c.id!==cid&&c.name===name))return er('같은 이름의 클라이언트가 있습니다','cName');
+ if(!cid&&!pin)return er('암호를 정해 주세요','cPin');if(pin&&!/^\d{4}$/.test(pin))return er('암호는 숫자 4자리여야 합니다','cPin');
+ if($('cUntil').validity.badInput)return er('마지막 날을 다시 골라 주세요','cUntil');
+ if(works&&!works.length)return er('보여줄 작업을 하나 이상 골라 주세요');
+ const cp=$('cCur').value;if(pin&&!/^\d{4}$/.test(cp))return er('현재 관리 암호 4자리를 입력해 주세요','cCur');er('');
+ const id=cid||'c'+Date.now().toString(36);
+ try{busy(true,'저장 중…');
+  settings=await saveCl(l=>{let c=l.find(c=>c.id===id);if(!c){if(cid)throw new Error('다른 곳에서 삭제된 클라이언트입니다');c={id};l.push(c)}c.name=name;if(pin)c.hash=sha(HP+pin);if(until)c.until=until;else delete c.until;if(sec)c.sec=true;else delete c.sec;if(works)c.works=works;else delete c.works;return l},'Client page: '+(cid?'change':'add')+' client',pin?{currentPin:cp,dev:MK.deviceId()}:undefined);
+  busy(false);closeCl();drawCl();
+  if(pin){cMsg='스튜디오 메타케이 포트폴리오\nhttps://work.studiometak.com\n암호: '+pin+(until?'\n'+until.replace(/-/g,'.')+'까지 보실 수 있습니다.':'');$('cSentT').textContent=name+' 암호: '+pin;$('cSent').hidden=false}
+  toast('저장했습니다. 바로 적용됩니다');
+ }catch(x){busy(false);if(x.code==='current')$('cCur').value='';er(x.code==='current'?'현재 관리 암호가 틀렸습니다'+(x.left!=null?' (남은 시도 '+x.left+'번)':''):x.code==='same'?'이미 쓰고 있는 암호입니다. 다른 숫자로 정해 주세요':x.code==='locked'?'여러 번 틀려 15분 동안 잠겼습니다':'저장 실패: '+x.message)}};
+$('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(cMsg);toast('복사했습니다')}catch(e){toast('복사하지 못했습니다. 암호를 직접 적어 주세요',5000,1)}};
+$('cList').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=liveCl().find(c=>c.id===b.closest('.cl').dataset.c);if(!c)return;
+ if(b.dataset.a==='edit')return openCl(c);
+ if(b.dataset.a==='log'){$('lgC').value=c.id;loadLog();$('lgBody').closest('.panel').scrollIntoView({behavior:'smooth'});return}
+ if(!armed(b,TRASH+'삭제'))return;
+ // the name stays so the log can still say who it was
+ try{busy(true,'삭제 중…');settings=await saveCl(l=>l.map(x=>x.id===c.id?{id:x.id,name:x.name,del:true}:x),'Client page: remove client');busy(false);$('cSent').hidden=true;drawCl();loadLog();toast('“'+c.name+'” 삭제 · 이 암호로는 더 들어올 수 없습니다. 본 기록은 남아 있습니다',4200)}catch(x){busy(false);toast('삭제하지 못했습니다. 다시 눌러 주세요.\n'+x.message,8000,1)}};
 
 /* ---------- visit statistics ---------- */
 const regionName=(()=>{let dn=null;try{dn=new Intl.DisplayNames(['ko'],{type:'region'})}catch(e){}return c=>{if(!c||c==='?'||c==='XX'||c==='T1')return '알 수 없음';try{return dn?dn.of(c):c}catch(e){return c}}})();
@@ -843,13 +951,13 @@ const loadStats=async()=>{const days=+$('stDays').value;$('stBody').innerHTML='<
   </div>
   <div class="sttl">최근 방문 50건</div>
   ${s.recent.length?`<table class="rt"><thead><tr><th>시간</th><th>지역</th><th class="hm">기기</th><th>머문 시간</th><th>본 작품</th></tr></thead><tbody>${s.recent.map(v=>{const t=new Date(v.ts+9*36e5);const pids=v.pids?v.pids.split(','):[];const uniq=[...new Set(pids)];
-    return `<tr><td class="n">${md(t.toISOString().slice(0,10))} ${t.toISOString().slice(11,16)}</td><td>${esc(regionName(v.country)+(v.city?' · '+v.city:''))}</td><td class="hm">${esc((DEV[v.device]||v.device||'')+' · '+(v.browser||''))}</td><td class="n">${dur(v.secs)}</td><td>${uniq.length?uniq.map(id=>esc(ptitle(id))).join(', '):'<span style="color:var(--mute)">목록만 봄</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="d">아직 없습니다</p>'}
+    const who=String(v.role||'').startsWith('client')?`<span class="ctag" style="margin:0 6px 0 0">${esc(cname(v.role.slice(7)||'c1'))}</span>`:'';return `<tr><td class="n">${md(t.toISOString().slice(0,10))} ${t.toISOString().slice(11,16)}</td><td>${esc(regionName(v.country)+(v.city?' · '+v.city:''))}</td><td class="hm">${esc((DEV[v.device]||v.device||'')+' · '+(v.browser||''))}</td><td class="n">${dur(v.secs)}</td><td>${who}${uniq.length?uniq.map(id=>esc(ptitle(id))).join(', '):'<span style="color:var(--mute)">목록만 봄</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="d">아직 없습니다</p>'}
   <p class="d" style="margin-top:14px">시간은 한국 시간. 지역은 접속 위치로 추정한 값이라 도시는 틀릴 수 있습니다. 머문 시간은 화면을 보고 있던 시간만 셉니다.</p>`;
  }catch(e){$('stBody').innerHTML='<p class="d">'+esc(e.message)+'</p>'}};
 $('stDays').onchange=loadStats;
 
 /* ---------- tabs ---------- */
-document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));const w=b.dataset.v==='works'||b.dataset.v==='ex';if(w)setKind(b.dataset.v);$('vWorks').hidden=!w;$('vPins').hidden=b.dataset.v!=='pins';if(b.dataset.v==='pins')drawClient();$('vStats').hidden=b.dataset.v!=='stats';if(b.dataset.v==='stats')loadStats()});
+document.querySelector('.top nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.top nav button').forEach(x=>x.setAttribute('aria-selected',x===b));const w=b.dataset.v==='works'||b.dataset.v==='ex';if(w)setKind(b.dataset.v);$('vWorks').hidden=!w;$('vPins').hidden=b.dataset.v!=='pins';$('vClients').hidden=b.dataset.v!=='clients';if(b.dataset.v==='clients')loadClients();else $('cSent').hidden=true;$('vStats').hidden=b.dataset.v!=='stats';if(b.dataset.v==='stats')loadStats()});
 labels();start();
 }
 </script>

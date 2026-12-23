@@ -259,7 +259,7 @@ button{font:inherit;cursor:pointer}
 .pc .y .cf{display:table;margin:0 0 4px}
 @media(max-width:600px){.pc .cf{font-size:9px;padding:0 5px}.pc .y .cf{margin-bottom:2px}}
 body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart{display:none!important}
-/* client page: works with a heart only (the API sends nothing else) */
+/* client page: only the works this client may see (the API sends nothing else) */
 .cbar{display:none}
 body.client .cbar{display:flex;align-items:center;justify-content:center;position:relative;min-height:40px;padding:calc(env(safe-area-inset-top) + 6px) 84px 6px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;text-align:center}
 .cbar button{position:absolute;right:12px;bottom:4px;height:32px;padding:0 10px;border:0;background:none;color:#c9c9c9;font-size:12px;font-weight:500}
@@ -478,7 +478,7 @@ body.client .secret,body.client .secs,body.client .hb,body.client #pvHeart{displ
 let P=[], ALL=P;
 // set only when this page is opened as a preview inside the admin page (same site)
 const PREVIEW=(()=>{try{return window.parent!==window&&/[?&]preview=/.test(location.search)&&window.parent.mkPreviewData||null}catch(e){return null}})();
-// opened with the client PIN: only works with a heart arrive, newest first; no hearts, exhibitions or admin button
+// opened with the client PIN: only the works this client may see arrive, newest first; no hearts, exhibitions or admin button
 const CLIENT=!PREVIEW&&MK.isClient();
 const vis=()=>{P=ALL.filter(p=>!p.hide);if(CLIENT)P=sorted(P,'new')};
 
@@ -489,7 +489,7 @@ const UI={
  all:['ALL','ALL'],liked:['♥ 하트','♥ Liked'],search:['작업 검색','Search work'],clear:['검색어 지우기','Clear search'],
  res:[(q,n)=>'‘'+q+'’ 검색 결과 '+n+'개',(q,n)=>n+' result'+(n===1?'':'s')+' for ‘'+q+'’'],
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
- cpage:['클라이언트 페이지','Client Page'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
+ expired:['볼 수 있는 기간이 끝난 암호입니다. 담당자에게 문의해 주세요','This code has expired. Please contact us.'],cpage:['클라이언트 페이지','Client Page'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
  noCat:['이 분류의 작업은 곧 업데이트됩니다.','Projects in this category are coming soon.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
@@ -532,7 +532,7 @@ const tryPin=async()=>{const v=boxes.map(b=>b.value).join('');if(v.length<4||try
   // the page is set up for one kind of visitor when it opens, so start over when that changes
   if(MK.isClient()!==CLIENT){location.reload();return}
   pin='1';$('pinErr').textContent='';unlockCode();hideGate();loadSettings();loadProjects()}
- else{$('pinErr').textContent=I(res.error==='locked'?'locked':res.error==='wrong'?'wrong':'netFail');const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
+ else{$('pinErr').textContent=I(res.error==='locked'?'locked':res.error==='wrong'?'wrong':res.error==='expired'?'expired':'netFail');const g=$('pin');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');boxes.forEach(b=>b.value='');boxes[0].focus()}};
 boxes.forEach((b,i)=>{
  b.addEventListener('input',()=>{const d=b.value.replace(/\D/g,'');if(d.length>1){d.slice(0,4-i).split('').forEach((c,k)=>boxes[i+k].value=c);boxes[Math.min(3,i+d.length)].focus()}else{b.value=d;if(d&&i<3)boxes[i+1].focus()}tryPin()});
  b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value=''}});
