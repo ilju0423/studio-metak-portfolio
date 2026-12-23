@@ -264,7 +264,7 @@ body.preview .more,body.preview .pv-l,body.preview #pvNext,body.preview #pvHeart
 /* whose material this is and that it is not to be passed on, running slowly from right to left */
 body.client .cbar{display:flex;align-items:stretch;height:calc(env(safe-area-inset-top) + 44px);padding-top:env(safe-area-inset-top);background:#111;color:#fff;border-bottom:2px solid #e5383b;overflow:hidden}
 .ctk{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
-.ctr{display:flex;flex:none;animation:ctk 100s linear infinite;will-change:transform}
+.ctr{display:flex;flex:none;animation:ctk 130s linear infinite;will-change:transform}
 .ctr>span{flex:none;display:flex;align-items:center;gap:18px;padding-right:56px;font-size:13px;font-weight:500;white-space:nowrap}
 .ctr b{font-weight:800;letter-spacing:.04em}
 .ctr em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:800;font-size:12px;letter-spacing:.06em;background:#e5383b;border-radius:4px;padding:3px 8px}
@@ -501,7 +501,7 @@ const UI={
  all:['ALL','ALL'],liked:['♥ 하트','♥ Liked'],search:['작업 검색','Search work'],clear:['검색어 지우기','Clear search'],
  res:[(q,n)=>'‘'+q+'’ 검색 결과 '+n+'개',(q,n)=>n+' result'+(n===1?'':'s')+' for ‘'+q+'’'],
  none:['검색 결과가 없습니다. 다른 단어로 찾아 보세요.','No results. Try another word.'],
- expired:['볼 수 있는 기간이 끝난 암호입니다. 담당자에게 문의해 주세요','This code has expired. Please contact us.'],secure:['보안 자료입니다. 무단 복제 및 외부 공유를 금합니다.','Confidential material. Do not copy or share.'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
+ expired:['볼 수 있는 기간이 끝난 암호입니다. 담당자에게 문의해 주세요','This code has expired. Please contact us.'],secure:['본 페이지에는 보안 자료가 포함되어 있을 수 있습니다. 무단 복제 및 외부 공유를 금합니다.','This page may contain confidential material. Do not copy or share.'],leave:['나가기','Exit'],noClient:['지금 공개된 작업이 없습니다.','No projects to show right now.'],
  noCat:['이 분류의 작업은 곧 업데이트됩니다.','Projects in this category are coming soon.'],
  noHeart:['아직 하트를 누른 작업이 없습니다. 작업 카드의 ♥를 눌러 보세요.','Nothing liked yet. Tap ♥ on a project to add it here.'],
  more:['Studio Meta-K의 다른 작업','More from Studio Meta-K'],
